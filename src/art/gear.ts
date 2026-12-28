@@ -1,7 +1,8 @@
 import { mod, noise } from '../core/math';
 import type { Rect } from '../core/View';
 import { box, C, disc, dither, rect, text, textWidth, type G } from '../ui/pixels';
-import { INK, once } from './people';
+import { once } from './cache';
+import { INK } from './palette';
 import { blend } from './raster';
 
 /** Desks, panels, screens and buttons: everything the player's hands are on. */

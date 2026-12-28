@@ -1,5 +1,5 @@
 import { pixels } from '../art/raster';
-import { once } from '../art/people';
+import { once } from '../art/cache';
 import { drawBooth, record, sunset } from '../art/props';
 import { eyeScreen, GLOWS, petalScreen } from '../art/screens';
 import { drawPalm, drawSea, drawSky, rock, rockTone } from '../art/sky';

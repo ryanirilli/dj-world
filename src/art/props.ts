@@ -1,6 +1,6 @@
 import { frac, noise } from '../core/math';
 import { box, C, disc, dither, oval, rect, sprite, type G } from '../ui/pixels';
-import { once } from './people';
+import { once } from './cache';
 import { drawSea, drawSky, type SkyOptions } from './sky';
 
 export const DECK = { w: 44, h: 22 };

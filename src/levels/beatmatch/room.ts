@@ -1,7 +1,7 @@
 import { cycle, noise } from '../../core/math';
 import { beerCans, bong, bottles, clockRadio, cone, crate, cups, gigPoster, keg, lamp, lavaLamp, mirrorBall, neonSmiley, nightWindow, plank, rug } from '../../art/things';
 import { blend } from '../../art/raster';
-import { INK } from '../../art/people';
+import { INK } from '../../art/palette';
 import { dj } from '../../core/dj';
 import type { Rect, View } from '../../core/View';
 import { box, C, disc, dither, rect, type G } from '../../ui/pixels';

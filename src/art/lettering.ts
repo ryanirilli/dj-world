@@ -1,6 +1,6 @@
 import { cycle } from '../core/math';
 import { rect, text, type G } from '../ui/pixels';
-import { once } from './people';
+import { once } from './cache';
 
 /** The DJ's name: in lights on a video wall, and in small print on a poster. */
 

@@ -1,5 +1,6 @@
 import { clamp, noise } from '../../core/math';
-import { INK, once } from '../../art/people';
+import { once } from '../../art/cache';
+import { INK } from '../../art/palette';
 import { blend, fill, pts } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { plant } from '../../art/things';

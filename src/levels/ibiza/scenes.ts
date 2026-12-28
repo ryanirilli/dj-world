@@ -1,9 +1,8 @@
 import { clamp, frac, mod, noise, offTheFloor, pulse } from '../../core/math';
 import { closeBooth } from '../../art/booth';
 import { drawCrowd } from '../../art/crowd';
-import { drawFriend, drawHero, drawHeroArms, FRIENDS, INK, playing } from '../../art/people';
-import { drawDJ, drawDJBack } from '../../art/closeup';
-import { drawBack, drawPair, drawTears } from '../../art/portraits';
+import { INK } from '../../art/palette';
+import { drawBack, drawDJ, drawDJBack, drawFriend, drawHero, drawHeroArms, drawPair, drawTears, FRIENDS, playing } from '../../art/people';
 import { blend, fill } from '../../art/raster';
 import { anyScreen, gridScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
 import { array, deckFront, spot, table, tower, truss, wedge } from '../../art/stage';
@@ -604,16 +603,16 @@ const cannons: Scene = {
 
     s.depth(0.5);
     // One hand in the air with the beat and one on the decks, swapping every two bars.
-    const raised = Math.floor(beat / 8) % 2 ? 1 : -1;
+    const right = Math.floor(beat / 8) % 2 > 0;
     const both = power > 0.9 && heat > 0.6;
-    drawDJ(g, x, y, u, both ? 0 : raised, Math.round(pulse(beat) * 2), Math.round(pulse(beat) + heat), 38);
+    drawDJ(g, x, y, u, { raised: both ? 'both' : right ? 'right' : 'left', pump: Math.round(pulse(beat) * 2), open: Math.round(pulse(beat) + heat), reach: 38 });
 
     // Fog rolls behind the booth, and the fire lights it up.
     const mist = heat > 0.35 ? turn(['#ffb27a', '#e88a78', '#c8788a'], s.night) : turn(['#d99ab0', '#8a78b8', '#6a6cae'], s.night);
     const thick = 1 + power * 0.35;
     fog(s, floor + 5 * u, 25 * u * thick, 7 * u, mix(mist, '#4a3a78', 0.35));
 
-    closeBooth(g, x, desk, floor, u, beat, both ? 0 : -raised);
+    closeBooth(g, x, desk, floor, u, beat, both ? 0 : right ? -1 : 1);
 
     // Little cannons on the floor at the front of the stage, well clear of the decks.
     s.depth(0.8);

@@ -1,7 +1,7 @@
 import { approach, clamp, frac, offTheFloor } from '../../core/math';
 import { inCrowd } from '../../art/crowd';
 import { bezel, desk, nameSticker, sticker } from '../../art/gear';
-import { drawFriend, drawHero, drawHeroArms, type Arms, type HeroPose, type Mood } from '../../art/people';
+import { type Arms, drawFriend, drawHero, drawHeroArms, type HeroPose, type Mood } from '../../art/people';
 import { Confetti, DECK, drawBooth } from '../../art/props';
 import { Deck } from '../../audio/Deck';
 import { wrapBeat } from '../../audio/DeckTimeline';

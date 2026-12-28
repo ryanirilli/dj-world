@@ -1,6 +1,6 @@
 import { cycle, noise } from '../core/math';
 import { box, C, disc, dither, rect, type G } from '../ui/pixels';
-import { INK } from './people';
+import { INK } from './palette';
 import { blend } from './raster';
 
 /** What stages are built from, indoors and out. */

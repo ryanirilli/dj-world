@@ -1,6 +1,7 @@
 import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import { drawCrowd } from '../../art/crowd';
-import { INK, drawFriend, drawHero, drawHeroArms, playing } from '../../art/people';
+import { INK } from '../../art/palette';
+import { drawFriend, drawHero, drawHeroArms, playing } from '../../art/people';
 import { blend } from '../../art/raster';
 import { nameInLights } from '../../art/lettering';
 import { eyeScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';

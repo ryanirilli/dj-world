@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, CREW, EYEWEAR, HEADWEAR, lookKey, PARTS, readDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../src/core/dj';
+import { cleanName, CREW, EYEWEAR, HEADWEAR, lookKey, PARTS, readDJ, shuffle, toggle, WEARS, type DJ, type Part, type Wear } from '../src/core/dj';
 
 describe('a DJ name', () => {
   it('comes out in letters the game can draw', () => {
@@ -38,8 +38,8 @@ describe('accessories', () => {
   });
   it('share a head: one hat and one pair of glasses at a time', () => {
     const all = WEARS.reduce<DJ>(toggle, bare).wears;
-    expect(all.filter((w) => HEADWEAR.includes(w))).toEqual(['crown']);
-    expect(all.filter((w) => EYEWEAR.includes(w))).toEqual(['visor']);
+    expect(all.filter((w) => (HEADWEAR as readonly Wear[]).includes(w))).toEqual(['crown']);
+    expect(all.filter((w) => (EYEWEAR as readonly Wear[]).includes(w))).toEqual(['visor']);
     expect(all).toHaveLength(WEARS.length - HEADWEAR.length - EYEWEAR.length + 2);
   });
 });

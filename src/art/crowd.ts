@@ -1,6 +1,6 @@
 import { offTheFloor } from '../core/math';
 import type { G } from '../ui/pixels';
-import { drawFriend, type Arms } from './people';
+import { type Arms, drawFriend } from './people';
 
 const GAP = 24;
 /** Who stands where: nobody next to, or behind, someone who looks the same. */

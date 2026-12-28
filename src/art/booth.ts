@@ -1,8 +1,7 @@
 import { cycle } from '../core/math';
 import { dj } from '../core/dj';
 import { box, C, oval, rect, type G } from '../ui/pixels';
-import { INK } from './people';
-import { handOf } from './closeup';
+import { INK, SKINS } from './palette';
 import { blend } from './raster';
 
 /** The DJ's booth up close, from the crowd's side. */
@@ -35,7 +34,7 @@ export function closeBooth(g: G, x: number, desk: number, floor: number, u: numb
   for (let i = 0; i < 4; i++) rect(g, x + (i * 5 - 9) * u, desk - 2 * u, 2 * u, Math.max(1, u), i === 3 ? C.green : INK);
   if (hand) {
     // The hand on the deck goes over the gear.
-    const [light, skin] = handOf(dj);
+    const [light, skin] = SKINS[dj.skin];
     const hx = x + hand * 22 * u;
     box(g, hx - 4 * u, desk - 12 * u, 8 * u, 6 * u, skin, INK);
     rect(g, hx - 3 * u, desk - 11 * u, 2 * u, 3 * u, light);

@@ -1,6 +1,6 @@
 /** Who the player is: a DJ put together from parts, what they wear, and the name on the posters. */
 
-/** Everything there is to choose, part by part. art/wardrobe.ts has the colours, people.ts and portraits.ts the drawings. */
+/** Everything there is to choose, part by part. art/palette.ts has the colours and art/people the drawings. */
 export const PARTS = {
   face: ['oval', 'round', 'heart', 'diamond', 'square', 'long', 'chiseled', 'full'],
   skin: ['porcelain', 'pale', 'peach', 'tan', 'bronze', 'brown', 'deep', 'alien', 'sky'],
@@ -21,11 +21,11 @@ export type Choice<P extends Part> = (typeof PARTS)[P][number];
 export type Parts = { [P in Part]: Choice<P> };
 const PART_NAMES = Object.keys(PARTS) as Part[];
 
-export const WEARS = ['phones', 'hat', 'cap', 'horns', 'crown', 'shades', 'hearts', 'visor', 'cig', 'grill', 'hoops', 'ring', 'tattoo', 'chain'] as const;
-export type Wear = (typeof WEARS)[number];
 /** Things that go in the same place, so only one of them can be worn. */
-export const HEADWEAR: readonly Wear[] = ['hat', 'cap', 'horns', 'crown'];
-export const EYEWEAR: readonly Wear[] = ['shades', 'hearts', 'visor'];
+export const HEADWEAR = ['hat', 'cap', 'horns', 'crown'] as const;
+export const EYEWEAR = ['shades', 'hearts', 'visor'] as const;
+export const WEARS = ['phones', ...HEADWEAR, ...EYEWEAR, 'cig', 'grill', 'hoops', 'ring', 'tattoo', 'chain'] as const;
+export type Wear = (typeof WEARS)[number];
 
 export interface DJ extends Parts {
   wears: readonly Wear[];
@@ -83,7 +83,7 @@ export function readDJ(raw: unknown): DJ {
 
 /** Puts something on or takes it off. A new hat takes the place of the old one. */
 export function toggle(d: DJ, w: Wear): DJ {
-  const same = [HEADWEAR, EYEWEAR].find((all) => all.includes(w)) ?? [];
+  const same: readonly Wear[] = [HEADWEAR, EYEWEAR].find((all: readonly Wear[]) => all.includes(w)) ?? [];
   const on = !d.wears.includes(w);
   return { ...d, wears: WEARS.filter((x) => (x === w ? on : d.wears.includes(x) && !(on && same.includes(x)))) };
 }

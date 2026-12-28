@@ -1,7 +1,9 @@
 import type { Choice } from '../core/dj';
 import { blend } from './raster';
 
-/** The colours to make a DJ from, for the small sprites and the close-ups alike. */
+/** The colours people are made of, for the small sprites and the close-ups alike, and the ink round everything. */
+
+export const INK = '#17122b';
 
 export type Tone = readonly [light: string, base: string, dark: string];
 export const tone = (base: string, dark = blend(base, '#3a1450', 0.34), light = blend(base, '#fff2d8', 0.4)): Tone => [light, base, dark];
@@ -71,13 +73,5 @@ export const TINTS: Record<Choice<'tint'>, Tone> = {
   cream: CREAM,
 };
 
-/** The shirt that goes under each kind of jacket. */
-export const SHIRTS: Record<Choice<'cloth'>, { base: string; dark: string }> = {
-  studs: { base: '#7a3cc8', dark: '#4a2090' },
-  leopard: { base: '#9a3cc0', dark: '#5c2488' },
-  quilt: { base: '#3a3364', dark: '#221c48' },
-  plaid: { base: '#3a3364', dark: '#221c48' },
-  zips: { base: '#2f9c98', dark: '#1c6272' },
-  flames: { base: '#fdf0dc', dark: '#cdb4cc' },
-  track: { base: '#fdf0dc', dark: '#cdb4cc' },
-};
+/** What everybody wears in a close-up. */
+export const JEANS = tone('#4a72c4', '#2c4488', '#8fb4ee');

@@ -1,13 +1,13 @@
 import { clamp, noise } from '../core/math';
 import { closeBooth } from '../art/booth';
 import { keycap } from '../art/gear';
-import { drawDJ, drawWear } from '../art/closeup';
-import { INK, once } from '../art/people';
+import { once } from '../art/cache';
+import { COLOURS, DYES, INK, IRISES, lipOf, SKINS, TINTS, type Tone } from '../art/palette';
+import { drawDJ, drawWear } from '../art/people';
 import { blend, curve, pixels, pts, stroke, type P } from '../art/raster';
 import { nameOver, rayScreen, tiles } from '../art/screens';
 import { drawSea, drawSky } from '../art/sky';
 import { cleanName, CREW, dj, lookKey, NAME_LENGTH, PARTS, setDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../core/dj';
-import { COLOURS, DYES, IRISES, lipOf, SKINS, TINTS, type Tone } from '../art/wardrobe';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, type Rect } from '../core/View';
@@ -344,9 +344,9 @@ export class DJScene implements Scene {
     const pulse = beat ? (1 - f) ** 2 : 0;
     const t = this.hop / HOP;
     const jump = t < 1 && beat ? Math.sin(t * Math.PI) * 7 * u : 0;
-    const raised = Math.floor(beat / 8) % 2 ? 1 : -1;
-    drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, raised, Math.round(pulse * 2), Math.round(pulse), 38);
-    closeBooth(g, cx, desk, foot, u, beat, -raised);
+    const right = Math.floor(beat / 8) % 2 > 0;
+    drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, { raised: right ? 'right' : 'left', pump: Math.round(pulse * 2), open: Math.round(pulse), reach: 38 });
+    closeBooth(g, cx, desk, foot, u, beat, right ? -1 : 1);
     // Every change is met with a burst of sparks.
     if (t < 1 && beat) for (let i = 0; i < 18; i++) {
       const a = noise(i) * Math.PI * 2;
@@ -377,7 +377,7 @@ export class DJScene implements Scene {
         s.rect(1, 1, r.w - 2, r.h - 2);
         s.clip();
         const u = Math.min(r.w / shot.w, r.h / shot.h);
-        drawDJ(s, Math.round(r.w / 2), Math.round(r.h / 2 - shot.y * u), u, 2, 0, 0, 38, look, only);
+        drawDJ(s, Math.round(r.w / 2), Math.round(r.h / 2 - shot.y * u), u, { raised: 'none', pump: 0, open: 0, reach: 38 }, look, only);
         s.restore();
       }, null),
     );

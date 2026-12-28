@@ -1,7 +1,7 @@
 import { noise } from '../core/math';
 import { box, disc, oval, rect, type G } from '../ui/pixels';
 import { printName, tiny } from './lettering';
-import { INK } from './people';
+import { INK } from './palette';
 import { blend, fill, ink, pixels, pts, stroke, type P } from './raster';
 import { drawSky } from './sky';
 

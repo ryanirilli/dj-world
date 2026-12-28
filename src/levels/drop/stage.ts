@@ -1,5 +1,5 @@
 import { clamp, frac, noise } from '../../core/math';
-import { INK } from '../../art/people';
+import { INK } from '../../art/palette';
 import { blend, fill } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { array, deckFront, tower, truss, wedge, wheel } from '../../art/stage';
