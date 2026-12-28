@@ -1,0 +1,92 @@
+# The levels
+
+How each one plays, its controls, and where its numbers live.
+
+## 1. Bedroom: beatmatching
+
+Neon Spin Cycle starts on deck A at 130 BPM and Disco Loop on deck B at 120. Bring both decks to the
+same BPM, slide the waveforms until the beats line up, and hold it for ten seconds with both records
+audible. Either deck can be changed. Losing sync restarts the ten seconds.
+
+A short intro says what to do before the music starts. After that the level explains itself: color shows which deck is in hand, gold means matched, and
+the crowd and the meter show how it is going.
+
+| | Touch or mouse | Keyboard |
+|---|---|---|
+| Choose deck A / B | The A/B switch, or touch a waveform | Up / Down |
+| Choose BPM / Align | The BPM/Align switch | Space |
+| − / + BPM, or slide left / right | The two big buttons (hold to repeat) | Left / Right |
+| Crossfader | Drag | , and . |
+| Pause, mute | Buttons at the top | Esc or P, M |
+
+All of these numbers are in `src/levels/beatmatch/rules.ts`.
+
+## 2. Promoter
+
+Hand out 20 flyers in a minute. People walk past on three lanes, and anyone who passes close by gets
+a flyer. That includes the cops: three of those and it's over. Crossing a lane without stopping is
+safe.
+
+| | Touch | Mouse or keyboard |
+|---|---|---|
+| Move a lane | The arrow buttons | Up / Down |
+| Go to a lane | Touch it | Click it |
+
+Its numbers are in `src/levels/promoter/rules.ts`.
+
+## 3. Visuals
+
+The great eye opens wide on every beat and looks at the last tap. A tap on the beat fires a laser and hypes the crowd, and 16 of them win, in a
+row or not. A tap off the beat gets a red X and costs nothing. Each beat takes one tap, so hammering away gets
+nowhere. As the crowd gets going, each hit sets off more lasers.
+
+| | Touch or mouse | Keyboard |
+|---|---|---|
+| Fire a laser | Anywhere | Space or Enter |
+
+How many hits it takes and how far off the beat still counts are in `src/levels/visuals/rules.ts`.
+
+## 4. Perfect the drop
+
+Put a drop together on a timeline: a crescendo of 4 to 32 beats, a vocal of up to 8 beats, and the
+song's beat coming back. Type any line for the vocal and pick one of eight voices to say it, chill, pumped or hyped. Playing
+it to the drop wins; there is no way to lose.
+
+| | Touch or mouse | Keyboard |
+|---|---|---|
+| Stretch the crescendo | Drag its handle | Left / Right |
+| Type the vocal | Touch the words | T |
+| Pick a voice | Touch a face | 1 to 8 |
+| Chill, pumped or hyped | Touch the mood | E |
+| Hear the vocal again | Touch it on the timeline | |
+| Play or stop | The play button | Space |
+
+The voices are made on the player's device by [Kitten TTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano)
+(Apache 2.0), so nothing typed is sent anywhere. The model and what runs it are about 35 MB, which
+load in the background when the level opens. "Let the beat drop" comes recorded in every voice
+(`src/assets/voices/let-the-beat-drop/`), so the level can be played before they load, or if they can't. `src/audio/Singer.ts` is the way in, and
+`tools/prepare-voices.py` packs the voices. The model only talks calmly, so `src/audio/energy.ts` turns that into the three moods.
+
+The words land on the beat. `src/audio/rhythm.ts` finds where each syllable is heard, gives it a place on a
+grid of sixteenth notes with the strong ones on beats, and says how to stretch or squeeze the voice to fit.
+How fast each mood talks is `pace` in `energy.ts`. If the ready-made recordings change, `syllables.json` beside
+them has to be measured again.
+
+The sound is put together in `src/levels/drop/mix.ts` and
+the numbers are in `src/levels/drop/rules.ts`.
+
+## 5. Ibiza
+
+Ibiza. There is no goal and no way to lose. The whole of Love Hurts plays, the lights follow its
+breakdowns and drops, and a tap cuts to another of six scenes at random. In a drop the scene
+changes on every beat. The show starts at sunset and is dark a minute later. The scenes: the wide shot, a girl on her
+friend's shoulders, tears of joy, hands in the air from behind, the DJ between two fire cannons, and
+confetti over the crowd.
+
+| | Touch or mouse | Keyboard |
+|---|---|---|
+| Change the scene | Anywhere | Space, Enter or an arrow |
+
+The scenes are in `src/levels/ibiza/scenes.ts`: add one to `SCENES` and it joins the shuffle. The
+camera drifts sideways: call `s.depth()` before drawing each layer, and draw `MARGIN` past both edges. How hard
+each part of the song hits is in `src/levels/ibiza/rules.ts`.

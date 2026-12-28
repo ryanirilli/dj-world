@@ -1,0 +1,24 @@
+{
+  "name": "dj-world",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/press-start-2p": "^6.0.0",
+    "@fontsource/silkscreen": "^6.0.0",
+    "onnxruntime-web": "^1.31.1",
+    "phonemizer": "^1.2.1"
+  }
+}

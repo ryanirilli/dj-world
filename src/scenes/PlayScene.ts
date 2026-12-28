@@ -1,0 +1,291 @@
+import { blend } from '../art/raster';
+import type { Game } from '../core/Game';
+import type { Pointer, Scene } from '../core/Scene';
+import { approach, inside, type Rect } from '../core/View';
+import { LEVELS } from '../levels';
+import type { Level, LevelDefinition } from '../levels/Level';
+import { Menu } from '../ui/Menu';
+import { box, C, dither, paint, rect, text, wrap } from '../ui/pixels';
+import { TitleScene } from './TitleScene';
+
+const SEGMENTS = 20;
+const HOUSE = ['.....W.....', '....WWW....', '...WWWWW...', '..WWWWWWW..', '.WWWWWWWWW.', 'WWWWWWWWWWW', '..WWWWWWW..', '..WWWKWWW..', '..WWWKWWW..', '..WWWKWWW..'];
+/** Lets the crowd go wild for a moment before the win screen covers them. */
+const WIN_DELAY = 2.2;
+const LOSE_DELAY = 1.4;
+
+interface Line {
+  text: string;
+  color?: string;
+  /** Extra space above. */
+  gap?: number;
+}
+
+/** Hosts any level: loading, the intro, the goal meter, pause, and the win screen. */
+export class PlayScene implements Scene {
+  private game!: Game;
+  private level: Level | null = null;
+  private failed = false;
+  private left = false;
+  private paused = false;
+  /** True while the intro is up and the music waits for the player. */
+  private waiting = false;
+  private elapsed = 0;
+  private sinceEnd = 0;
+  private newBest = false;
+  private overlay: Menu | null = null;
+  private meter = 0;
+  private homeButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private muteButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
+
+  constructor(
+    private def: LevelDefinition,
+    private showIntro = true,
+  ) {}
+
+  enter(game: Game): void {
+    this.game = game;
+    this.def.load!(game).then(
+      (level) => {
+        if (this.left) level.dispose();
+        else {
+          this.level = level;
+          if (this.showIntro && this.def.intro) this.wait();
+          else if (document.hidden) this.pause();
+        }
+      },
+      (error: unknown) => {
+        console.error(error);
+        this.failed = true;
+        this.overlay = new Menu([{ label: 'MAIN MENU', action: () => this.exitToMenu(), primary: true }]);
+      },
+    );
+  }
+
+  exit(): void {
+    this.left = true;
+    this.level?.dispose();
+    this.game.audio.hold(false);
+  }
+
+  update(dt: number): void {
+    if (!this.level || this.paused || this.waiting) return;
+    this.level.update(dt);
+    this.meter = approach(this.meter, this.level.progress, this.level.progress < this.meter ? 7 : 20, dt);
+    const { won, lost } = this.level;
+    if (!won && !lost) {
+      this.elapsed += dt;
+      return;
+    }
+    if (won && this.sinceEnd === 0) this.newBest = this.game.save.win(this.def.id, this.elapsed);
+    this.sinceEnd += dt;
+    if (this.overlay || (!this.level.over && this.sinceEnd < (won ? (this.def.encore ?? WIN_DELAY) : LOSE_DELAY))) return;
+    const next = won ? LEVELS[LEVELS.indexOf(this.def) + 1] : undefined;
+    const again = { label: 'AGAIN', action: () => this.restart() };
+    const home = { label: 'MAIN MENU', action: () => this.exitToMenu() };
+    if (next?.load) this.overlay = new Menu([{ label: 'NEXT', action: () => this.game.go(new PlayScene(next)), primary: true }, again, home]);
+    else if (won) this.overlay = new Menu([{ ...home, primary: true }, again]);
+    else this.overlay = new Menu([{ ...again, primary: true }, home]);
+  }
+
+  draw(): void {
+    const { view } = this.game;
+    const { g, w, h, safe } = view;
+    if (!this.level) {
+      rect(g, 0, 0, w, h, C.black);
+      const lines = wrap(this.failed ? 'This level could not load' : 'LOADING...', w - 16);
+      lines.forEach((l, i) => text(g, l, w / 2, h * 0.42 + i * 12, C.white));
+      this.overlay?.draw(view, w / 2, h * 0.55, w - 16);
+      return;
+    }
+    const hud = { x: safe.x, y: safe.y, w: safe.w, h: Math.max(18, view.css(44)) };
+    this.level.draw(hud);
+    this.drawHud(hud);
+    if (this.waiting) this.drawCard(this.def.name.toUpperCase(), this.introLines());
+    else if (this.paused) this.drawCard('PAUSED', []);
+    else if (this.overlay && this.level.lost) this.drawCard(this.level.lost.title, [{ text: this.level.lost.detail }]);
+    else if (this.overlay) {
+      const best = this.game.save.best(this.def.id);
+      const { result } = this.level;
+      const time = [{ text: `TIME ${this.elapsed.toFixed(1)}` }, { text: this.newBest ? 'NEW BEST!' : `BEST ${best?.toFixed(1)}` }];
+      this.drawCard(this.def.winTitle ?? 'NICE!', result ? [{ text: result }] : time);
+    }
+  }
+
+  pointerDown(p: Pointer): void {
+    if (this.overlay) return this.overlay.pointerDown(p);
+    if (inside(this.homeButton, p.x, p.y)) return this.pause();
+    if (inside(this.muteButton, p.x, p.y)) return this.game.audio.toggleMute();
+    this.level?.pointerDown?.(p);
+  }
+
+  pointerMove(p: Pointer): void {
+    if (!this.overlay) this.level?.pointerMove?.(p);
+  }
+
+  pointerUp(p: Pointer): void {
+    this.overlay?.pointerUp(p);
+    this.level?.pointerUp?.(p);
+  }
+
+  keyDown(key: string, repeat: boolean): void {
+    if (key === 'm' && !repeat) return this.game.audio.toggleMute();
+    if ((key === 'Escape' || key === 'p') && !repeat) return this.paused ? this.resume() : this.pause();
+    if (this.overlay) this.overlay.keyDown(key, repeat);
+    else this.level?.keyDown?.(key, repeat);
+  }
+
+  keyUp(key: string): void {
+    this.level?.keyUp?.(key);
+  }
+
+  suspend(): void {
+    this.pause();
+  }
+
+  /** Holds the music until the player has read what to do. */
+  private wait(): void {
+    this.waiting = true;
+    this.game.audio.hold(true);
+    this.overlay = new Menu([
+      {
+        label: "LET'S GO",
+        primary: true,
+        action: () => {
+          this.waiting = false;
+          this.overlay = null;
+          this.game.audio.hold(false);
+        },
+      },
+      { label: 'MAIN MENU', action: () => this.exitToMenu() },
+    ]);
+  }
+
+  private pause(): void {
+    if (this.paused || this.overlay || !this.level) return;
+    this.paused = true;
+    this.level.release?.();
+    this.game.audio.hold(true);
+    this.overlay = new Menu([
+      { label: 'RESUME', action: () => this.resume(), primary: true },
+      { label: 'RESTART', action: () => this.restart() },
+      { label: 'MAIN MENU', action: () => this.exitToMenu() },
+    ]);
+  }
+
+  private resume(): void {
+    this.paused = false;
+    this.overlay = null;
+    this.game.audio.hold(false);
+  }
+
+  private restart(): void {
+    this.game.go(new PlayScene(this.def, false));
+  }
+
+  private exitToMenu(): void {
+    this.game.go(new TitleScene());
+  }
+
+  private drawHud(hud: Rect): void {
+    const { view, audio } = this.game;
+    const { g } = view;
+    if (!this.def.free) {
+      rect(g, 0, 0, view.w, hud.y + hud.h, '#1b1840');
+      rect(g, 0, hud.y + hud.h - 2, view.w, 1, '#544f8a');
+      rect(g, 0, hud.y + hud.h - 1, view.w, 1, C.black);
+    }
+    const b = Math.max(18, view.css(44));
+    this.homeButton = { x: hud.x, y: hud.y, w: b, h: hud.h };
+    this.muteButton = { x: hud.x + hud.w - b, y: hud.y, w: b, h: hud.h };
+    const y = Math.round(hud.y + hud.h / 2);
+    // The way home stands up like the buttons in the menus. It pauses and offers the main menu.
+    const hx = Math.round(this.homeButton.x + b / 2);
+    box(g, hx - 9, y - 7, 18, 17, C.black, C.black);
+    box(g, hx - 9, y - 9, 18, 17, C.a, C.white);
+    rect(g, hx - 7, y + 5, 14, 1, '#b0403a');
+    paint(g, HOUSE, hx - 6, y - 6, { W: C.white, K: '#b0403a' });
+    const mx = Math.round(this.muteButton.x + b / 2);
+    // Without the bar behind it, the speaker needs a dark patch of its own.
+    if (this.def.free) box(g, mx - 9, y - 9, 18, 18, C.black, C.black);
+    this.drawSpeaker(mx, y, audio.muted);
+    if (this.def.free) return;
+
+    // The goal meter, like an energy bar.
+    const segments = this.def.segments ?? SEGMENTS;
+    const seg = Math.floor(Math.min(hud.w - b * 2 - 6, 230) / segments);
+    const w = seg * segments + 3;
+    const x = Math.round(hud.x + (hud.w - w) / 2);
+    const barH = Math.max(6, Math.round(hud.h * 0.4));
+    const top = Math.round(y - barH / 2);
+    box(g, x - 2, top - 3, w + 4, barH + 6, '#544f8a', C.black);
+    box(g, x - 1, top - 2, w + 2, barH + 4, '#13102e', C.white);
+    for (let i = 0; i < segments; i++) {
+      const on = this.meter * segments >= i + 0.5;
+      const color = i < segments * 0.6 ? C.green : i < segments * 0.85 ? C.gold : C.red;
+      rect(g, x + 2 + i * seg, top, seg - 1, barH, on ? color : '#2a2658');
+      if (!on) continue;
+      rect(g, x + 2 + i * seg, top, seg - 1, 1, C.white);
+      rect(g, x + 2 + i * seg, top + barH - 2, seg - 1, 2, blend(color, '#2a1a50', 0.35));
+    }
+  }
+
+  private drawSpeaker(x: number, y: number, muted: boolean): void {
+    const { g } = this.game.view;
+    rect(g, x - 6, y - 2, 3, 5, C.white);
+    for (let i = 0; i < 3; i++) rect(g, x - 3 + i, y - 2 - i, 1, 5 + i * 2, C.white);
+    if (muted) {
+      for (let i = 0; i < 5; i++) {
+        rect(g, x + 2 + i, y - 2 + i, 1, 1, C.red);
+        rect(g, x + 2 + i, y + 2 - i, 1, 1, C.red);
+      }
+    } else {
+      rect(g, x + 2, y - 1, 1, 3, C.white);
+      rect(g, x + 4, y - 3, 1, 7, C.white);
+    }
+  }
+
+  private get cardWidth(): number {
+    return Math.min(this.game.view.safe.w - 8, 210);
+  }
+
+  private introLines(): Line[] {
+    const steps = this.def.intro!;
+    return steps.flatMap((step, i) =>
+      wrap(step.toUpperCase(), this.cardWidth - 18).map((text, j) => ({
+        text,
+        color: i === steps.length - 1 ? C.gold : C.white,
+        gap: j ? 0 : i ? 5 : 3,
+      })),
+    );
+  }
+
+  private drawCard(title: string, lines: Line[]): void {
+    const { view } = this.game;
+    const { g, w, h, safe } = view;
+    const cw = this.cardWidth;
+    rect(g, 0, 0, w, h, dither(g, C.black));
+    const buttons = this.overlay!.height(view, cw - 16);
+    const body = lines.reduce((sum, l) => sum + 12 + (l.gap ?? 0), 0);
+    const ch = 17 + 12 + body + (lines.length ? 6 : 0) + buttons + 10;
+    const x = Math.round(safe.x + (safe.w - cw) / 2);
+    const y = Math.round(safe.y + (safe.h - ch) / 2);
+    // A double border, like a dialogue box in an old role-playing game.
+    box(g, x + 2, y + 4, cw, ch, '#0c0a20');
+    box(g, x, y, cw, ch, C.black, C.black);
+    box(g, x + 1, y + 1, cw - 2, ch - 2, '#2a2658', C.white);
+    box(g, x + 3, y + 3, cw - 6, ch - 6, '#2a2658', '#6d68a4');
+    // The title stands on a strip of sunset.
+    ['#7c3f96', '#c04a86', '#e8694e', '#f9a04c'].forEach((c, i) => rect(g, x + 4, y + 4 + i * 5, cw - 8, 6, c));
+    rect(g, x + 4, y + 24, cw - 8, 1, '#ffe48c');
+    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]] as const) text(g, title, x + cw / 2 + dx, y + 14 + dy, '#2a1240');
+    text(g, title, x + cw / 2, y + 14, C.white);
+    let ly = y + 34;
+    for (const l of lines) {
+      ly += l.gap ?? 0;
+      text(g, l.text, x + cw / 2, ly, l.color ?? C.white);
+      ly += 12;
+    }
+    this.overlay!.draw(view, x + cw / 2, y + ch - 9 - buttons, cw - 16);
+  }
+}

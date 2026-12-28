@@ -1,0 +1,52 @@
+import type { LevelDefinition } from './Level';
+import { loadBeatmatch } from './beatmatch/BeatmatchLevel';
+import { loadDrop } from './drop/DropLevel';
+import { loadIbiza } from './ibiza/IbizaLevel';
+import { loadPromoter } from './promoter/PromoterLevel';
+import { RULES } from './visuals/rules';
+import { loadVisuals } from './visuals/VisualsLevel';
+
+/** The career, in order. Give a definition a `load` function to make it playable. */
+export const LEVELS: LevelDefinition[] = [
+  {
+    id: 'bedroom',
+    name: 'Bedroom DJ',
+    intro: ['Match the BPM', 'Align the beats', 'Crossfade for a buttery smooth transition'],
+    winTitle: 'IN THE MIX!',
+    load: loadBeatmatch,
+  },
+  {
+    id: 'promoter',
+    name: 'Promoter',
+    intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Hop between lanes', 'Avoid the cops', '3 strikes, you\'re\u00a0out!'],
+    winTitle: 'WORD IS OUT!',
+    load: loadPromoter,
+  },
+  {
+    id: 'visuals',
+    name: 'Visuals',
+    intro: ['Tap on the\u00a0beat to\u00a0fire\u00a0lasers', 'Hit 16 beats and\u00a0make\u00a0the crowd go\u00a0wild'],
+    segments: RULES.hits,
+    winTitle: 'WHAT A SHOW!',
+    untimed: true,
+    encore: 5,
+    load: loadVisuals,
+  },
+  {
+    id: 'drop',
+    name: 'Perfect the Drop',
+    intro: ['Drag to stretch the\u00a0build-up', 'Type a\u00a0vocal and pick\u00a0a\u00a0voice', 'Hit play and drop\u00a0the\u00a0beat'],
+    winTitle: 'WHAT A DROP!',
+    untimed: true,
+    encore: 7.5,
+    load: loadDrop,
+  },
+  {
+    id: 'ibiza',
+    name: 'Headline Ibiza',
+    intro: ['You made it!', 'Tap anywhere to change the scene', 'Soak it in'],
+    untimed: true,
+    free: true,
+    load: loadIbiza,
+  },
+];
