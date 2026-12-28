@@ -4,7 +4,21 @@ import type { HairSprite } from '../hair/Hairstyle';
 import { CAP_SPRITE } from '../wears/headwear';
 
 export type CrowdHair =
-  | 'short' | 'quiff' | 'afro' | 'buns' | 'bun' | 'bob' | 'pony' | 'mohawk' | 'beanie' | 'cap' | 'curls' | 'spikes' | 'shaved' | 'long' | 'police';
+  | 'short'
+  | 'quiff'
+  | 'afro'
+  | 'buns'
+  | 'bun'
+  | 'bob'
+  | 'pony'
+  | 'mohawk'
+  | 'beanie'
+  | 'cap'
+  | 'curls'
+  | 'spikes'
+  | 'shaved'
+  | 'long'
+  | 'police';
 
 interface CrowdSprite extends HairSprite {
   hat?: true;
@@ -14,7 +28,9 @@ interface CrowdSprite extends HairSprite {
 
 /** The hair and hats in the crowd. Some of it is the DJ's, and the rest is only worn here. */
 export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
-  short: { y: -2, rows: pixels`
+  short: {
+    y: -2,
+    rows: pixels`
     .......HHHHHHH......
     .....HHLLHHHHHHH....
     ....HHLHHHHHHHHHH...
@@ -23,9 +39,12 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ....HHhh............
     ....HHh.............
     ....hh..............
-  ` },
+  `,
+  },
   quiff: HAIR.quiff.small!,
-  afro: { y: -6, rows: pixels`
+  afro: {
+    y: -6,
+    rows: pixels`
     ......HHHHHHHH......
     ....HHHHHHHHHHHH....
     ...HHHLLHHHHHHHHH...
@@ -41,11 +60,14 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ..HHh...........h...
     ..Hhh...............
     ...hh...............
-  ` },
+  `,
+  },
   buns: HAIR.buns.small!,
   bun: HAIR.bun.small!,
   bob: HAIR.bob.small!,
-  pony: { y: -3, rows: pixels`
+  pony: {
+    y: -3,
+    rows: pixels`
     ......HHHHHHHHH.....
     ....HHHHLLLHHHHH....
     ....HHHLHHHHHHHHH...
@@ -61,8 +83,12 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     .HHHh...............
     .HHh................
     ..h.................
-  ` },
-  mohawk: { shaved: true, y: -7, rows: pixels`
+  `,
+  },
+  mohawk: {
+    shaved: true,
+    y: -7,
+    rows: pixels`
     .........HHHH.......
     .......HHLLHHH......
     .......HLLHHHHH.....
@@ -75,8 +101,12 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ....h.h.............
     ....hh..............
     ....h...............
-  ` },
-  beanie: { hat: true, y: -5, rows: pixels`
+  `,
+  },
+  beanie: {
+    hat: true,
+    y: -5,
+    rows: pixels`
     .......HHHHHHH......
     .....HHLLHHHHHHH....
     ....HHLHHHHHHHHHH...
@@ -89,16 +119,27 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ....UUu.............
     ....UUu.............
     ....uu..............
-  ` },
-  cap: { hat: true, y: -5, rows: [...CAP_SPRITE, ...pixels`
+  `,
+  },
+  cap: {
+    hat: true,
+    y: -5,
+    rows: [
+      ...CAP_SPRITE,
+      ...pixels`
     ....UUUUu...........
     ....UUu.............
     ....UUu.............
     ....uu..............
-  `] },
+  `,
+    ],
+  },
   curls: HAIR.curls.small!,
   spikes: HAIR.spikes.small!,
-  shaved: { shaved: true, y: 0, rows: pixels`
+  shaved: {
+    shaved: true,
+    y: 0,
+    rows: pixels`
     .......h.h.h.h......
     .....h.h.h.h.h.h....
     ....h.h.h.h.h.h.h...
@@ -106,9 +147,13 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ....h.h.............
     .....h..............
     ....h...............
-  ` },
+  `,
+  },
   long: HAIR.long.small!,
-  police: { hat: true, y: -5, rows: pixels`
+  police: {
+    hat: true,
+    y: -5,
+    rows: pixels`
     ......HHHHHHHHH.....
     ...HHHLLHHHHHHHHHH..
     ...HHLHHHHHGGHHHHH..
@@ -119,5 +164,6 @@ export const CROWD_HAIR: Record<CrowdHair, CrowdSprite> = {
     ....UUu.............
     ....UUu.............
     ....uu..............
-  ` },
+  `,
+  },
 };

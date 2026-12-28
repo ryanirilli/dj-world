@@ -1,9 +1,9 @@
 import { INK } from '../../art/palette';
 import { blend, fill } from '../../art/raster';
 import { drawSky } from '../../art/sky';
-import { array, deckFront, tower, truss, wedge, wheel, type Stage } from '../../art/stage';
+import { array, deckFront, type Stage, tower, truss, wedge, wheel } from '../../art/stage';
 import { noise } from '../../core/math';
-import { box, C, rect, type G } from '../../ui/pixels';
+import { box, C, type G, rect } from '../../ui/pixels';
 import { wallOf } from './wall';
 
 /** Where the Ferris wheel turns behind the stage, if there is room for one. */
@@ -36,7 +36,8 @@ export function drawFestival(g: G, w: number, h: number, s: Stage): void {
   const r = wallOf(s);
   // Big tops with bunting, wherever there is space beside the stage.
   if (r.x > 70) {
-    for (const [x, tw, c] of [[r.x * 0.2, 44, '#e8475a'], [w - r.x * 0.62, 50, '#2f9c98'], [w - r.x * 0.12, 40, '#f07c3e']] as const) tent(g, x, booth + 1, tw, c);
+    for (const [x, tw, c] of [[r.x * 0.2, 44, '#e8475a'], [w - r.x * 0.62, 50, '#2f9c98'], [w - r.x * 0.12, 40, '#f07c3e']] as const)
+      tent(g, x, booth + 1, tw, c);
   }
   const wheelSpot = wheelAt(s);
   if (wheelSpot) wheel(g, wheelSpot.x, wheelSpot.y, wheelSpot.r, 0, true);

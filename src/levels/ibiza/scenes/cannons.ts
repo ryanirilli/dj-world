@@ -72,10 +72,11 @@ export const cannons: Scene = {
       const palm = (side: number) => ({ x: w / 2 + side * (r.w / 2 + 62), y: floor, tall: r.h * 0.95 });
       rig(g, r, r.y - 9, floor - 2, clamp(Math.floor((r.h - 34) / 10), 2, 11), palm);
       // Lamps along the back of the stage.
-      for (let k = -9; k <= 9; k++) if (Math.abs(k) > 2) {
-        box(g, w / 2 + k * 17 * u - 3 * u, floor - 5 * u, 6 * u, 6 * u, '#544f8a', INK);
-        disc(g, w / 2 + k * 17 * u, floor - 2 * u, 1.8 * u, k % 2 ? '#ffd98a' : '#ff9fca');
-      }
+      for (let k = -9; k <= 9; k++)
+        if (Math.abs(k) > 2) {
+          box(g, w / 2 + k * 17 * u - 3 * u, floor - 5 * u, 6 * u, 6 * u, '#544f8a', INK);
+          disc(g, w / 2 + k * 17 * u, floor - 2 * u, 1.8 * u, k % 2 ? '#ffd98a' : '#ff9fca');
+        }
     },
   },
   draw(s) {
@@ -97,7 +98,12 @@ export const cannons: Scene = {
     // One hand in the air with the beat and one on the decks, swapping every two bars.
     const right = Math.floor(beat / 8) % 2 > 0;
     const both = power > 0.9 && heat > 0.6;
-    drawDJ(g, x, y, u, { raised: both ? 'both' : right ? 'right' : 'left', pump: Math.round(pulse(beat) * 2), open: Math.round(pulse(beat) + heat), reach: 38 });
+    drawDJ(g, x, y, u, {
+      raised: both ? 'both' : right ? 'right' : 'left',
+      pump: Math.round(pulse(beat) * 2),
+      open: Math.round(pulse(beat) + heat),
+      reach: 38,
+    });
 
     // Fog rolls behind the booth, and the fire lights it up.
     const mist = heat > 0.35 ? turn(['#ffb27a', '#e88a78', '#c8788a'], s.night) : turn(['#d99ab0', '#8a78b8', '#6a6cae'], s.night);
@@ -120,7 +126,13 @@ export const cannons: Scene = {
       box(g, fx - 6 * u, foot - 17 * u + kick, 12 * u, 4 * u, fire[i] > 0.1 ? C.gold : '#b3b6d6', INK);
       box(g, fx - 7 * u, foot - 9 * u, 14 * u, 8 * u, '#e8475a', INK);
       rect(g, fx - 6 * u, foot - 8 * u, 12 * u, u, '#ff9a94');
-      for (let k = 0; k < 3; k++) fill(g, [[fx + (k * 4 - 5) * u, foot - 2 * u], [fx + (k * 4 - 3) * u, foot - 5 * u], [fx + (k * 4 - 1.6) * u, foot - 5 * u], [fx + (k * 4 - 3.6) * u, foot - 2 * u]], C.gold);
+      for (let k = 0; k < 3; k++)
+        fill(g, [
+          [fx + (k * 4 - 5) * u, foot - 2 * u],
+          [fx + (k * 4 - 3) * u, foot - 5 * u],
+          [fx + (k * 4 - 1.6) * u, foot - 5 * u],
+          [fx + (k * 4 - 3.6) * u, foot - 2 * u],
+        ], C.gold);
       box(g, fx - 9 * u, foot - 2 * u, 18 * u, 4 * u, '#37315f', INK);
     }
     // More of it in front, spilling over the edge of the stage.

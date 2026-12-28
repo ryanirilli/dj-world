@@ -1,11 +1,11 @@
-import { dj } from '../../core/dj';
 import { beam, lamps, SHOT, type Shot } from '../../art/lasers';
 import { INK, NEON } from '../../art/palette';
 import { anyScreen, GLOWS, gridScreen, nameOver, rayScreen, tiles } from '../../art/screens';
 import { drawPalm } from '../../art/sky';
 import { array, spot, tower, truss } from '../../art/stage';
-import type { Rect } from '../../core/View';
+import { dj } from '../../core/dj';
 import { cycle, frac, mod } from '../../core/math';
+import type { Rect } from '../../core/View';
 import { box, C, clipped, type G, rect, text, textWidth } from '../../ui/pixels';
 import { MARGIN } from './layers';
 
@@ -76,15 +76,15 @@ export function skyBeams(g: G, shots: Shot[], left: number, right: number, top: 
   for (const s of shots) {
     const lean = ((s.step * 3) % 5) - 2;
     // A fan along the roof.
-    if (s.laser === 0) for (let i = -4; i <= 4; i++) ray(mid + (i * (right - left)) / 9, i * 0.2 + lean * 0.05, s);
+    if (s.laser === 0) { for (let i = -4; i <= 4; i++) ray(mid + (i * (right - left)) / 9, i * 0.2 + lean * 0.05, s); }
     for (const side of [-1, 1]) {
       const x = side < 0 ? left + 4 : right - 4;
       // Out over the crowd from both towers, or in towards each other.
-      if (s.laser === 1) for (let i = 0; i < 4; i++) ray(x, side * (0.35 + i * 0.32 + lean * 0.04), s);
-      else if (s.laser === 2) for (let i = 0; i < 3; i++) ray(x, -side * (0.2 + i * 0.26 + lean * 0.04), s);
+      if (s.laser === 1) { for (let i = 0; i < 4; i++) ray(x, side * (0.35 + i * 0.32 + lean * 0.04), s); }
+      else if (s.laser === 2) { for (let i = 0; i < 3; i++) ray(x, -side * (0.2 + i * 0.26 + lean * 0.04), s); }
     }
     // Straight up, all along the roof.
-    if (s.laser === 3) for (let i = 0; i < 9; i++) if ((i + s.step) % 2 === 0) ray(left + 6 + ((right - left - 12) * i) / 8, 0, s);
+    if (s.laser === 3) { for (let i = 0; i < 9; i++) if ((i + s.step) % 2 === 0) ray(left + 6 + ((right - left - 12) * i) / 8, 0, s); }
   }
 }
 
@@ -110,5 +110,6 @@ export function rig(g: G, r: Rect, top: number, foot: number, speakers: number, 
 /** The lamps on that truss. They nod to the beat, and every other one is lit. */
 export function lampRow(g: G, r: Rect, top: number, beat: number): void {
   const n = Math.floor(beat);
-  for (const [i, x] of lamps({ ...r, x: r.x - 8, w: r.w + 16 }).entries()) spot(g, x, top + 3, Math.sin(n * 0.7 + i) * 0.4, (i + n) % 2 ? null : cycle(NEON, i + n), 0);
+  for (const [i, x] of lamps({ ...r, x: r.x - 8, w: r.w + 16 }).entries())
+    spot(g, x, top + 3, Math.sin(n * 0.7 + i) * 0.4, (i + n) % 2 ? null : cycle(NEON, i + n), 0);
 }

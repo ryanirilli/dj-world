@@ -1,11 +1,13 @@
 import { paths, pixels, pts } from '../../raster';
-import { lit, locks, mass, strands } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { lit, locks, mass, strands } from './strands';
 
 /** Business in front, party at the back. */
 export const mullet: Hairstyle = {
   loose: true,
-  small: { y: -4, rows: pixels`
+  small: {
+    y: -4,
+    rows: pixels`
       .......HHHHHHHH.....
       .....HHLLHHHHHHH....
       ....HHLLHHHHHHHHH...
@@ -26,7 +28,8 @@ export const mullet: Hairstyle = {
       .HLHHhh........hHHh.
       .HHhHh..........hHh.
       ..H.h............h..
-    ` },
+    `,
+  },
   behind(p, { hair }) {
     const back = pts`
       -9,-8 9,-8 12,4 14,14 16.4,22 12,20.6 10.6,25 6,20 -6,20 -10.6,25 -12,20.6 -16.4,22 -14,14 -12,4

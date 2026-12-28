@@ -1,5 +1,5 @@
 import { noise } from '../core/math';
-import { clipped, disc, rect, type G } from '../ui/pixels';
+import { clipped, disc, type G, rect } from '../ui/pixels';
 import { blend, fill, type P } from './raster';
 
 /** The sky over the whole game, from sunset (0) through dusk to night (1), with the clouds, sea and rocks that go with it. */
@@ -43,15 +43,17 @@ export function drawSky(g: G, x: number, y: number, w: number, hy: number, o: Sk
     const stops = [0, 0.2, 0.38, 0.54, 0.68, 0.8, 0.91, 1];
     ramp.forEach((c, i) => rect(g, x, y + tall * stops[i]!, w, tall * (stops[i + 1]! - stops[i]!) + 2, c));
     // A small patch of sky, like the one in a window, stays plain.
-    if (w > 60) for (let i = 1; i < ramp.length; i++) {
-      const at = y + tall * stops[i]!;
-      const reach = tall * 0.055;
-      for (let k = 0; k < w / 15; k++) {
-        const n = seed * 31 + i * 97 + k;
-        const long = 5 + noise(n) ** 2 * w * 0.3;
-        const off = (noise(n + 0.3) - 0.5) * 2;
-        const cy = at + Math.sign(off) * off * off * reach * 2;
-        rect(g, x + noise(n + 0.6) * (w + long) - long, cy, long, noise(n + 0.8) > 0.7 && tall > 90 ? 2 : 1, off < 0 ? ramp[i]! : ramp[i - 1]!);
+    if (w > 60) {
+      for (let i = 1; i < ramp.length; i++) {
+        const at = y + tall * stops[i]!;
+        const reach = tall * 0.055;
+        for (let k = 0; k < w / 15; k++) {
+          const n = seed * 31 + i * 97 + k;
+          const long = 5 + noise(n) ** 2 * w * 0.3;
+          const off = (noise(n + 0.3) - 0.5) * 2;
+          const cy = at + Math.sign(off) * off * off * reach * 2;
+          rect(g, x + noise(n + 0.6) * (w + long) - long, cy, long, noise(n + 0.8) > 0.7 && tall > 90 ? 2 : 1, off < 0 ? ramp[i]! : ramp[i - 1]!);
+        }
       }
     }
     if (night > 0.35) stars(g, x, y, w, tall * 0.75, (night - 0.35) / 0.65, seed);
@@ -141,7 +143,11 @@ export function cloud(g: G, x: number, y: number, wide: number, seed: number, [l
   const puffs = Array.from({ length: heaps }, (_, i) => {
     const t = (i + 0.5) / heaps;
     const arch = Math.sin(t * Math.PI);
-    return { x: x + (t - 0.5) * wide * 0.8, r: Math.max(3, wide * (0.07 + arch * 0.1) * (0.7 + noise(seed + i) * 0.7)), y: y - arch * wide * 0.05 * noise(seed + i + 9) };
+    return {
+      x: x + (t - 0.5) * wide * 0.8,
+      r: Math.max(3, wide * (0.07 + arch * 0.1) * (0.7 + noise(seed + i) * 0.7)),
+      y: y - arch * wide * 0.05 * noise(seed + i + 9),
+    };
   });
   const step = Math.max(1, Math.round(wide / 45));
   clipped(g, { x: x - wide, y: y - wide, w: wide * 2, h: wide + 1 }, () => {
@@ -178,7 +184,8 @@ export function drawSea(g: G, x: number, hy: number, w: number, h: number, o: { 
   for (let i = 0; i < n; i++) {
     const t = noise(i + seed) ** 1.5;
     const long = 2 + t * 13;
-    rect(g, x + noise(i + seed + 0.4) * w - long / 2, hy + 2 + t * Math.min(h, 110), long, 1, i % 3 ? blend(far, ramp[5]!, 0.35 * (1 - t)) : blend(near, far, 0.7));
+    rect(g, x + noise(i + seed + 0.4) * w - long / 2, hy + 2 + t * Math.min(h, 110), long, 1,
+      i % 3 ? blend(far, ramp[5]!, 0.35 * (1 - t)) : blend(near, far, 0.7));
   }
   if (glow === undefined) return;
   const size = o.size ?? w * 0.12;
@@ -248,4 +255,3 @@ export function drawPalm(g: G, x: number, y: number, h: number, o: { flip?: bool
     }
   }
 }
-

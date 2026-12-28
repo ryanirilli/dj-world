@@ -1,7 +1,7 @@
 import type { G } from '../../../ui/pixels';
 import { INK, SKINS, tone } from '../../palette';
 import { figure, type Pen } from '../../pen';
-import { mirror, paths, pts, type P } from '../../raster';
+import { mirror, type P, paths, pts } from '../../raster';
 import { ears, FACE, neck } from '../anatomy';
 import { locks } from '../hair/strands';
 import { hoops } from '../wears/jewellery';
@@ -108,6 +108,7 @@ function sideLock(p: Pen, s: number): void {
 function handsUp(p: Pen, lift: number): void {
   for (const s of [-1, 1]) {
     p.limb([[s * 41, 150], [s * 38, 70], [s * 33, 30 - lift]], [14, 11.4, 8.4], CRY.skin, 'hand', s < 0 ? 1 : -1);
-    for (const [i, c] of (['#ff77a8', '#35e8c8', '#ffd63d'] as const).entries()) p.stroke([[s * 33.8 - 3.9, 37 - lift + i * 3], [s * 33.8 + 3.9, 37.4 - lift + i * 3]], 1.5, c);
+    for (const [i, c] of (['#ff77a8', '#35e8c8', '#ffd63d'] as const).entries())
+      p.stroke([[s * 33.8 - 3.9, 37 - lift + i * 3], [s * 33.8 + 3.9, 37.4 - lift + i * 3]], 1.5, c);
   }
 }

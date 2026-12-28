@@ -1,10 +1,12 @@
 import { mirror, pixels, pts } from '../../raster';
-import { CAP, knot, lit, parted, plain } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { CAP, knot, lit, parted, plain } from './strands';
 
 /** Combed back tight into a bun. */
 export const bun: Hairstyle = {
-  small: { y: -8, rows: pixels`
+  small: {
+    y: -8,
+    rows: pixels`
       ......HHHH..........
       .....HHLLHH.........
       .....HLHHHh.........
@@ -19,7 +21,8 @@ export const bun: Hairstyle = {
       ....HHh.............
       ....hh..............
       ....h...............
-    ` },
+    `,
+  },
   behind: (p, { hair }) => knot(p, 0.6, -20, hair),
   front(p, { hair }) {
     lit(p, hair, CAP, () => {

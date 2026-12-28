@@ -1,4 +1,4 @@
-import { box, C, rect, type G } from '../../../ui/pixels';
+import { box, C, type G, rect } from '../../../ui/pixels';
 import { flip, once } from '../../cache';
 import { INK } from '../../palette';
 

@@ -1,5 +1,5 @@
 import { dj, lookKey } from '../../../core/dj';
-import { box, rect, sprite, type G } from '../../../ui/pixels';
+import { box, type G, rect, sprite } from '../../../ui/pixels';
 import { INK } from '../../palette';
 import { stroke } from '../../raster';
 import { wear } from '../sprites/clothes';
@@ -16,28 +16,31 @@ export type StreetPose = 'left' | 'right' | 'caught' | 'win';
 /** The hero on the street with a bag of flyers. (x, y) is where the feet touch the ground. */
 export function drawPromoter(g: G, x: number, y: number, pose: StreetPose, bob: boolean, mood: Mood): void {
   const left = pose === 'left';
-  stage(g, x, y, `promoter/${lookKey(dj)}/${left ? 'right' : pose}/${bob}/${mood}`, left, () => sprite(PAPER.w, PAPER.h, (s) => {
-    const { cx, headTop } = PAPER;
-    const body = heroBody(dj);
-    // How much further out the arms of someone big are.
-    const out = dj.build === 'big' ? 4 : 0;
-    const top = headTop + (bob ? 1 : 0);
-    const y0 = top + 15;
-    const up = pose === 'caught' || pose === 'win';
-    const shoulder = (side: number) => body.top[side < 0 ? 1 : 2];
-    stand(s, body, cx, headTop + 29);
-    if (up) for (const side of [1, -1]) reach(s, body, [[cx + side * (7 + out), y0 + 3], [cx + side * (13 + out), y0 - 4], [cx + side * (11 + out), y0 - 15]]);
-    wear(s, body, cx, y0, 16 + out * 2, 15);
-    if (up) for (const side of [-1, 1]) join(s, cx + side * (8 + out) - 3, y0, 6, 5, shoulder(side));
-    if (dj.wears.includes('chain')) smallChain(s, cx, y0 + 1);
-    bag(s, cx, y0, out);
-    heroHead(s, dj, cx - 7, top, mood);
-    if (up) return;
-    flyer(s, cx + 17, y0 - 1);
-    reach(s, body, [[cx + 7 + out, y0 + 3], [cx + 12 + out / 2, y0 + 7], [cx + 17, y0 + 5]]);
-    reach(s, body, [[cx - 8 - out, y0 + 3], [cx - 11 - out, y0 + 7], [cx - 7 - out, y0 + 10]]);
-    for (const side of [-1, 1]) join(s, cx + side * (7 + out) - 3, y0 + 1, 6, 4, shoulder(side));
-  }, null));
+  stage(g, x, y, `promoter/${lookKey(dj)}/${left ? 'right' : pose}/${bob}/${mood}`, left, () =>
+    sprite(PAPER.w, PAPER.h, (s) => {
+      const { cx, headTop } = PAPER;
+      const body = heroBody(dj);
+      // How much further out the arms of someone big are.
+      const out = dj.build === 'big' ? 4 : 0;
+      const top = headTop + (bob ? 1 : 0);
+      const y0 = top + 15;
+      const up = pose === 'caught' || pose === 'win';
+      const shoulder = (side: number) => body.top[side < 0 ? 1 : 2];
+      stand(s, body, cx, headTop + 29);
+      if (up) {
+        for (const side of [1, -1]) reach(s, body, [[cx + side * (7 + out), y0 + 3], [cx + side * (13 + out), y0 - 4], [cx + side * (11 + out), y0 - 15]]);
+      }
+      wear(s, body, cx, y0, 16 + out * 2, 15);
+      if (up) { for (const side of [-1, 1]) join(s, cx + side * (8 + out) - 3, y0, 6, 5, shoulder(side)); }
+      if (dj.wears.includes('chain')) smallChain(s, cx, y0 + 1);
+      bag(s, cx, y0, out);
+      heroHead(s, dj, cx - 7, top, mood);
+      if (up) return;
+      flyer(s, cx + 17, y0 - 1);
+      reach(s, body, [[cx + 7 + out, y0 + 3], [cx + 12 + out / 2, y0 + 7], [cx + 17, y0 + 5]]);
+      reach(s, body, [[cx - 8 - out, y0 + 3], [cx - 11 - out, y0 + 7], [cx - 7 - out, y0 + 10]]);
+      for (const side of [-1, 1]) join(s, cx + side * (7 + out) - 3, y0 + 1, 6, 4, shoulder(side));
+    }, null));
 }
 
 /** Over the shoulder, full of flyers. */

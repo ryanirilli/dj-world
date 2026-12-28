@@ -166,7 +166,7 @@ export function align(line: Syllable[], beats: number[], bpm: number, length: nu
   const words = [0];
   const when = (i: number) => lead + beats[i]! * beat;
   const start = when(0);
-  if (start > lead) for (const p of pieces) p.to = [p.to[0] + start - lead, p.to[1] + start - lead];
+  if (start > lead) { for (const p of pieces) p.to = [p.to[0] + start - lead, p.to[1] + start - lead]; }
 
   for (let i = 1; i < line.length; i++) {
     const [from, to] = [line[i - 1]!.at, line[i]!.at];

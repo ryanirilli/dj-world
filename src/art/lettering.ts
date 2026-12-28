@@ -1,10 +1,11 @@
 import { cycle } from '../core/math';
-import { rect, text, type G } from '../ui/pixels';
+import { type G, rect, text } from '../ui/pixels';
 import { once } from './cache';
 
 /** The DJ's name: in lights on a video wall, and in small print on a poster. */
 
 /** Capitals five tall, a row per digit in base 32. Most are three wide: 7 is all three, 5 the outer two. */
+// dprint-ignore
 const TINY: Record<string, string> = {
   A: '25755', B: '65656', C: '34443', D: '65556', E: '74647', F: '74644', G: '34553', H: '55755', I: '72227', J: '11152', K: '55655', L: '44447', M: 'hrlhh', N: '9db99', O: '25552', P: '65644', Q: '25563', R: '65655', S: '34216', T: '72222', U: '55557', V: '55552', W: 'hhlrh', X: '55255', Y: '55222', Z: '71247',
   0: '75557', 1: '26227', 2: '61247', 3: '61216', 4: '55711', 5: '74616', 6: '34757', 7: '71222', 8: '75757', 9: '75716',
@@ -77,7 +78,9 @@ export function nameInLights(g: G, name: string, cx: number, cy: number, w: numb
     c.width = wide + pad * 2;
     c.height = lines.length * row + pad * 2;
     const t = c.getContext('2d')!;
-    const letters = lines.flatMap((l, j) => [...l].map((s, i) => ({ s, x: c.width / 2 + (i - (l.length - 1) / 2) * size, y: pad + row * (j + 0.5) - ((i + step) % 2 ? d : 0) })));
+    const letters = lines.flatMap((l, j) =>
+      [...l].map((s, i) => ({ s, x: c.width / 2 + (i - (l.length - 1) / 2) * size, y: pad + row * (j + 0.5) - ((i + step) % 2 ? d : 0) }))
+    );
     const all = (dx: number, dy: number, color: string) => letters.forEach((l) => l.s !== ' ' && text(t, l.s, l.x + dx, l.y + dy, color, { size }));
     const deep = Math.max(1, Math.round(d * 0.6));
     for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [deep * 2 + 1, deep * 2], [deep * 2, deep * 2 + 1]] as const) all(dx, dy, p.edge);
@@ -104,7 +107,16 @@ export function nameInLights(g: G, name: string, cx: number, cy: number, w: numb
  * The letters may be stretched taller than they are wide. On a crooked poster `at` says where a point
  * ends up: the letters stay upright and step along, so they can still be read.
  */
-export function printName(g: G, name: string, cx: number, y: number, w: number, h: number, color: string, at: (x: number, y: number) => [number, number] = (a, b) => [a, b]): void {
+export function printName(
+  g: G,
+  name: string,
+  cx: number,
+  y: number,
+  w: number,
+  h: number,
+  color: string,
+  at: (x: number, y: number) => [number, number] = (a, b) => [a, b],
+): void {
   const half = Math.ceil(name.length / 2);
   let best = { score: 0, sx: 1, tall: 5, lines: [name] };
   const fit = (lines: string[], least: number) => {

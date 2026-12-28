@@ -78,7 +78,7 @@ export function dither(g: G, color: string, gap: 2 | 4 = 2): CanvasPattern {
     const t = c.getContext('2d')!;
     t.fillStyle = color;
     for (let y = 0; y < gap; y++) t.fillRect((y * (gap === 4 ? 2 : 1)) % gap, y, 1, 1);
-    dithers.set(key, (p = g.createPattern(c, 'repeat')!));
+    dithers.set(key, p = g.createPattern(c, 'repeat')!);
   }
   return p;
 }

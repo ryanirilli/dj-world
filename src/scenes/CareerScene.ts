@@ -1,6 +1,7 @@
-import { pixels } from '../art/raster';
 import { once } from '../art/cache';
+import { heat } from '../art/palette';
 import { drawBooth, record, sunset } from '../art/props';
+import { pixels } from '../art/raster';
 import { eyeScreen, GLOWS, petalScreen } from '../art/screens';
 import { drawPalm, drawSea, drawSky, rock, rockTone } from '../art/sky';
 import { lavaLamp, nightWindow, plant } from '../art/things';
@@ -8,9 +9,8 @@ import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
-import { heat } from '../art/palette';
 import { drawStreet } from '../levels/promoter/street';
-import { clipped, box, C, disc, dither, paint, rect, text, wrap, type G } from '../ui/pixels';
+import { box, C, clipped, disc, dither, type G, paint, rect, text, wrap } from '../ui/pixels';
 import { PlayScene } from './PlayScene';
 
 const COVERS = [C.b, C.gold, C.pink, C.a, C.red];
@@ -105,7 +105,10 @@ export class CareerScene implements Scene {
     // The record slides out of its sleeve, further when it is the chosen one.
     const out = this.focus === i ? 0.36 : 0.22;
     const radius = Math.round(Math.min(aw, art) * 0.44);
-    clipped(g, { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 }, () => record(g, row ? r.x + aw - radius + radius * out * 2 : ax, row ? ay : r.y + art - radius + radius * out * 1.2, radius, open ? cover : C.steel, open && !reducedMotion.matches ? this.time * 0.5 : 0.1));
+    clipped(g, { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 },
+      () =>
+        record(g, row ? r.x + aw - radius + radius * out * 2 : ax, row ? ay : r.y + art - radius + radius * out * 1.2, radius, open ? cover : C.steel,
+          open && !reducedMotion.matches ? this.time * 0.5 : 0.1));
     g.drawImage(once(`sleeve${i}/${aw}x${art}`, () => sleeve(i, aw - 2, art - 2)), r.x + 1, r.y + 1);
     rect(g, r.x + 1, r.y + 1, 1, art - 2, '#fff4dc');
     rect(g, r.x + aw - 1, r.y + 1, 1, art - 2, C.black);
@@ -199,6 +202,6 @@ function drawCrowdLine(g: G, w: number, h: number): void {
     const y = h - 5 - (i % 3);
     disc(g, x, y, 3, '#1a1436');
     rect(g, x - 4, y + 3, 8, 8, '#1a1436');
-    if (i % 2) for (const s of [-4, 3]) rect(g, x + s, y - 7, 1, 10, '#1a1436');
+    if (i % 2) { for (const s of [-4, 3]) rect(g, x + s, y - 7, 1, 10, '#1a1436'); }
   }
 }

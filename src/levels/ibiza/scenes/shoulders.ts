@@ -35,7 +35,8 @@ export const shoulders: Scene = {
         for (let i = 0; i < n; i++) {
           const id = i * 5 + row * 3;
           const up = frac(beat + noise(id) * 0.15) < 0.45;
-          drawFriend(g, w / 2 + (i - (n - 1) / 2) * gap + (row % 2 ? 12 : 0), h * 0.66 + row * step - (up && !calm ? 3 : 0), id, power > 0.5 || id % 3 === 0 ? (up ? 2 : 1) : 0, 'happy');
+          drawFriend(g, w / 2 + (i - (n - 1) / 2) * gap + (row % 2 ? 12 : 0), h * 0.66 + row * step - (up && !calm ? 3 : 0), id,
+            power > 0.5 || id % 3 === 0 ? (up ? 2 : 1) : 0, 'happy');
         }
       }
     });

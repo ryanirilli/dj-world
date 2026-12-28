@@ -1,7 +1,7 @@
 import { noise } from '../../../core/math';
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { pts, type P } from '../../raster';
+import { type P, pts } from '../../raster';
 import type { Hairstyle } from './Hairstyle';
 
 /** The small one: a rough ball as wide as the shoulders, with the face cut out of it. */
@@ -12,8 +12,7 @@ const BALL = Array.from({ length: 25 }, (_, j) =>
     if (d > 1 || (j > 14 && i > 9 && i < 20) || (j > 21 && i > 6 && i < 22)) return '.';
     if ((i * 5 + j * 3) % 11 === 0 && i + j < 20 && d < 0.85) return 'L';
     return i + j > 30 || (i * 3 + j * 7) % 9 === 0 || (j > 12 && i > 7 && i < 21) ? 'h' : 'H';
-  }).join(''),
-);
+  }).join(''));
 
 /** Its tight curls. The hair behind the head and over the brow share them, so they read as one. */
 function fuzz(p: Pen, hair: Tone): void {

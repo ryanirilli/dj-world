@@ -1,5 +1,5 @@
 import { frac, noise } from '../core/math';
-import { box, C, disc, dither, oval, rect, sprite, type G } from '../ui/pixels';
+import { box, C, disc, dither, type G, oval, rect, sprite } from '../ui/pixels';
 import { once } from './cache';
 import { drawSea, drawSky, type SkyOptions } from './sky';
 
@@ -31,24 +31,23 @@ export function drawBooth(g: G, x: number, y: number, { a, b, fader = 0.5, level
 
 let body: HTMLCanvasElement | null = null;
 /** The parts of a CD player that never change. */
-const playerBody = (): HTMLCanvasElement =>
-  (body ??= sprite(DECK.w, DECK.h, (s) => {
-    box(s, 0, 1, 44, 21, CASE.top, C.black);
-    rect(s, 1, 2, 42, 1, C.steel);
-    // The jog wheel is on the DJ's side, with a metal rim.
-    oval(s, 22, 8, 13, 5, C.grey);
-    oval(s, 22, 8, 11, 4, CASE.slot);
-    // Play and cue are by the DJ's left hand, the tempo slider by the right.
-    rect(s, 38, 4, 3, 2, C.green);
-    rect(s, 38, 7, 3, 2, C.gold);
-    rect(s, 4, 4, 2, 8, CASE.slot);
-    rect(s, 3, 7, 4, 2, C.white);
-    // The back panel, with its sockets and a power light.
-    rect(s, 1, 16, 42, 5, CASE.front);
-    rect(s, 1, 16, 42, 1, C.steel);
-    for (const x of [5, 9, 33]) rect(s, x, 18, 2, 2, C.black);
-    rect(s, 38, 18, 2, 1, C.red);
-  }));
+const playerBody = (): HTMLCanvasElement => (body ??= sprite(DECK.w, DECK.h, (s) => {
+  box(s, 0, 1, 44, 21, CASE.top, C.black);
+  rect(s, 1, 2, 42, 1, C.steel);
+  // The jog wheel is on the DJ's side, with a metal rim.
+  oval(s, 22, 8, 13, 5, C.grey);
+  oval(s, 22, 8, 11, 4, CASE.slot);
+  // Play and cue are by the DJ's left hand, the tempo slider by the right.
+  rect(s, 38, 4, 3, 2, C.green);
+  rect(s, 38, 7, 3, 2, C.gold);
+  rect(s, 4, 4, 2, 8, CASE.slot);
+  rect(s, 3, 7, 4, 2, C.white);
+  // The back panel, with its sockets and a power light.
+  rect(s, 1, 16, 42, 5, CASE.front);
+  rect(s, 1, 16, 42, 1, C.steel);
+  for (const x of [5, 9, 33]) rect(s, x, 18, 2, 2, C.black);
+  rect(s, 38, 18, 2, 1, C.red);
+}));
 
 function player(g: G, x: number, y: number, color: string, beat: number): void {
   const left = x - DECK.w / 2;
@@ -139,10 +138,12 @@ export function sunRecord(g: G, x: number, y: number, r: number, turn: number): 
       const k = Math.floor(at);
       rect(s, r - half, r + dy, half * 2, 1, bands[k]!);
       // Each band breaks into streaks where it meets the next.
-      if (k + 1 < bands.length && at - k > 0.6) for (let i = 0; i < 5; i++) {
-        const long = noise(dy * 7 + i) * r * 0.5 * (at - k);
-        const sx = (noise(dy * 3 + i + 50) * 2 - 1) * half;
-        rect(s, r + Math.max(-half, Math.min(half - long, sx)), r + dy, long, 1, bands[k + 1]!);
+      if (k + 1 < bands.length && at - k > 0.6) {
+        for (let i = 0; i < 5; i++) {
+          const long = noise(dy * 7 + i) * r * 0.5 * (at - k);
+          const sx = (noise(dy * 3 + i + 50) * 2 - 1) * half;
+          rect(s, r + Math.max(-half, Math.min(half - long, sx)), r + dy, long, 1, bands[k + 1]!);
+        }
       }
     }
     for (let q = r * 0.46; q < r - 2; q += Math.max(4, r * 0.075)) {
@@ -157,10 +158,12 @@ export function sunRecord(g: G, x: number, y: number, r: number, turn: number): 
   g.drawImage(img, Math.round(x) - r, Math.round(y) - r);
   // Light catches the grooves as it spins.
   const a = (Math.floor(turn * 24) / 24) * Math.PI * 2;
-  for (const side of [0, Math.PI]) for (let q = r * 0.46; q < r - 2; q += Math.max(4, r * 0.075)) {
-    for (let k = -0.1; k <= 0.1; k += 0.5 / q) rect(g, x + Math.cos(a + side + k) * q, y + Math.sin(a + side + k) * q, 1, 1, '#fffdf0');
-  }
-  for (const [k, c] of [[0.4, '#a92c4c'], [0.385, '#e8475a'], [0.3, '#ff7a6a'], [0.285, '#e8475a'], [0.12, '#a92c4c'], [0.1, '#ffe48c']] as const) disc(g, x, y, r * k, c);
+  for (const side of [0, Math.PI])
+    for (let q = r * 0.46; q < r - 2; q += Math.max(4, r * 0.075)) {
+      for (let k = -0.1; k <= 0.1; k += 0.5 / q) rect(g, x + Math.cos(a + side + k) * q, y + Math.sin(a + side + k) * q, 1, 1, '#fffdf0');
+    }
+  for (const [k, c] of [[0.4, '#a92c4c'], [0.385, '#e8475a'], [0.3, '#ff7a6a'], [0.285, '#e8475a'], [0.12, '#a92c4c'], [0.1, '#ffe48c']] as const)
+    disc(g, x, y, r * k, c);
   for (let i = 0; i < 8; i++) {
     const b = a + (i / 8) * Math.PI * 2;
     const dot = Math.max(1, Math.round(r * 0.03));

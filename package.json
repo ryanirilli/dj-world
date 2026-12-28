@@ -8,7 +8,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings src test",
+    "format": "dprint fmt",
+    "check": "npm run typecheck && npm run lint && dprint check && npm test"
   },
   "devDependencies": {
     "@dprint/typescript": "^0.104.2",
@@ -23,5 +26,8 @@
     "@fontsource/silkscreen": "^6.0.0",
     "onnxruntime-web": "^1.31.1",
     "phonemizer": "^1.2.1"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

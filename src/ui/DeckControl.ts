@@ -1,8 +1,8 @@
+import { housing, keycap } from '../art/gear';
+import { blend } from '../art/raster';
 import { approach } from '../core/math';
 import type { Pointer } from '../core/Scene';
 import { inside, type Rect, type View } from '../core/View';
-import { housing, keycap } from '../art/gear';
-import { blend } from '../art/raster';
 import { box, C, rect, text } from './pixels';
 
 export type DeckId = 'a' | 'b';

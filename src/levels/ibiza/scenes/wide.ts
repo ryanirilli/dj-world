@@ -67,6 +67,17 @@ export const wide: Scene = {
     if (power > 0.8) flames(g, st, n % 2 ? 1 - frac(beat) : 0, Math.min(64, (st.booth - st.truss) * 0.55));
     s.depth(1);
     const rim = LASERS[shots[shots.length - 1]!.laser]!.color;
-    crowd(g, w, { floor: h, height: h - st.booth - 2, beat, energy: 0.45 + power * 0.55, calm, light: { shade: turn(['#5a2060', '#281450', '#0c0c38'], s.night), dark: [0.12, 0.5], rim: power > 0.55 ? rim : turn(['#ffc87a', '#ff8a8a', '#8a7ad8'], s.night) } });
+    crowd(g, w, {
+      floor: h,
+      height: h - st.booth - 2,
+      beat,
+      energy: 0.45 + power * 0.55,
+      calm,
+      light: {
+        shade: turn(['#5a2060', '#281450', '#0c0c38'], s.night),
+        dark: [0.12, 0.5],
+        rim: power > 0.55 ? rim : turn(['#ffc87a', '#ff8a8a', '#8a7ad8'], s.night),
+      },
+    });
   },
 };

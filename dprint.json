@@ -1,13 +1,12 @@
 {
-  "lineWidth": 130,
+  "lineWidth": 160,
   "typescript": {
     "quoteStyle": "preferSingle",
     "quoteProps": "asNeeded",
     "arrowFunction.useParentheses": "force",
     "enumDeclaration.memberSpacing": "maintain",
-    "arrayExpression.preferHanging": "always",
-    "arrayPattern.preferHanging": "always",
-    "arguments.preferHanging": "never",
+    "arrayExpression.preferHanging": "never",
+    "arguments.preferHanging": "always",
     "parameters.preferHanging": "never",
     "nextControlFlowPosition": "sameLine",
     "operatorPosition": "nextLine",

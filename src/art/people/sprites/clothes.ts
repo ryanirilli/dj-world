@@ -1,6 +1,6 @@
 import type { Choice } from '../../../core/dj';
-import { box, C, rect, type G } from '../../../ui/pixels';
-import { INK, tone, type Tone } from '../../palette';
+import { box, C, type G, rect } from '../../../ui/pixels';
+import { INK, type Tone, tone } from '../../palette';
 import { blend } from '../../raster';
 import { CLOTH } from '../cloth';
 
@@ -40,11 +40,12 @@ export const sleeved = (l: Body): boolean => l.fit === 'hoodie' || l.fit === 'ja
 function weave(g: G, print: Choice<'cloth'>, t: Tone, { x, y, w, h }: Torso): void {
   // Flames burn where a booth doesn't hide them.
   const seen = Math.min(h, 17);
-  for (let j = 1; j < h; j++) for (let i = 0; i < w; i++) {
-    if (Math.abs(i - w / 2) < 4) continue;
-    const color = CLOTH[print].small({ i, j, w, h: seen }, t);
-    if (color) rect(g, x + i, y + j, 1, 1, color);
-  }
+  for (let j = 1; j < h; j++)
+    for (let i = 0; i < w; i++) {
+      if (Math.abs(i - w / 2) < 4) continue;
+      const color = CLOTH[print].small({ i, j, w, h: seen }, t);
+      if (color) rect(g, x + i, y + j, 1, 1, color);
+    }
 }
 
 /** The top fills the jacket, with a shadow under the bust. */

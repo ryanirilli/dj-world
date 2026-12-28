@@ -12,14 +12,14 @@ import type { Game } from '../../core/Game';
 import { approach, frac, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import { inside, type Rect } from '../../core/View';
-import { C, clipped, dither, rect, type G } from '../../ui/pixels';
+import { C, clipped, dither, type G, rect } from '../../ui/pixels';
 import { TextEntry } from '../../ui/TextEntry';
 import type { Level } from '../Level';
 import { drawFestival, wheelAt } from './festival';
-import { beatAt, controlAt, layout, MOODS, rectOf, type Control, type Layout } from './layout';
+import { beatAt, type Control, controlAt, type Layout, layout, MOODS, rectOf } from './layout';
 import { drawConsole, drawMood, drawNotice, drawPlay, drawTimeline, drawVoice, drawWords, MOOD_COLORS } from './panel';
 import { Playback } from './Playback';
-import { fitBuild, partAt, RULES, type Part } from './rules';
+import { fitBuild, type Part, partAt, RULES } from './rules';
 import { Studio } from './Studio';
 import { drawWall, type Programme } from './wall';
 
@@ -309,7 +309,15 @@ class DropLevel implements Level {
       table(g, cx, stage.booth, turning, [glow, '#fff0f6', glow, '#4a2a80']);
       if (part === 'drop') flames(g, stage, 1 - phase, Math.min(60, (stage.booth - stage.area.y) * 0.45));
       for (const s of this.shots) lasersInFront(g, stage, s);
-      drawCrowd(g, { width: w, floor: panel, height: crowd, beat: still ? 0.6 : beat, energy: this.energy, calm, light: { shade: '#1a1048', dark: [0.2, 0.5], rim: glow } });
+      drawCrowd(g, {
+        width: w,
+        floor: panel,
+        height: crowd,
+        beat: still ? 0.6 : beat,
+        energy: this.energy,
+        calm,
+        light: { shade: '#1a1048', dark: [0.2, 0.5], rim: glow },
+      });
       if (part === 'drop' && at < 0.18 && !calm) rect(g, 0, stage.area.y, w, panel, dither(g, C.white));
     });
   }
@@ -320,7 +328,13 @@ class DropLevel implements Level {
     if (part === 'drop') return { show: 'drop', at };
     const { vocal } = studio;
     const { beat, previewed } = this.sound;
-    const words = (seconds: number): Programme => ({ show: 'words', words: vocal!.words, said: studio.said(seconds), color: MOOD_COLORS[studio.mood], spotlight: part === 'vocal' });
+    const words = (seconds: number): Programme => ({
+      show: 'words',
+      words: vocal!.words,
+      said: studio.said(seconds),
+      color: MOOD_COLORS[studio.mood],
+      spotlight: part === 'vocal',
+    });
     if (part === 'vocal') return words((at * 60) / this.track.bpm + vocal!.lead);
     return vocal && previewed < vocal.buffer.duration + 0.4 ? words(previewed) : { show: 'party', beat };
   }

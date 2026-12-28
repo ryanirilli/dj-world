@@ -1,7 +1,7 @@
 import type { Choice } from '../../../core/dj';
 import type { Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, pixels, pts, type P, type Path } from '../../raster';
+import { blend, type P, type Path, pixels, pts } from '../../raster';
 import { locks } from '../hair/strands';
 
 interface Beard {
@@ -112,15 +112,37 @@ export const BEARDS: Record<Choice<'beard'>, Beard> = {
     below(p, hair, _low, open) {
       const d = open * 0.7;
       // Down to the collar.
-      const shape: P[] = [[-10.8, -2], [-11.6, 6], [-10.4, 13], [-6, 19 + d], [0.6, 22.4 + d], [7.4, 19 + d], [11.4, 13], [12, 6], [11, -2], [9.4, 2.4], [6.4, 3.4], [3.4, 2.8], [0.8, 3.8], [-2, 2.8], [-5.2, 3.4], [-8.6, 2.4]];
+      const shape: P[] = [
+        [-10.8, -2],
+        [-11.6, 6],
+        [-10.4, 13],
+        [-6, 19 + d],
+        [0.6, 22.4 + d],
+        [7.4, 19 + d],
+        [11.4, 13],
+        [12, 6],
+        [11, -2],
+        [9.4, 2.4],
+        [6.4, 3.4],
+        [3.4, 2.8],
+        [0.8, 3.8],
+        [-2, 2.8],
+        [-5.2, 3.4],
+        [-8.6, 2.4],
+      ];
       p.shape(shape, hair[1]);
       // No ink where the beard meets the cheeks.
       p.stroke(shape.slice(8), 1.5, hair[1]);
       p.within(shape, () => {
         p.patch(pts`7,2 13,-2 13,14 6,24 0,24 6,14`, hair[2]);
         locks(p, [
-          pts`-9.6,3 -9,11 -5,18`, pts`-7,6 -6,13 -2.6,20`, pts`-10.6,0 -10.6,8 -8,15`, pts`8.4,5 7.4,13 4,20`,
-          pts`10.6,1 10.4,9 7.4,16`, [[-2.6, 13 + d], [-1, 20]], [[3, 13 + d], [2, 20]],
+          pts`-9.6,3 -9,11 -5,18`,
+          pts`-7,6 -6,13 -2.6,20`,
+          pts`-10.6,0 -10.6,8 -8,15`,
+          pts`8.4,5 7.4,13 4,20`,
+          pts`10.6,1 10.4,9 7.4,16`,
+          [[-2.6, 13 + d], [-1, 20]],
+          [[3, 13 + d], [2, 20]],
         ], hair);
       });
     },

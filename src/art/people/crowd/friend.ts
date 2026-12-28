@@ -1,9 +1,9 @@
-import { sprite, type G } from '../../../ui/pixels';
+import { type G, sprite } from '../../../ui/pixels';
 import { flip, once } from '../../cache';
 import type { P } from '../../raster';
 import { wear } from '../sprites/clothes';
 import { inkHead, type Mood } from '../sprites/head';
-import { reach, type Arm } from '../sprites/limbs';
+import { type Arm, reach } from '../sprites/limbs';
 import { headBack, headFront } from './head';
 import { FRIENDS } from './looks';
 
@@ -25,23 +25,24 @@ export function drawFriend(g: G, x: number, y: number, n: number, arms: Arms, mo
   const l = FRIENDS[i]!;
   const { w, h, headTop } = PAPER;
   const key = `friend/${i}/${arms}/${mood}`;
-  const right = once(key, () => sprite(w, h, (s) => {
-    const cx = w / 2;
-    const y0 = headTop + 16;
-    const back = mood === 'back';
-    const arm = (side: -1 | 1) => {
-      const at = ([ax, ay]: P): P => [cx + ax * side, y0 + ay];
-      const [shoulder, elbow, hand] = POSES[arms];
-      reach(s, l, [at(shoulder), at(elbow), at(hand)]);
-    };
-    if (arms) arm(1);
-    wear(s, l, cx, y0, 16, 24, back);
-    if (!arms) arm(1);
-    // From behind, an arm in the air is in front of the head.
-    const over = back && arms === 2;
-    if (!over) arm(-1);
-    inkHead(s, cx - 7, headTop, (t, hx, hy) => (back ? headBack(t, l, hx, hy) : headFront(t, l, hx, hy, mood)));
-    if (over) arm(-1);
-  }, null));
+  const right = once(key, () =>
+    sprite(w, h, (s) => {
+      const cx = w / 2;
+      const y0 = headTop + 16;
+      const back = mood === 'back';
+      const arm = (side: -1 | 1) => {
+        const at = ([ax, ay]: P): P => [cx + ax * side, y0 + ay];
+        const [shoulder, elbow, hand] = POSES[arms];
+        reach(s, l, [at(shoulder), at(elbow), at(hand)]);
+      };
+      if (arms) arm(1);
+      wear(s, l, cx, y0, 16, 24, back);
+      if (!arms) arm(1);
+      // From behind, an arm in the air is in front of the head.
+      const over = back && arms === 2;
+      if (!over) arm(-1);
+      inkHead(s, cx - 7, headTop, (t, hx, hy) => (back ? headBack(t, l, hx, hy) : headFront(t, l, hx, hy, mood)));
+      if (over) arm(-1);
+    }, null));
   g.drawImage(left ? once(`${key}/left`, () => flip(right)) : right, Math.round(x) - w / 2, Math.round(y) - headTop);
 }

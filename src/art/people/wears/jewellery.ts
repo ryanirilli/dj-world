@@ -1,7 +1,7 @@
-import { box, C, rect, type G } from '../../../ui/pixels';
+import { box, C, type G, rect } from '../../../ui/pixels';
 import { INK } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, curve, pts, type P } from '../../raster';
+import { blend, curve, type P, pts } from '../../raster';
 
 /** Thick links and a golden record. The pen is the DJ's. */
 export function chain(p: Pen): void {
@@ -18,9 +18,10 @@ export function chain(p: Pen): void {
 
 /** The same on a sprite: a gold chain on the chest, with a record on it. `y` is the top of the shoulders. */
 export function smallChain(g: G, cx: number, y: number): void {
-  for (const [dx, dy] of pts`4,0 4,1 3,2 3,3 2,4`) for (const s of [-1, 1]) {
-    rect(g, cx + (s < 0 ? -dx - 1 : dx), y + dy, 1, 1, (dx + dy) % 2 ? '#fff0a8' : C.gold);
-  }
+  for (const [dx, dy] of pts`4,0 4,1 3,2 3,3 2,4`)
+    for (const s of [-1, 1]) {
+      rect(g, cx + (s < 0 ? -dx - 1 : dx), y + dy, 1, 1, (dx + dy) % 2 ? '#fff0a8' : C.gold);
+    }
   box(g, cx - 3, y + 4, 6, 6, INK);
   box(g, cx - 2, y + 5, 4, 4, C.gold);
   rect(g, cx - 1, y + 6, 2, 2, '#b8702f');

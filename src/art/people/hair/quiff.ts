@@ -1,11 +1,13 @@
 import { paths, pixels, pts } from '../../raster';
-import { cropped, fade, lit, locks, plain } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { cropped, fade, lit, locks, plain } from './strands';
 
 /** Short at the sides with a wave on top. */
 export const quiff: Hairstyle = {
   tall: true,
-  small: { y: -5, rows: pixels`
+  small: {
+    y: -5,
+    rows: pixels`
       .........HHHHHHH....
       .......HHHLLLHHHH...
       ......HHLLHHHHHHHH..
@@ -17,7 +19,8 @@ export const quiff: Hairstyle = {
       ....HHh.............
       ....HHh.............
       ....hh..............
-    ` },
+    `,
+  },
   front(p, { hair, skin }) {
     cropped(p, { hair, skin });
     const wave = pts`-9.4,-9 -11,-15 -7,-21.4 1,-24.8 9.6,-23.4 14,-17.6 11.6,-11.4 6,-10.2 0,-11 -5,-9.4`;

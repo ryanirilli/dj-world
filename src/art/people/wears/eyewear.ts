@@ -1,5 +1,5 @@
 import type { EYEWEAR } from '../../../core/dj';
-import { box, paint, rect, sprite, type G } from '../../../ui/pixels';
+import { box, type G, paint, rect, sprite } from '../../../ui/pixels';
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
 import { pixels, pts } from '../../raster';
@@ -45,7 +45,8 @@ export const GLASS: Record<(typeof EYEWEAR)[number], Eyewear> = {
     icon: { wide: 22, middle: -1 },
     small(g, x, y, [light, base]) {
       bar(g, x, y);
-      const heart = sprite(7, 6, (s) => paint(s, pixels`
+      const heart = sprite(7, 6, (s) =>
+        paint(s, pixels`
         BB.BB
         BLBBB
         .BBB.

@@ -1,7 +1,7 @@
-import type { LevelDefinition } from './Level';
 import { loadBeatmatch } from './beatmatch/BeatmatchLevel';
 import { loadDrop } from './drop/DropLevel';
 import { loadIbiza } from './ibiza/IbizaLevel';
+import type { LevelDefinition } from './Level';
 import { loadPromoter } from './promoter/PromoterLevel';
 import { RULES } from './visuals/rules';
 import { loadVisuals } from './visuals/VisualsLevel';
@@ -18,7 +18,7 @@ export const LEVELS: LevelDefinition[] = [
   {
     id: 'promoter',
     name: 'Promoter',
-    intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Hop between lanes', 'Avoid the cops', '3 strikes, you\'re\u00a0out!'],
+    intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Hop between lanes', 'Avoid the cops', "3 strikes, you're\u00a0out!"],
     winTitle: 'WORD IS OUT!',
     load: loadPromoter,
   },

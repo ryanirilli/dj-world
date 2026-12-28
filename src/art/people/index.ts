@@ -6,11 +6,11 @@
 export { drawBack } from './closeups/backs';
 export { drawPair } from './closeups/pair';
 export { drawTears } from './closeups/tears';
-export { drawFriend, type Arms } from './crowd/friend';
+export { type Arms, drawFriend } from './crowd/friend';
 export { FRIENDS } from './crowd/looks';
 export { drawWalker } from './crowd/walker';
 export { drawDJBack } from './hero/back';
-export { drawHero, drawHeroArms, playing, type HeroPose } from './hero/booth';
+export { drawHero, drawHeroArms, type HeroPose, playing } from './hero/booth';
 export { drawDJ, type Raised } from './hero/front';
 export { drawPromoter, type StreetPose } from './hero/promoter';
 export type { Mood } from './sprites/head';

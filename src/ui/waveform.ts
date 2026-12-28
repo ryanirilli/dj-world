@@ -1,6 +1,6 @@
+import { PEAKS_PER_BEAT, type Track } from '../audio/Track';
 import { cycle } from '../core/math';
 import type { Rect } from '../core/View';
-import { PEAKS_PER_BEAT, type Track } from '../audio/Track';
 import { clipped, rect } from './pixels';
 
 /** Draws one deck's waveform growing up or down from a centre line, with the present at `playX`. */
@@ -34,7 +34,7 @@ export function drawWave(
       bar(x, Math.max(1, Math.round(peak(track.full, beat) * r.h * 0.75)), step, o.dark);
       bar(x, Math.max(1, Math.round(peak(track.low, beat) ** 1.6 * r.h * 0.85)), step, o.color);
     }
-    for (let b = Math.ceil(o.beat - (o.playX - r.x) / beatPx); ; b++) {
+    for (let b = Math.ceil(o.beat - (o.playX - r.x) / beatPx);; b++) {
       const x = Math.round(o.playX + (b - o.beat) * beatPx);
       if (x > r.x + r.w) break;
       const len = Math.round(r.h - 3);

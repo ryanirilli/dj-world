@@ -1,4 +1,3 @@
-import { approach, clamp, frac, offTheFloor } from '../../core/math';
 import { inCrowd } from '../../art/crowd';
 import { bezel, desk, nameSticker, sticker } from '../../art/gear';
 import { type Arms, drawFriend, drawHero, drawHeroArms, type HeroPose, type Mood } from '../../art/people';
@@ -9,6 +8,7 @@ import type { Track } from '../../audio/Track';
 import { DISCO_LOOP, NEON_SPIN_CYCLE } from '../../audio/tracks';
 import { dj } from '../../core/dj';
 import type { Game } from '../../core/Game';
+import { approach, clamp, frac, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import { inside, nowhere, type Rect } from '../../core/View';
 import { Crossfader, FADER_LABEL } from '../../ui/Crossfader';
@@ -312,12 +312,24 @@ class BeatmatchLevel implements Level {
     const shared = { pxPerSecond, playX };
     // A deck that is faded out goes dark.
     drawWave(g, { x: p.x, y: p.y + 2, w: p.w, h: half - 2 }, {
-      ...shared, track: this.a.track, beat: this.beatA, bpm: this.a.bpm, up: true,
-      color: ga > 0.3 ? C.a : C.aDark, dark: ga > 0.3 ? C.aDark : '#4a2440', beatColor: locked ? C.gold : C.white,
+      ...shared,
+      track: this.a.track,
+      beat: this.beatA,
+      bpm: this.a.bpm,
+      up: true,
+      color: ga > 0.3 ? C.a : C.aDark,
+      dark: ga > 0.3 ? C.aDark : '#4a2440',
+      beatColor: locked ? C.gold : C.white,
     });
     drawWave(g, { x: p.x, y: mid, w: p.w, h: half - 2 }, {
-      ...shared, track: this.b.track, beat: this.beatB, bpm: this.b.bpm, up: false,
-      color: gb > 0.3 ? C.b : C.bDark, dark: gb > 0.3 ? C.bDark : '#1d3c5c', beatColor: locked ? C.gold : C.white,
+      ...shared,
+      track: this.b.track,
+      beat: this.beatB,
+      bpm: this.b.bpm,
+      up: false,
+      color: gb > 0.3 ? C.b : C.bDark,
+      dark: gb > 0.3 ? C.bDark : '#1d3c5c',
+      beatColor: locked ? C.gold : C.white,
     });
 
     // The present: both kicks should cross this line together.
@@ -361,12 +373,14 @@ class BeatmatchLevel implements Level {
     const py = Math.round(y + (h - tall) / 2);
     if (since < RING && !this.game.reducedMotion.matches) {
       const out = 2 + Math.round((since / RING) * 7);
-      for (const [rx, ry, rw, rh] of [
-        [px - out, py - out, w + out * 2, 2],
-        [px - out, py + tall + out - 2, w + out * 2, 2],
-        [px - out, py - out, 2, tall + out * 2],
-        [px + w + out - 2, py - out, 2, tall + out * 2],
-      ] as const) rect(g, rx, ry, rw, rh, color);
+      for (
+        const [rx, ry, rw, rh] of [
+          [px - out, py - out, w + out * 2, 2],
+          [px - out, py + tall + out - 2, w + out * 2, 2],
+          [px - out, py - out, 2, tall + out * 2],
+          [px + w + out - 2, py - out, 2, tall + out * 2],
+        ] as const
+      ) rect(g, rx, ry, rw, rh, color);
     }
     box(g, px - pop, py - pop, w + pop * 2, tall + pop * 2, on ? color : C.black, big ? C.white : on ? C.black : color);
     const ink = on ? C.black : color;

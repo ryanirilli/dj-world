@@ -1,4 +1,4 @@
-import { EYEWEAR, HEADWEAR, type DJ, type Wear } from '../../../core/dj';
+import { type DJ, EYEWEAR, HEADWEAR, type Wear } from '../../../core/dj';
 import type { G } from '../../../ui/pixels';
 import type { Tone } from '../../palette';
 import { Pen } from '../../pen';
@@ -23,7 +23,8 @@ export function eyewearOf(d: DJ): (typeof GLASS)[keyof typeof GLASS] | undefined
 /** Each thing by itself, for the buttons in the editor. The pen is the middle of the head it would be on. */
 const ICONS: Record<Wear, Icon & { draw(p: Pen, t: Tone): void }> = {
   phones: {
-    wide: 34, middle: -6,
+    wide: 34,
+    middle: -6,
     draw(p, t) {
       band(p, t);
       cups(p, t);
@@ -39,7 +40,8 @@ const ICONS: Record<Wear, Icon & { draw(p: Pen, t: Tone): void }> = {
   cig: { wide: 18, middle: 6, draw: (p) => cigarette(p.at(-13, 0)) },
   grill: { wide: 14, middle: 8, draw: grill },
   hoops: {
-    wide: 18, middle: 0,
+    wide: 18,
+    middle: 0,
     draw(p) {
       for (const s of [-1, 1]) loop(p, s * 5, 0, 3.6);
     },

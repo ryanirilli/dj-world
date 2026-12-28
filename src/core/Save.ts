@@ -1,4 +1,4 @@
-import { readDJ, setDJ, type DJ } from './dj';
+import { type DJ, readDJ, setDJ } from './dj';
 
 const KEY = 'dj-world:v1';
 

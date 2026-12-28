@@ -1,7 +1,7 @@
 import readySyllables from '../../assets/voices/let-the-beat-drop/syllables.json';
 import { deliver, ENERGIES, type Mood } from '../../audio/energy';
 import { align, place, settle, type Syllable } from '../../audio/rhythm';
-import { VOICE_RATE, type Singer } from '../../audio/Singer';
+import { type Singer, VOICE_RATE } from '../../audio/Singer';
 import { NEON_SPIN_CYCLE } from '../../audio/tracks';
 import { peaks, tidy } from '../../audio/vocal';
 import type { Sung } from './mix';

@@ -1,12 +1,14 @@
 import { blend, mirror, paths, pixels, pts } from '../../raster';
-import { bareSkull, cropped, fade } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { bareSkull, cropped, fade } from './strands';
 
 /** Stubble at the sides, and the rest standing straight up. */
 export const mohawk: Hairstyle = {
   shorn: true,
   tall: true,
-  small: { y: -11, rows: pixels`
+  small: {
+    y: -11,
+    rows: pixels`
       .........H....H.....
       .....H...HH..HH..H..
       .....HH.HLHH.HLH.HH.
@@ -23,7 +25,8 @@ export const mohawk: Hairstyle = {
       ....u.u.............
       ....uu..............
       ....u...............
-    ` },
+    `,
+  },
   front(p, { hair, skin }) {
     for (const s of [-1, 1]) p.patch(mirror(pts`3.6,-16.4 7.4,-14.8 10,-10 10.2,-4 8.4,-6.4 4.4,-9`, s), blend(skin[1], '#3a2a5c', 0.34));
     const comb = pts`
@@ -32,7 +35,16 @@ export const mohawk: Hairstyle = {
     `;
     p.shape(comb, hair[1], 'sharp');
     p.patch(pts`2.6,-24 6.8,-27 6.4,-21.6 9.6,-21.8 5.6,-16 4.4,-10 2.4,-12`, hair[2], 'sharp');
-    for (const [a, b, c] of [[[-8.4, -23.4], [-3, -12], 0], [[-4, -28], [-1.4, -13], 0], [[1.2, -29.4], [0.6, -10], 0], [[-6, -20], [-2.6, -10.4], 2], [[-0.8, -23], [0, -12], 2], [[7, -27], [3.4, -13], 1]] as const) p.stroke([a, b], 0.8, hair[c]);
+    for (
+      const [a, b, c] of [
+        [[-8.4, -23.4], [-3, -12], 0],
+        [[-4, -28], [-1.4, -13], 0],
+        [[1.2, -29.4], [0.6, -10], 0],
+        [[-6, -20], [-2.6, -10.4], 2],
+        [[-0.8, -23], [0, -12], 2],
+        [[7, -27], [3.4, -13], 1],
+      ] as const
+    ) p.stroke([a, b], 0.8, hair[c]);
   },
   back(p, { hair, skin, tattoo }) {
     bareSkull(p, skin, tattoo, true);

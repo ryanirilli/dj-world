@@ -125,8 +125,18 @@ const audioNode = (): object => {
   const param = () => anything({ value: 0 });
   return anything({
     connect: (to: object) => to,
-    gain: param(), frequency: param(), playbackRate: param(), detune: param(), Q: param(), pan: param(), delayTime: param(),
-    threshold: param(), ratio: param(), attack: param(), release: param(), knee: param(),
+    gain: param(),
+    frequency: param(),
+    playbackRate: param(),
+    detune: param(),
+    Q: param(),
+    pan: param(),
+    delayTime: param(),
+    threshold: param(),
+    ratio: param(),
+    attack: param(),
+    release: param(),
+    knee: param(),
   });
 };
 
@@ -166,9 +176,22 @@ export function openBrowser(width = 1280, height = 720): Browser {
   let frames: ((now: number) => void)[] = [];
   const window = Object.assign(new FakeTarget(), { innerWidth: width, innerHeight: height, scrollTo: () => undefined });
   const body = { append: () => undefined };
-  const element = () => Object.assign(new FakeTarget(), { style: {}, value: '', setAttribute: () => undefined, focus: () => undefined, select: () => undefined, blur: () => undefined, remove: () => undefined });
+  const element = () =>
+    Object.assign(new FakeTarget(), {
+      style: {},
+      value: '',
+      setAttribute: () => undefined,
+      focus: () => undefined,
+      select: () => undefined,
+      blur: () => undefined,
+      remove: () => undefined,
+    });
   const document = Object.assign(new FakeTarget(), {
-    baseURI: 'http://game/', body, hidden: false, documentElement: {}, activeElement: null,
+    baseURI: 'http://game/',
+    body,
+    hidden: false,
+    documentElement: {},
+    activeElement: null,
     createElement: (tag: string) => (tag === 'canvas' ? new FakeCanvas() : element()),
   });
   class FakeAudioContext {
@@ -197,7 +220,13 @@ export function openBrowser(width = 1280, height = 720): Browser {
   }
   class FakeInput extends FakeTarget {}
   const globals = {
-    window, document, HTMLInputElement: FakeInput, AudioContext: FakeAudioContext, AudioBuffer: FakeAudioBuffer, AudioBufferSourceNode: FakeSource, Worker: FakeWorker,
+    window,
+    document,
+    HTMLInputElement: FakeInput,
+    AudioContext: FakeAudioContext,
+    AudioBuffer: FakeAudioBuffer,
+    AudioBufferSourceNode: FakeSource,
+    Worker: FakeWorker,
     navigator: { userAgent: 'test', maxTouchPoints: 0 },
     matchMedia: () => ({ matches: false }),
     getComputedStyle: () => ({ getPropertyValue: () => '0px' }),

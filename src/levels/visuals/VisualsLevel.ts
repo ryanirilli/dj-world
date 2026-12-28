@@ -1,21 +1,21 @@
-import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import { drawCrowd } from '../../art/crowd';
+import { lamps, LASERS, lasersBehind, lasersInFront, SHOT, type Shot } from '../../art/lasers';
+import { nameInLights } from '../../art/lettering';
 import { INK } from '../../art/palette';
 import { drawFriend, drawHero, drawHeroArms, playing } from '../../art/people';
-import { blend } from '../../art/raster';
-import { nameInLights } from '../../art/lettering';
-import { eyeScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
-import { lamps, LASERS, lasersBehind, lasersInFront, SHOT, type Shot } from '../../art/lasers';
-import { bar, deckFront, spot, stack, table, truss, wedge, type Stage } from '../../art/stage';
 import { Confetti, drawBooth } from '../../art/props';
+import { blend } from '../../art/raster';
+import { eyeScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
+import { bar, deckFront, spot, stack, type Stage, table, truss, wedge } from '../../art/stage';
 import { Deck } from '../../audio/Deck';
 import type { Track } from '../../audio/Track';
 import { NEON_SPIN_CYCLE } from '../../audio/tracks';
-import type { Game } from '../../core/Game';
 import { dj } from '../../core/dj';
+import type { Game } from '../../core/Game';
+import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import { type Rect } from '../../core/View';
-import { clipped, box, C, disc, dither, rect, type G } from '../../ui/pixels';
+import { box, C, clipped, disc, dither, type G, rect } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { Taps } from './rules';
 
@@ -185,7 +185,15 @@ class VisualsLevel implements Level {
 
     for (const s of this.shots) lasersInFront(g, stage, s);
     this.drawLamps(g, stage);
-    drawCrowd(g, { width: w, floor, height: crowd, beat: this.beat, energy: this.energy, calm: reducedMotion.matches, light: { shade: '#140f3c', dark: [0.3, 0.62], rim: color ?? '#b04a9c' } });
+    drawCrowd(g, {
+      width: w,
+      floor,
+      height: crowd,
+      beat: this.beat,
+      energy: this.energy,
+      calm: reducedMotion.matches,
+      light: { shade: '#140f3c', dark: [0.3, 0.62], rim: color ?? '#b04a9c' },
+    });
     for (const s of this.sparks) drawSpark(g, s);
     this.confetti.draw(g);
   }
@@ -281,7 +289,7 @@ function drawClub(g: G, w: number, h: number, s: Stage): void {
     for (let x = bx + 4; x < w; x += 10) rect(g, x, by + 11, 3, 2, (x >> 1) % 3 ? C.pink : C.gold);
   }
   // Speakers, where there is room for whole ones.
-  if (r.x >= 36) for (const k of [-1, 1]) stack(g, k < 0 ? r.x - 34 : r.x + r.w + 4, booth + 2, top + 26, 30, k < 0 ? '#ff77a8' : '#4ad8d8');
+  if (r.x >= 36) { for (const k of [-1, 1]) stack(g, k < 0 ? r.x - 34 : r.x + r.w + 4, booth + 2, top + 26, 30, k < 0 ? '#ff77a8' : '#4ad8d8'); }
   box(g, r.x - 4, r.y - 4, r.w + 8, r.h + 8, '#544f8a', INK);
   rect(g, r.x - 2, r.y - 3, r.w + 4, 1, '#c9c2ec');
   box(g, r.x - 1, r.y - 1, r.w + 2, r.h + 2, C.black);

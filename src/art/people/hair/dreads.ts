@@ -1,11 +1,13 @@
 import { mirror, pixels, pts } from '../../raster';
-import { combed, plain, rope } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { combed, plain, rope } from './strands';
 
 /** Thick locks, all the way down. */
 export const dreads: Hairstyle = {
   loose: true,
-  small: { y: -4, rows: pixels`
+  small: {
+    y: -4,
+    rows: pixels`
       ......H..HH..HH.....
       ....HHLhHLhHLhHH....
       ...HLhHLhHLhHLhHh...
@@ -26,7 +28,8 @@ export const dreads: Hairstyle = {
       ..HLh.h........HLh..
       ..HhH..........HhH..
       ..h.h...........h...
-    ` },
+    `,
+  },
   behind(p, { hair }) {
     for (const s of [-1, 1]) {
       rope(p, mirror(pts`7,-12 14.4,-2 15.6,12 17,23`, s), hair);

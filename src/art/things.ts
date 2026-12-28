@@ -1,8 +1,8 @@
 import { noise } from '../core/math';
-import { clipped, box, disc, oval, rect, type G } from '../ui/pixels';
+import { box, clipped, disc, type G, oval, rect } from '../ui/pixels';
 import { printName, tiny } from './lettering';
 import { INK } from './palette';
-import { blend, fill, ink, pixels, pts, stroke, type P } from './raster';
+import { blend, fill, ink, type P, pixels, pts, stroke } from './raster';
 import { drawSky } from './sky';
 
 /** The things people fill their rooms and streets with. Each stands on (x, y), the middle of its foot, unless it says otherwise. */
@@ -44,7 +44,10 @@ export function plant(g: G, x: number, y: number, kind: Leaf, tall: number, pot 
       const up = Math.sin(a) * d;
       rect(g, x + Math.cos(a) * d, cy + up, 2, 1, up < 0 ? lit : deep);
     }
-    if (kind === 'orange') for (let i = 0; i < 7; i++) disc(g, x + Math.cos(i * 2.4) * r * (0.3 + (i % 3) * 0.27), cy + Math.sin(i * 2.4) * r * 0.75, Math.max(1, r * 0.13), i % 2 ? '#ffb03c' : '#f07c3e');
+    if (kind === 'orange') {
+      for (let i = 0; i < 7; i++)
+        disc(g, x + Math.cos(i * 2.4) * r * (0.3 + (i % 3) * 0.27), cy + Math.sin(i * 2.4) * r * 0.75, Math.max(1, r * 0.13), i % 2 ? '#ffb03c' : '#f07c3e');
+    }
   } else if (kind === 'trail') {
     for (let i = 0; i < 6; i++) {
       const dx = (i - 2.5) * potW * 0.24;
@@ -133,11 +136,12 @@ export function mirrorBall(g: G, x: number, y: number, r: number, top: number): 
   rect(g, x, top, 1, y - top, INK);
   disc(g, x, y, r + 1, INK);
   disc(g, x, y, r, '#8a86c8');
-  for (let j = -r; j < r; j += 3) for (let i = -r; i < r; i += 3) {
-    if (Math.hypot(i + 1, j + 1) > r - 0.5) continue;
-    const k = noise(i * 7 + j * 13 + 90);
-    rect(g, x + i, y + j, 2, 2, k > 0.82 ? '#ffffff' : k > 0.66 ? '#ff8ac0' : k > 0.5 ? '#7ce8e0' : i + j < 0 ? '#c9c4f4' : '#5c5698');
-  }
+  for (let j = -r; j < r; j += 3)
+    for (let i = -r; i < r; i += 3) {
+      if (Math.hypot(i + 1, j + 1) > r - 0.5) continue;
+      const k = noise(i * 7 + j * 13 + 90);
+      rect(g, x + i, y + j, 2, 2, k > 0.82 ? '#ffffff' : k > 0.66 ? '#ff8ac0' : k > 0.5 ? '#7ce8e0' : i + j < 0 ? '#c9c4f4' : '#5c5698');
+    }
 }
 
 /** An acid smiley in neon tubes with its tongue out, `r` from the middle at (x, y) to the edge. */
@@ -150,7 +154,8 @@ export function neonSmiley(g: G, x: number, y: number, r: number, wall: string):
   for (const [line, color] of tubes) stroke(g, line, 3, color);
   for (const [line, , core] of tubes) stroke(g, line, 1, core);
   // Crosses for eyes.
-  for (const s of [-1, 1]) for (let i = -1; i <= 1; i++) for (const k of i ? [-1, 1] : [0]) rect(g, x + s * Math.round(r * 0.4) + i, y - Math.round(r * 0.35) + k, 1, 1, '#5ffce0');
+  for (const s of [-1, 1])
+    for (let i = -1; i <= 1; i++) for (const k of i ? [-1, 1] : [0]) rect(g, x + s * Math.round(r * 0.4) + i, y - Math.round(r * 0.35) + k, 1, 1, '#5ffce0');
 }
 
 /** Empties from last night, two with a third on top. (x, y) is the middle of the foot. */
@@ -309,7 +314,17 @@ export function gigPoster(g: G, x: number, y: number, w: number, h: number, name
 }
 
 /** A great eye in stepped layers. `blink` closes it, from 0 to 1, and `look` moves the pupil. */
-export function eye(g: G, x: number, y: number, r: number, blink: number, look = 0, lids: readonly string[] = ['#ffd9b0', '#f58a5a', '#e8475a', '#8c2a64'], swell = 0, lookY = 0): void {
+export function eye(
+  g: G,
+  x: number,
+  y: number,
+  r: number,
+  blink: number,
+  look = 0,
+  lids: readonly string[] = ['#ffd9b0', '#f58a5a', '#e8475a', '#8c2a64'],
+  swell = 0,
+  lookY = 0,
+): void {
   const lens = (k: number, open: number, c: string) => {
     const w = r * k;
     const step = Math.max(1, Math.round(r / 26));
@@ -369,7 +384,9 @@ export function nightWindow(g: G, x: number, y: number, w: number, h: number): v
         const bh = h * (row ? 0.22 : 0.4) * (0.7 + noise(i + row * 20) * 0.8);
         rect(g, bx, y + h - bh, bw, bh, row ? '#15163e' : '#2a2c6c');
         rect(g, bx, y + h - bh, 1, bh, row ? '#262a60' : '#40448c');
-        for (let wy = y + h - bh + 2; wy < y + h; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (noise(wx * 7 + wy * 3) > 0.55) rect(g, wx, wy, 1, 1, noise(wx + wy) > 0.3 ? '#ffd07c' : '#8fe0cf');
+        for (let wy = y + h - bh + 2; wy < y + h; wy += 3)
+          for (let wx = bx + 1; wx < bx + bw - 1; wx += 2)
+            if (noise(wx * 7 + wy * 3) > 0.55) rect(g, wx, wy, 1, 1, noise(wx + wy) > 0.3 ? '#ffd07c' : '#8fe0cf');
         bx += bw;
       }
     }
@@ -414,7 +431,7 @@ export function crate(g: G, x: number, y: number, w: number): void {
 }
 
 export function rug(g: G, x: number, y: number, rx: number, ry: number): void {
-  for (const [k, c] of [[1, '#5c3a8c'], [0.93, '#b79af0'], [0.84, '#8468c0'], [0.6, '#f58fbd'], [0.5, '#8468c0'], [0.26, '#fdf0dc'], [0.18, '#f58fbd']] as const) oval(g, x, y, rx * k, ry * k, c);
+  for (
+    const [k, c] of [[1, '#5c3a8c'], [0.93, '#b79af0'], [0.84, '#8468c0'], [0.6, '#f58fbd'], [0.5, '#8468c0'], [0.26, '#fdf0dc'], [0.18, '#f58fbd']] as const
+  ) oval(g, x, y, rx * k, ry * k, c);
 }
-
-

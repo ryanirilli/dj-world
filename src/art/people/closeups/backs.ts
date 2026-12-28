@@ -1,8 +1,8 @@
 import { clamp, cycle, noise } from '../../../core/math';
 import type { G } from '../../../ui/pixels';
-import { INK, SKINS, tone, type Tone } from '../../palette';
+import { INK, SKINS, type Tone, tone } from '../../palette';
 import { figure, type Pen } from '../../pen';
-import { blend, pts, type Path } from '../../raster';
+import { blend, type Path, pts } from '../../raster';
 import { armsUp, ears, sleeveUp } from '../anatomy';
 import { HAIR } from '../hair';
 import type { Hairstyle } from '../hair/Hairstyle';
@@ -57,16 +57,18 @@ const SHOULDERS = pts`-14,90 -14,40 -14,14 -15,7 -12.4,2.4 -6,-0.6 0,-1.6 6,-0.6
 
 /** A back in whatever it wears, hung from between the shoulders at the pen. */
 function backOf(p: Pen, { top, wear, skin }: Back): void {
-  const shape: Path = wear === 'vest' ? pts`
+  const shape: Path = wear === 'vest'
+    ? pts`
     -12,90 -12,40 -12,16 -9.6,9 -9,0.4 -5.6,-0.6 -4,5 0,7 4,5 5.6,-0.6 9,0.4 9.6,9 12,16 12,40 12,90
-  ` : SHOULDERS;
+  `
+    : SHOULDERS;
   if (wear === 'vest') {
     p.shape(SHOULDERS, skin[1]);
     p.within(SHOULDERS, () => p.patch(pts`8,0 16,4 15,60 11,60 11.6,12`, skin[2]));
   }
   p.shape(shape, top[1]);
   p.within(shape, () => {
-    if (wear === 'stripes') for (let d = 4; d < 64; d += 6) p.rect(-16, d, 32, 2.8, '#fdf0dc');
+    if (wear === 'stripes') { for (let d = 4; d < 64; d += 6) p.rect(-16, d, 32, 2.8, '#fdf0dc'); }
     if (wear === 'jacket') {
       p.patch(pts`-16,-4 16,-4 15,8 0,10 -15,8`, blend(top[1], top[2], 0.45));
       p.stroke(pts`-15,8 0,10 15,8`, 0.7, top[2]);
@@ -100,7 +102,7 @@ export function drawBack(g: G, x: number, y: number, u: number, sway: number, n:
     const lean = s * 3;
     if (up) armsUp(p, who.skin, who.wear === 'vest' ? null : who.top, lean);
     backOf(p, who);
-    if (up && who.wear !== 'vest') for (const k of [-1, 1]) p.sleeve(...sleeveUp(k, lean, false, 0), who.top);
+    if (up && who.wear !== 'vest') { for (const k of [-1, 1]) p.sleeve(...sleeveUp(k, lean, false, 0), who.top); }
     p.at(lean * 0.6, -9, 0.82).shape(pts`-4.4,6 4.4,6 5,12.4 0,14 -5,12.4`, who.skin[2]);
     const head = p.at(lean, -11, 0.82);
     if (!who.style.coversEars) ears(head, who.skin);

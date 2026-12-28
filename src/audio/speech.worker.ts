@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import * as ort from 'onnxruntime-web/wasm';
 import { phonemize } from 'phonemizer';
-import { syllables, type Syllable } from './rhythm';
+import { type Syllable, syllables } from './rhythm';
 
 /**
  * Turns text into a voice with the Kitten TTS 2 Nano model, on the player's own device. It runs in a

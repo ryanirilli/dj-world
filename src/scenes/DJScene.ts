@@ -1,21 +1,25 @@
-import { clamp, noise } from '../core/math';
 import { closeBooth } from '../art/booth';
-import { keycap } from '../art/gear';
 import { once } from '../art/cache';
+import { keycap } from '../art/gear';
 import { COLOURS, DYES, INK, IRISES, lipOf, SKINS, TINTS, type Tone } from '../art/palette';
 import { drawDJ, drawWear } from '../art/people';
-import { blend, curve, pixels, pts, stroke, type P } from '../art/raster';
+import { blend, curve, type P, pixels, pts, stroke } from '../art/raster';
 import { nameOver, rayScreen, tiles } from '../art/screens';
 import { drawSea, drawSky } from '../art/sky';
-import { cleanName, CREW, dj, lookKey, NAME_LENGTH, PARTS, setDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../core/dj';
+import { cleanName, CREW, type DJ, dj, lookKey, NAME_LENGTH, type Part, PARTS, setDJ, shuffle, toggle, WEARS } from '../core/dj';
 import type { Game } from '../core/Game';
+import { clamp, noise } from '../core/math';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
-import { clipped, box, C, disc, paint, rect, sprite, text, type G } from '../ui/pixels';
+import { box, C, clipped, disc, type G, paint, rect, sprite, text } from '../ui/pixels';
 import { TextEntry } from '../ui/TextEntry';
 
 /** What a tile shows of the DJ: how many units wide and high, and where its middle is, measured from the shoulders. */
-interface Shot { w: number; h: number; y: number }
+interface Shot {
+  w: number;
+  h: number;
+  y: number;
+}
 const HEAD: Shot = { w: 30, h: 35, y: -11 };
 const HAIR: Shot = { w: 30, h: 42, y: -14 };
 const EYES: Shot = { w: 23, h: 12, y: -11.6 };
@@ -27,13 +31,25 @@ const BODY: Shot = { w: 66, h: 72, y: 8 };
 const BLANK: DJ = { ...CREW[0]!, face: 'oval', hair: 'bald', dye: 'black', beard: 'none', build: 'slim', wears: [], name: '' };
 
 /** One tab of the editor: up to two parts to pick from in tiles, and one kind of colour. */
-interface Tab { id: 'crew' | 'face' | 'hair' | 'eyes' | 'mouth' | 'beard' | 'outfit' | 'extras'; cols: number; tiles: readonly { part: Part; shot: Shot }[]; dye?: Part; shades?: (d: DJ) => Record<string, Tone | string> }
+interface Tab {
+  id: 'crew' | 'face' | 'hair' | 'eyes' | 'mouth' | 'beard' | 'outfit' | 'extras';
+  cols: number;
+  tiles: readonly { part: Part; shot: Shot }[];
+  dye?: Part;
+  shades?: (d: DJ) => Record<string, Tone | string>;
+}
 const TABS: readonly Tab[] = [
   { id: 'crew', cols: 4, tiles: [] },
   { id: 'face', cols: 4, tiles: [{ part: 'face', shot: HEAD }], dye: 'skin', shades: () => SKINS },
   { id: 'hair', cols: 7, tiles: [{ part: 'hair', shot: HAIR }], dye: 'dye', shades: () => DYES },
   { id: 'eyes', cols: 5, tiles: [{ part: 'eyes', shot: EYES }], dye: 'iris', shades: () => IRISES },
-  { id: 'mouth', cols: 5, tiles: [{ part: 'mouth', shot: LIPS }], dye: 'lips', shades: (d) => Object.fromEntries(PARTS.lips.map((l) => [l, lipOf(l, SKINS[d.skin])])) },
+  {
+    id: 'mouth',
+    cols: 5,
+    tiles: [{ part: 'mouth', shot: LIPS }],
+    dye: 'lips',
+    shades: (d) => Object.fromEntries(PARTS.lips.map((l) => [l, lipOf(l, SKINS[d.skin])])),
+  },
   { id: 'beard', cols: 4, tiles: [{ part: 'beard', shot: JAW }], dye: 'dye', shades: () => DYES },
   { id: 'outfit', cols: 5, tiles: [{ part: 'cloth', shot: CLOTHES }, { part: 'build', shot: BODY }], dye: 'colour', shades: () => COLOURS },
   { id: 'extras', cols: 7, tiles: [], dye: 'tint', shades: () => TINTS },
@@ -115,7 +131,13 @@ export class DJScene implements Scene {
   /** What the tiles of this tab turn the DJ into, one after the other. */
   private options(): { next: DJ; on: boolean; shot: Shot; look: DJ; only?: Part }[] {
     const { id, tiles, dye } = TABS[this.tab]!;
-    if (id === 'crew') return CREW.map((c) => ({ next: { ...c, name: dj.name }, on: lookKey({ ...c, name: '' }) === lookKey(dj), shot: { w: 38, h: 40, y: -9 }, look: { ...c, name: '' } }));
+    if (id === 'crew')
+      return CREW.map((c) => ({
+        next: { ...c, name: dj.name },
+        on: lookKey({ ...c, name: '' }) === lookKey(dj),
+        shot: { w: 38, h: 40, y: -9 },
+        look: { ...c, name: '' },
+      }));
     if (id === 'extras') return WEARS.map((w) => ({ next: toggle(dj, w), on: dj.wears.includes(w), shot: HEAD, look: BLANK }));
     return tiles.flatMap(({ part, shot }) => PARTS[part].map((o) => ({
       next: { ...dj, [part]: o } as DJ,
@@ -287,7 +309,8 @@ export class DJScene implements Scene {
       if (TABS[this.tab]!.id === 'extras') {
         const [mx, my] = keycap(g, r, o!.on ? '#e0409a' : '#39347c', down, o!.on ? C.gold : C.black);
         const size = Math.min(r.w - 6, r.h + 2, 30);
-        const img = once(`wear/${WEARS[i]}/${dj.tint}/${size}`, () => sprite(size + 10, size + 14, (s) => drawWear(s, (size + 10) / 2, (size + 14) / 2, size, WEARS[i]!, TINTS[dj.tint]), null));
+        const img = once(`wear/${WEARS[i]}/${dj.tint}/${size}`,
+          () => sprite(size + 10, size + 14, (s) => drawWear(s, (size + 10) / 2, (size + 14) / 2, size, WEARS[i]!, TINTS[dj.tint]), null));
         g.drawImage(img, Math.round(mx - img.width / 2), Math.round(my - img.height / 2));
       } else if (o) this.drawTile(g, r, o.look, o.only, o.shot, o.on, down);
       else {
@@ -305,7 +328,8 @@ export class DJScene implements Scene {
       const row = this.rows[this.focus.row]!;
       const f = row[Math.min(this.focus.col, row.length - 1)] ?? this.rows[TAB]![this.tab]!;
       const c = Math.floor(this.time * 2.5) % 2 ? C.gold : C.white;
-      for (const [fx, fy, fw, fh] of [[-2, -2, f.w + 4, 1], [-2, f.h + 2, f.w + 4, 1], [-2, -2, 1, f.h + 4], [f.w + 1, -2, 1, f.h + 4]] as const) rect(g, f.x + fx, f.y + fy, fw, fh, c);
+      for (const [fx, fy, fw, fh] of [[-2, -2, f.w + 4, 1], [-2, f.h + 2, f.w + 4, 1], [-2, -2, 1, f.h + 4], [f.w + 1, -2, 1, f.h + 4]] as const)
+        rect(g, f.x + fx, f.y + fy, fw, fh, c);
     }
   }
 
@@ -337,14 +361,21 @@ export class DJScene implements Scene {
       const t = this.hop / HOP;
       const jump = t < 1 && beat ? Math.sin(t * Math.PI) * 7 * u : 0;
       const right = Math.floor(beat / 8) % 2 > 0;
-      drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, { raised: right ? 'right' : 'left', pump: Math.round(pulse * 2), open: Math.round(pulse), reach: 38 });
+      drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, {
+        raised: right ? 'right' : 'left',
+        pump: Math.round(pulse * 2),
+        open: Math.round(pulse),
+        reach: 38,
+      });
       closeBooth(g, cx, desk, foot, u, beat, right ? -1 : 1);
       // Every change is met with a burst of sparks.
-      if (t < 1 && beat) for (let i = 0; i < 18; i++) {
-        const a = noise(i) * Math.PI * 2;
-        const d = (24 + noise(i + 30) * 34) * u * (0.55 + t * 0.6);
-        const size = t < 0.5 ? 3 : 2;
-        rect(g, cx + Math.cos(a) * d, desk - 48 * u + Math.sin(a) * d * 0.8, size, size, [C.gold, C.pink, C.b, C.white][i % 4]!);
+      if (t < 1 && beat) {
+        for (let i = 0; i < 18; i++) {
+          const a = noise(i) * Math.PI * 2;
+          const d = (24 + noise(i + 30) * 34) * u * (0.55 + t * 0.6);
+          const size = t < 0.5 ? 3 : 2;
+          rect(g, cx + Math.cos(a) * d, desk - 48 * u + Math.sin(a) * d * 0.8, size, size, [C.gold, C.pink, C.b, C.white][i % 4]!);
+        }
       }
     });
   }
@@ -368,8 +399,7 @@ export class DJScene implements Scene {
           const u = Math.min(r.w / shot.w, r.h / shot.h);
           drawDJ(s, Math.round(r.w / 2), Math.round(r.h / 2 - shot.y * u), u, { raised: 'none', pump: 0, open: 0, reach: 38 }, look, only);
         });
-      }, null),
-    );
+      }, null));
     if (!chosen) box(g, r.x, y + 1, r.w, r.h, '#0c0a20');
     g.drawImage(img, r.x, y);
   }
@@ -383,10 +413,12 @@ export class DJScene implements Scene {
     rect(g, r.x + 1, y + h - 5, r.w - 2, 4, dark);
     rect(g, r.x + 2, y + 2, r.w - 4, 1, light);
     rect(g, r.x + 2, y + 2, 1, 4, light);
-    if (chosen) for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) {
-      rect(g, r.x + (r.w >> 1) + dx - 1, y + (h >> 1) + dy - 2, 3, 4, INK);
+    if (chosen) {
+      for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) {
+        rect(g, r.x + (r.w >> 1) + dx - 1, y + (h >> 1) + dy - 2, 3, 4, INK);
+      }
     }
-    if (chosen) for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) rect(g, r.x + (r.w >> 1) + dx, y + (h >> 1) + dy - 1, 1, 2, '#ffffff');
+    if (chosen) { for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) rect(g, r.x + (r.w >> 1) + dx, y + (h >> 1) + dy - 1, 1, 2, '#ffffff'); }
   }
 }
 

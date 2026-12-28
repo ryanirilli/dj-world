@@ -1,5 +1,5 @@
 import type { DJ } from '../../../core/dj';
-import { box, C, paint, rect, type G } from '../../../ui/pixels';
+import { box, C, type G, paint, rect } from '../../../ui/pixels';
 import { DYES, INK, IRISES, lipOf, SKINS, TINTS, type Tone } from '../../palette';
 import { blend, pixels } from '../../raster';
 import { BEARDS } from '../face/beards';

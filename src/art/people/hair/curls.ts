@@ -1,10 +1,12 @@
 import { pixels, pts } from '../../raster';
-import { curl, lit, mass, plain } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { curl, lit, mass, plain } from './strands';
 
 /** A mop of big curls. */
 export const curls: Hairstyle = {
-  small: { y: -6, rows: pixels`
+  small: {
+    y: -6,
+    rows: pixels`
       .....HH..HHH.HH.....
       ...HHHHHHHLHHHHHH...
       ..HHLHHHHHHHHLHHHH..
@@ -18,7 +20,8 @@ export const curls: Hairstyle = {
       ...HHh..............
       ...Hh...............
       ....h...............
-    ` },
+    `,
+  },
   front(p, { hair }) {
     lit(p, hair, pts`
       -10.8,-2 -13,-8 -12,-15 -5.6,-19.6 0,-20.4 6,-19.6 12.4,-15 13.4,-8 11,-2 9.6,-6.4 7,-7 5,-9.4
@@ -37,10 +40,11 @@ export const curls: Hairstyle = {
       -3,5.6 -8,4.6
     `;
     mass(p, hair, mop, () => {
-      for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) {
-        const [cx, cy] = [i * 5.4 + (j % 2) * 2.7, -14 + j * 5.2];
-        curl(p, cx, cy, 0.8, hair);
-      }
+      for (let j = 0; j < 4; j++)
+        for (let i = -2; i <= 2; i++) {
+          const [cx, cy] = [i * 5.4 + (j % 2) * 2.7, -14 + j * 5.2];
+          curl(p, cx, cy, 0.8, hair);
+        }
     });
   },
   underHat: { back: plain },

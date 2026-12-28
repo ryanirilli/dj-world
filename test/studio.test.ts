@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Syllable } from '../src/audio/rhythm';
 import type { Said, Singer } from '../src/audio/Singer';
-import { READY_LINE, type Line } from '../src/levels/drop/line';
+import { type Line, READY_LINE } from '../src/levels/drop/line';
 import { Studio } from '../src/levels/drop/Studio';
 import { openBrowser } from './support/browser';
 
@@ -81,7 +81,7 @@ describe('the studio', () => {
     expect(studio.recording).toBe(false);
   });
   it('only uses the latest of several recordings', async () => {
-    let finish = (_: Said) => {};
+    let finish = (_said: Said) => {};
     answers = [new Promise<Said>((resolve) => (finish = resolve))];
     studio.words = 'First';
     const first = studio.record(ctx);

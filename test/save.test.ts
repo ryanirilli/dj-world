@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREW, dj, type DJ } from '../src/core/dj';
+import { CREW, type DJ, dj } from '../src/core/dj';
 import { Save } from '../src/core/Save';
 
 /** Storage that starts out with `text` in it. */
@@ -28,7 +28,7 @@ describe('progress', () => {
   });
 });
 
-describe('the player\'s DJ', () => {
+describe("the player's DJ", () => {
   it('is still there on the next visit, and in the game', () => {
     const disk = storage();
     const save = new Save(disk);

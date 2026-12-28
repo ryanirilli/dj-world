@@ -1,6 +1,6 @@
 import { INK, type Tone } from '../palette';
 import type { Pen } from '../pen';
-import { blend, mirror, pts, type P } from '../raster';
+import { blend, mirror, type P, pts } from '../raster';
 
 /** The parts that everyone has in a close-up. For a head, the pen is its middle. */
 

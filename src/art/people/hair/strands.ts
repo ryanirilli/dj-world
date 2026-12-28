@@ -1,7 +1,7 @@
 import { noise } from '../../../core/math';
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, curve, mirror, pts, type P, type Path } from '../../raster';
+import { blend, curve, mirror, type P, type Path, pts } from '../../raster';
 import { TATTOO } from '../anatomy';
 
 /** What hairstyles are made of, for close-ups. The pen is always the middle of the head. */
@@ -98,10 +98,11 @@ export function cropped(p: Pen, { hair, skin }: Colours): void {
   p.patch(CAP, short);
   p.within(CAP, () => {
     p.patch(pts`6,-17 13,-11 12,0 9,-6 6.6,-11`, blend(skin[2], hair[2], 0.62));
-    for (let y = -17; y < 0; y += 1.2) for (let x = -11.4; x < 12; x += 1.2) {
-      const n = noise(Math.round(x * 5) + Math.round(y * 5) * 61);
-      if (n > 0.62) p.rect(x, y, 1, 1, n > 0.9 ? blend(short, hair[0], 0.5) : blend(short, hair[2], 0.45));
-    }
+    for (let y = -17; y < 0; y += 1.2)
+      for (let x = -11.4; x < 12; x += 1.2) {
+        const n = noise(Math.round(x * 5) + Math.round(y * 5) * 61);
+        if (n > 0.62) p.rect(x, y, 1, 1, n > 0.9 ? blend(short, hair[0], 0.5) : blend(short, hair[2], 0.45));
+      }
   });
   p.stroke(pts`-10.4,-4 -10.6,-10.6 -6.6,-16.2 0,-17.8 6.8,-16.2 10.8,-10.6 10.6,-4`, 1, INK);
 }
@@ -124,7 +125,7 @@ export function bareSkull(p: Pen, skin: Tone, tattoo: boolean, stubble = false):
   p.shape(SKULL, skin[1]);
   p.within(SKULL, () => {
     p.patch(pts`5,-16 13,-10 12,10 4,11 7.6,-2`, skin[2]);
-    if (stubble) for (let i = 0; i < 60; i++) p.rect(-10 + noise(i) * 20, -13 + noise(i + 100) * 17, 0.6, 0.6, blend(skin[2], INK, 0.35));
+    if (stubble) { for (let i = 0; i < 60; i++) p.rect(-10 + noise(i) * 20, -13 + noise(i + 100) * 17, 0.6, 0.6, blend(skin[2], INK, 0.35)); }
     if (tattoo) {
       // An eye that watches your back.
       p.stroke(pts`-5,-3 0,-6.6 5,-3 0,0 -5,-3`, 0.8, TATTOO);

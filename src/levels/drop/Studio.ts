@@ -1,6 +1,6 @@
 import type { Mood } from '../../audio/energy';
 import { Singer } from '../../audio/Singer';
-import { heardOf, READY_LINE, readyMade, sing, toVocal, type Line, type Vocal } from './line';
+import { heardOf, type Line, READY_LINE, readyMade, sing, toVocal, type Vocal } from './line';
 
 /** What came of a recording. `problem` is there if the player gets another line than the one they asked for, or none. */
 interface Outcome {

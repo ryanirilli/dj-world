@@ -3,7 +3,7 @@ import { anyScreen, GLOWS, gridScreen, tiles } from '../../art/screens';
 import type { Stage } from '../../art/stage';
 import { clamp, frac, mod } from '../../core/math';
 import type { Rect } from '../../core/View';
-import { C, clipped, disc, dither, rect, text, textWidth, wrap, type G } from '../../ui/pixels';
+import { C, clipped, disc, dither, type G, rect, text, textWidth, wrap } from '../../ui/pixels';
 
 /** The video wall behind the DJ, and everything that comes on it. */
 

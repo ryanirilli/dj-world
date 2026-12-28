@@ -1,5 +1,5 @@
-import { noise } from '../../core/math';
 import type { Choice } from '../../core/dj';
+import { noise } from '../../core/math';
 import { C } from '../../ui/pixels';
 import type { Tone } from '../palette';
 import type { Pen } from '../pen';

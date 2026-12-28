@@ -1,12 +1,14 @@
 import { paths, pixels, pts } from '../../raster';
-import { lit, locks, mass, strands } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { lit, locks, mass, strands } from './strands';
 
 /** Cut straight across, over the brows. */
 export const bob: Hairstyle = {
   loose: true,
   coversEars: true,
-  small: { y: -4, rows: pixels`
+  small: {
+    y: -4,
+    rows: pixels`
       .......HHHHHHH......
       .....HHHHLLHHHHH....
       ....HHHLLHHHHHHHH...
@@ -24,7 +26,8 @@ export const bob: Hairstyle = {
       .HHHHhhh.......hHHhh
       ..HHhhh.........hhh.
       ...hh...............
-    ` },
+    `,
+  },
   behind(p, { hair }) {
     const back = pts`-10,-12 0,-17 10,-12 14,-3 14.8,7 12.6,13.4 6,11 -6,11 -12.6,13.4 -14.8,7 -14,-3`;
     p.shape(back, hair[2]);

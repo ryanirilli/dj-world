@@ -12,7 +12,15 @@ function dice(seed: number): () => number {
 }
 
 const person = (o: Partial<Walker> = {}): Walker => ({
-  id: 99, cop: false, lane: 1, x: 0, dir: 1, speed: 0, met: false, stopped: 0, ...o,
+  id: 99,
+  cop: false,
+  lane: 1,
+  x: 0,
+  dir: 1,
+  speed: 0,
+  met: false,
+  stopped: 0,
+  ...o,
 });
 const run = (s: Street, seconds: number) => {
   for (let t = 0; t < seconds; t += 1 / 60) s.update(1 / 60);
@@ -100,7 +108,7 @@ describe('Street', () => {
               const eta = (-w.x * w.dir) / w.speed;
               if (w.met || w.lane !== lane || eta < -0.3 || eta > 2.2) return sum;
               return sum + (w.cop ? (eta < 1.1 ? -5 : 0) : 1.5 - eta * 0.6);
-            }, lane === s.lane ? 0.1 : 0),
+            }, lane === s.lane ? 0.1 : 0)
           );
           s.goTo(score.indexOf(Math.max(...score)));
         }

@@ -1,5 +1,5 @@
 import { C } from '../../../ui/pixels';
-import { tone, type Tone } from '../../palette';
+import { type Tone, tone } from '../../palette';
 import type { Body } from '../sprites/clothes';
 import type { CrowdHair } from './hair';
 
@@ -53,29 +53,128 @@ const LOCKS = {
 };
 
 const look = (o: Partial<Look> & Pick<Look, 'skin' | 'hair' | 'style' | 'fit' | 'top'>): Look => ({
-  inner: DYE.cream[1], legs: DYE.ink, shoes: DYE.cream[1], ...o,
+  inner: DYE.cream[1],
+  legs: DYE.ink,
+  shoes: DYE.cream[1],
+  ...o,
 });
 
 export const FRIENDS: readonly Look[] = [
   look({ skin: FLESH.pale, hair: LOCKS.ginger, style: 'bun', eyes: 'glasses', fit: 'jacket', top: DYE.teal, inner: DYE.pink[1], blush: true, legs: DYE.ink }),
-  look({ skin: FLESH.deep, hair: LOCKS.black, style: 'buns', eyes: 'lashes', blush: true, lips: '#c2405c', ring: C.gold, fit: 'tank', top: DYE.red, legs: DYE.denim }),
+  look({
+    skin: FLESH.deep,
+    hair: LOCKS.black,
+    style: 'buns',
+    eyes: 'lashes',
+    blush: true,
+    lips: '#c2405c',
+    ring: C.gold,
+    fit: 'tank',
+    top: DYE.red,
+    legs: DYE.denim,
+  }),
   look({ skin: FLESH.peach, hair: DYE.red, under: LOCKS.brown, style: 'cap', fit: 'hoodie', top: DYE.cream, legs: DYE.denim }),
-  look({ skin: FLESH.pale, hair: LOCKS.blond, style: 'bob', eyes: 'lashes', lips: '#e0506a', blush: true, fit: 'stripes', top: DYE.denim, inner: DYE.cream[1], legs: DYE.ink }),
+  look({
+    skin: FLESH.pale,
+    hair: LOCKS.blond,
+    style: 'bob',
+    eyes: 'lashes',
+    lips: '#e0506a',
+    blush: true,
+    fit: 'stripes',
+    top: DYE.denim,
+    inner: DYE.cream[1],
+    legs: DYE.ink,
+  }),
   look({ skin: FLESH.brown, hair: LOCKS.black, style: 'short', beard: true, fit: 'hoodie', top: DYE.orange, legs: DYE.ink }),
   look({ skin: FLESH.tan, hair: LOCKS.cyan, style: 'spikes', fit: 'tee', top: DYE.pink, inner: DYE.indigo[1], ring: C.white, legs: DYE.ink }),
   look({ skin: FLESH.deep, hair: LOCKS.umber, style: 'afro', eyes: 'shades', fit: 'jacket', top: DYE.indigo, inner: DYE.mustard[1], legs: DYE.denim }),
-  look({ skin: FLESH.pale, hair: LOCKS.violet, style: 'long', eyes: 'lashes', blush: true, lips: '#b8385c', fit: 'overalls', top: DYE.mustard, legs: DYE.denim }),
-  look({ skin: FLESH.brown, hair: DYE.mint, under: LOCKS.black, style: 'beanie', eyes: 'shades', fit: 'tee', top: DYE.lime, inner: DYE.teal[1], legs: DYE.indigo }),
-  look({ skin: FLESH.tan, hair: LOCKS.black, style: 'pony', band: '#f58fbd', eyes: 'lashes', blush: true, lips: '#c2405c', fit: 'jacket', top: DYE.pink, inner: DYE.lime[1], legs: DYE.ink }),
-  look({ skin: FLESH.pale, hair: LOCKS.pink, style: 'mohawk', eyes: 'shades', ring: C.gold, fit: 'jacket', top: DYE.ink, inner: DYE.red[1], legs: DYE.ink, shoes: '#e8475a' }),
+  look({
+    skin: FLESH.pale,
+    hair: LOCKS.violet,
+    style: 'long',
+    eyes: 'lashes',
+    blush: true,
+    lips: '#b8385c',
+    fit: 'overalls',
+    top: DYE.mustard,
+    legs: DYE.denim,
+  }),
+  look({
+    skin: FLESH.brown,
+    hair: DYE.mint,
+    under: LOCKS.black,
+    style: 'beanie',
+    eyes: 'shades',
+    fit: 'tee',
+    top: DYE.lime,
+    inner: DYE.teal[1],
+    legs: DYE.indigo,
+  }),
+  look({
+    skin: FLESH.tan,
+    hair: LOCKS.black,
+    style: 'pony',
+    band: '#f58fbd',
+    eyes: 'lashes',
+    blush: true,
+    lips: '#c2405c',
+    fit: 'jacket',
+    top: DYE.pink,
+    inner: DYE.lime[1],
+    legs: DYE.ink,
+  }),
+  look({
+    skin: FLESH.pale,
+    hair: LOCKS.pink,
+    style: 'mohawk',
+    eyes: 'shades',
+    ring: C.gold,
+    fit: 'jacket',
+    top: DYE.ink,
+    inner: DYE.red[1],
+    legs: DYE.ink,
+    shoes: '#e8475a',
+  }),
   look({ skin: FLESH.peach, hair: LOCKS.blue, style: 'curls', fit: 'hoodie', top: DYE.lilac, legs: DYE.denim }),
-  look({ skin: FLESH.pale, hair: LOCKS.brown, style: 'quiff', eyes: 'glasses', beard: true, fit: 'stripes', top: DYE.cream, inner: DYE.indigo[1], legs: DYE.denim }),
+  look({
+    skin: FLESH.pale,
+    hair: LOCKS.brown,
+    style: 'quiff',
+    eyes: 'glasses',
+    beard: true,
+    fit: 'stripes',
+    top: DYE.cream,
+    inner: DYE.indigo[1],
+    legs: DYE.denim,
+  }),
   look({ skin: FLESH.brown, hair: LOCKS.pink, style: 'bob', eyes: 'shades', lips: '#8c2f4a', fit: 'tank', top: DYE.ink, ring: C.gold, legs: DYE.mint }),
   look({ skin: FLESH.deep, hair: LOCKS.black, style: 'shaved', eyes: 'shades', fit: 'jacket', top: DYE.red, inner: DYE.cream[1], legs: DYE.ink }),
-  look({ skin: FLESH.tan, hair: LOCKS.brown, style: 'long', eyes: 'lashes', blush: true, lips: '#c2405c', fit: 'tee', top: DYE.mint, inner: DYE.pink[1], legs: DYE.indigo }),
+  look({
+    skin: FLESH.tan,
+    hair: LOCKS.brown,
+    style: 'long',
+    eyes: 'lashes',
+    blush: true,
+    lips: '#c2405c',
+    fit: 'tee',
+    top: DYE.mint,
+    inner: DYE.pink[1],
+    legs: DYE.indigo,
+  }),
 ];
 
 const BLUE = tone('#33478f', '#212e66', '#6a80d0');
-export const COP = look({ skin: FLESH.peach, hair: BLUE, under: LOCKS.brown, style: 'police', eyes: 'shades', fit: 'uniform', top: BLUE, legs: tone('#283672', '#1a234e'), shoes: '#2a2444' });
+export const COP = look({
+  skin: FLESH.peach,
+  hair: BLUE,
+  under: LOCKS.brown,
+  style: 'police',
+  eyes: 'shades',
+  fit: 'uniform',
+  top: BLUE,
+  legs: tone('#283672', '#1a234e'),
+  shoes: '#2a2444',
+});
 /** Nobody on the street wears blue except the cops. */
 export const PASSERS = FRIENDS.filter((_, i) => ![3, 6, 11].includes(i));

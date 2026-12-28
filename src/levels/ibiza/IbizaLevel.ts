@@ -1,10 +1,10 @@
-import { approach, clamp } from '../../core/math';
 import { Deck } from '../../audio/Deck';
 import type { Track } from '../../audio/Track';
 import { LOVE_HURTS } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
+import { approach, clamp } from '../../core/math';
 import { type View } from '../../core/View';
-import { C, dither, rect, type G } from '../../ui/pixels';
+import { C, dither, type G, rect } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { lightAt } from './evening';
 import { MARGIN } from './layers';
@@ -135,7 +135,19 @@ class IbizaLevel implements Level {
     SCENES.forEach((scene, i) => {
       this.layers[i]!.far.draw(view, 0);
       this.layers[i]!.middle?.draw(view);
-      for (let beat = 0; beat < 4; beat += 0.25) scene.draw({ g, w, h, beat: beat * (beat % 0.5 ? 1 : 3), time: beat, power: beat % 0.5 ? 1 : 0.4, fire: [0.8, 0], calm, night: 0, depth: () => undefined });
+      for (let beat = 0; beat < 4; beat += 0.25)
+        scene.draw({
+          g,
+          w,
+          h,
+          beat: beat * (beat % 0.5 ? 1 : 3),
+          time: beat,
+          power: beat % 0.5 ? 1 : 0.4,
+          fire: [0.8, 0],
+          calm,
+          night: 0,
+          depth: () => undefined,
+        });
     });
   }
 

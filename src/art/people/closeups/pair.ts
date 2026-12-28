@@ -2,7 +2,7 @@ import { noise } from '../../../core/math';
 import type { G } from '../../../ui/pixels';
 import { INK, JEANS, SKINS, tone } from '../../palette';
 import { figure, type Pen } from '../../pen';
-import { blend, mirror, paths, pts, type P } from '../../raster';
+import { blend, mirror, type P, paths, pts } from '../../raster';
 import { ears, FACE, JAW, neck } from '../anatomy';
 import { locks } from '../hair/strands';
 import { shades } from '../wears/eyewear';
@@ -38,11 +38,31 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
 
 /** Her hair flies out behind her. */
 function flyingHair(p: Pen, lean: number): void {
-  const back: P[] = [[-10, -12], [0, -17], [10, -12], [14, -2], [15, 9], [17 - lean, 21], [11 - lean, 27], [4, 24], [-4, 24], [-11 - lean, 27], [-17 - lean, 20], [-15, 8], [-14, -2]];
+  const back: P[] = [
+    [-10, -12],
+    [0, -17],
+    [10, -12],
+    [14, -2],
+    [15, 9],
+    [17 - lean, 21],
+    [11 - lean, 27],
+    [4, 24],
+    [-4, 24],
+    [-11 - lean, 27],
+    [-17 - lean, 20],
+    [-15, 8],
+    [-14, -2],
+  ];
   p.shape(back, AUBURN[1]);
   p.within(back, () => {
     p.patch(pts`9,-10 15,0 18,22 9,28 10,8`, AUBURN[2]);
-    locks(p, [[[-13, 0], [-14, 12], [-11 - lean, 24]], pts`-11,4 -10,14 -6,24`, [[-14, 6], [-15.5, 14], [-14 - lean, 22]], [[12, 0], [13, 12], [11 - lean, 24]], [[14, 6], [15, 14], [15 - lean, 22]]], AUBURN);
+    locks(p, [
+      [[-13, 0], [-14, 12], [-11 - lean, 24]],
+      pts`-11,4 -10,14 -6,24`,
+      [[-14, 6], [-15.5, 14], [-14 - lean, 22]],
+      [[12, 0], [13, 12], [11 - lean, 24]],
+      [[14, 6], [15, 14], [15 - lean, 22]],
+    ], AUBURN);
   });
 }
 
@@ -50,10 +70,11 @@ function flyingHair(p: Pen, lean: number): void {
 function armsInTheAir(p: Pen, lean: number): void {
   p.limb([[-8, -27], [-15, -39], [-21 + lean * 1.6, -66]], [7.6, 6.4, 4.6], GIRL.skin, 'hand', 1);
   p.limb([[9, -27], [16, -39], [22 + lean * 1.6, -68]], [7.6, 6.4, 4.6], GIRL.skin, 'hand', -1);
-  for (const s of [-1, 1]) for (const [k, c] of [[0, '#ffd63d'], [1, '#35e8c8'], [2, '#ff77a8']] as const) {
-    const bx = s * 20.2 + lean * 1.45 - s * k * 0.35;
-    p.stroke([[bx - 2.1, -62 + k * 1.7], [bx + 2.1, -62 + k * 1.7 + s * -0.6]], 1, c);
-  }
+  for (const s of [-1, 1])
+    for (const [k, c] of [[0, '#ffd63d'], [1, '#35e8c8'], [2, '#ff77a8']] as const) {
+      const bx = s * 20.2 + lean * 1.45 - s * k * 0.35;
+      p.stroke([[bx - 2.1, -62 + k * 1.7], [bx + 2.1, -62 + k * 1.7 + s * -0.6]], 1, c);
+    }
 }
 
 /** Her waist and neck, and a knotted top. */
@@ -100,7 +121,9 @@ function girlsHead(p: Pen, open: number): void {
 function blossoms(p: Pen): void {
   p.stroke(pts`-11.4,-9.4 -6,-13.2 0,-14.4 6,-13.2 11.6,-9.4`, 2.6, INK);
   p.stroke(pts`-11.2,-9.4 -6,-13.2 0,-14.4 6,-13.2 11.4,-9.4`, 1.6, '#ffd63d');
-  for (const [fx, fy, c] of [[-8.6, -12.4, '#fff4dc'], [-4.4, -14.8, '#ff77a8'], [0.2, -15.6, '#fff4dc'], [4.8, -14.8, '#8fd8ff'], [9, -12.4, '#fff4dc']] as const) {
+  for (
+    const [fx, fy, c] of [[-8.6, -12.4, '#fff4dc'], [-4.4, -14.8, '#ff77a8'], [0.2, -15.6, '#fff4dc'], [4.8, -14.8, '#8fd8ff'], [9, -12.4, '#fff4dc']] as const
+  ) {
     p.dot(fx, fy, 2.4, INK);
     for (let k = 0; k < 5; k++) p.dot(fx + Math.cos(k * 1.257) * 1.1, fy + Math.sin(k * 1.257) * 1.1, 0.9, c);
     p.dot(fx, fy, 0.7, '#ff9a3c');
@@ -115,7 +138,7 @@ function shoulders(p: Pen): void {
     p.patch(pts`22,6 33,14 33,90 23,90 25,30`, TEAL[2]);
     p.stroke(pts`-28.4,60 -27.6,26 -24,14`, 1.6, TEAL[0]);
     p.stroke(pts`-22,60 -22.6,38 -24,30`, 0.8, TEAL[2]);
-      p.dot(0, 32, 9, '#ffd63d');
+    p.dot(0, 32, 9, '#ffd63d');
     for (let k = 0; k < 4; k++) p.rect(-10, 33 + k * 2.4, 20, 0.7 + k * 0.3, TEAL[1]);
     for (let k = 0; k < 9; k++) {
       const a = Math.PI + (k / 8) * Math.PI;

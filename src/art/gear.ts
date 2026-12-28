@@ -1,6 +1,6 @@
 import { mod, noise } from '../core/math';
 import type { Rect } from '../core/View';
-import { box, C, disc, dither, rect, text, textWidth, type G } from '../ui/pixels';
+import { box, C, disc, dither, type G, rect, text, textWidth } from '../ui/pixels';
 import { once } from './cache';
 import { INK } from './palette';
 import { blend } from './raster';

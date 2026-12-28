@@ -43,7 +43,7 @@ const CROWD = [
 export function deliver(samples: Float32Array, rate: number, energy: Energy, pieces?: Piece[]): [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>] {
   pieces ??= [{ to: [0, samples.length / rate], from: [0, samples.length / rate] }];
   let voice = heard.get(samples);
-  if (!voice) heard.set(samples, (voice = listen(samples, rate)));
+  if (!voice) heard.set(samples, voice = listen(samples, rate));
   const lead = push(retell(samples, rate, voice, energy, pieces), rate, energy);
   if (!energy.crowd) return [lead, lead.slice()];
   const people = CROWD.map((p) => ({

@@ -1,4 +1,4 @@
-import { sprite, type G } from '../../../ui/pixels';
+import { type G, sprite } from '../../../ui/pixels';
 import { INK } from '../../palette';
 
 export type Mood = 'sad' | 'calm' | 'happy';

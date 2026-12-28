@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "rules": {
+    // Pictures are drawn through small nested functions that take their own `g`.
+    "no-shadow": "off",
+    "unicorn/consistent-function-scoping": "off",
+    // These ask for things older phones don't have, or for speed where none is needed.
+    "unicorn/no-array-reverse": "off",
+    "unicorn/no-array-sort": "off",
+    "oxc/no-map-spread": "off",
+    // Songs and voices are loaded one at a time on purpose.
+    "no-await-in-loop": "off",
+    // For windows and frames. The voices run in a worker.
+    "unicorn/require-post-message-target-origin": "off",
+    "unicorn/prefer-add-event-listener": "off"
+  },
+  "overrides": [{ "files": ["test/support/**"], "rules": { "typescript/no-extraneous-class": "off" } }]
+}

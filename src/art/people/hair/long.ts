@@ -1,13 +1,15 @@
 import { paths, pixels, pts } from '../../raster';
-import { locks, mass, strands } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { locks, mass, strands } from './strands';
 
 /** Down over the shoulders. */
 export const long: Hairstyle = {
   loose: true,
   coversEars: true,
   bandDrop: 1,
-  small: { y: -3, rows: pixels`
+  small: {
+    y: -3,
+    rows: pixels`
       ......HHHHHHHHH.....
       ....HHHHLLLHHHHHH...
       ...HHHLLHHHHHHHHHH..
@@ -28,7 +30,8 @@ export const long: Hairstyle = {
       ..HHHHHHh......HHhh.
       ..HHHHHhh......HHh..
       ...HHHhh........h...
-    ` },
+    `,
+  },
   behind(p, { hair }) {
     const back = pts`-10,-12 0,-17 10,-12 14.4,-2 15.4,10 17,22 12,29 4,26 -4,26 -12,29 -17,22 -15.4,10 -14.4,-2`;
     p.shape(back, hair[1]);

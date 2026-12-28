@@ -1,11 +1,13 @@
 import { pixels } from '../../raster';
-import { parted, plain, plait } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { parted, plain, plait } from './strands';
 
 /** Parted down the middle into two long plaits. */
 export const braids: Hairstyle = {
   bandDrop: 1,
-  small: { y: -3, rows: pixels`
+  small: {
+    y: -3,
+    rows: pixels`
       .......HHHhHHH......
       .....HHLLHhHHHHH....
       ....HHLLHHhHHHHHH...
@@ -30,7 +32,8 @@ export const braids: Hairstyle = {
       ...Hh..........hhh..
       ..PPPP........PPPP..
       ...Hh..........Hh...
-    ` },
+    `,
+  },
   front(p, { hair, skin }) {
     parted(p, { hair, skin });
     for (const s of [-1, 1]) plait(p, s * 12.4, 1, hair);

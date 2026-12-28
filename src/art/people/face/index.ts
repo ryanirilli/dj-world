@@ -1,7 +1,7 @@
 import type { DJ, Part } from '../../../core/dj';
 import { INK, IRISES, lipOf, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, pts, type P } from '../../raster';
+import { blend, type P, pts } from '../../raster';
 import { TATTOO } from '../anatomy';
 import { HAIR } from '../hair';
 import { BEARDS } from './beards';
@@ -32,7 +32,7 @@ export function drawFace(p: Pen, d: DJ, skin: Tone, hair: Tone, open: number, on
     const far = chin.filter(([x]) => x > 0);
     p.patch([[14, -8], [14, 18], [far[far.length - 1]![0], 18], ...far.map(([x, y]): P => [x - 2.4, y - 1]).reverse(), [8.2, -9]], skin[2]);
     p.patch(pts`-9.4,-5 -8.6,-9 -7,-8 -8,-3 -8.4,2`, skin[0]);
-    if (!only && !heavy && d.beard === 'none') for (const s of [-1, 1]) p.oval(s * 6.4 + 0.5, 4.2, 2.5, 1.4, blend(skin[1], '#f0506a', 0.35));
+    if (!only && !heavy && d.beard === 'none') { for (const s of [-1, 1]) p.oval(s * 6.4 + 0.5, 4.2, 2.5, 1.4, blend(skin[1], '#f0506a', 0.35)); }
     if (shorn) p.stroke(pts`-7.4,-11 -4.6,-14 -1.4,-15`, 1.2, skin[0]);
     if (d.wears.includes('tattoo')) {
       // A bolt at the temple and two tears.
@@ -51,7 +51,7 @@ export function drawFace(p: Pen, d: DJ, skin: Tone, hair: Tone, open: number, on
 function nose(p: Pen, skin: Tone, heavy: boolean): void {
   p.stroke(pts`1.6,-2.4 2.6,1.4 2.9,3`, 0.9, skin[2]);
   p.stroke(pts`2.8,3.4 1.4,4 -0.2,3.3`, 0.8, blend(skin[2], '#4a1530', 0.35));
-  if (heavy) for (const x of [-1.2, 3.6]) p.dot(x, 3.2, 0.8, skin[2]);
+  if (heavy) { for (const x of [-1.2, 3.6]) p.dot(x, 3.2, 0.8, skin[2]); }
   p.stroke(pts`0.6,-2 1,1.4`, 0.7, skin[0]);
 }
 
@@ -61,10 +61,12 @@ function eyes(p: Pen, d: DJ, skin: Tone, hair: Tone, heavy: boolean): void {
   const color = blend(hair[2], INK, 0.25);
   const wide = heavy ? 1.7 : 1.1;
   // Brows go outwards from the nose.
-  const line =
-    brow === 'angry' ? pts`-3,-2.9 0.4,-4.4 3.4,-5.4`
-    : brow === 'relaxed' ? pts`-2.8,-4.6 0.4,-5 3.2,-4`
-    : heavy ? pts`-3,-4.1 0.8,-5.1 3.4,-3.9`
+  const line = brow === 'angry'
+    ? pts`-3,-2.9 0.4,-4.4 3.4,-5.4`
+    : brow === 'relaxed'
+    ? pts`-2.8,-4.6 0.4,-5 3.2,-4`
+    : heavy
+    ? pts`-3,-4.1 0.8,-5.1 3.4,-3.9`
     : pts`-2.4,-4.4 0.4,-5.7 3.2,-4`;
   for (const side of [-1, 1] as const) {
     const [x, y] = [side * 4.9 + 0.5, -1.2];

@@ -7,7 +7,7 @@ import { CareerScene } from '../src/scenes/CareerScene';
 import { DJScene } from '../src/scenes/DJScene';
 import { PlayScene } from '../src/scenes/PlayScene';
 import { TitleScene } from '../src/scenes/TitleScene';
-import { openBrowser, type Browser } from './support/browser';
+import { type Browser, openBrowser } from './support/browser';
 
 let browser: Browser;
 let game: Game;
@@ -48,6 +48,9 @@ describe('the loop', () => {
   });
 });
 
+/** Milliseconds for one screen. It takes under two seconds, but a busy machine can be far slower. */
+const PATIENCE = 60_000;
+
 describe('every screen survives whatever a player does to it', () => {
   const SIZES = { computer: [1280, 720], phone: [390, 760], 'phone on its side': [844, 350], 'tiny phone': [320, 520] } as const;
   const KEYS = [' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', ',', '.', 'e', '3', 'Escape', 'm'];
@@ -84,6 +87,6 @@ describe('every screen survives whatever a player does to it', () => {
         if (i === 15) browser.resize(height, width);
       }
       expect(complaints).toEqual([]);
-    });
+    }, PATIENCE);
   }
 });

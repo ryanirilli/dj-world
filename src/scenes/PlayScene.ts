@@ -1,6 +1,6 @@
-import { approach } from '../core/math';
 import { blend, pixels } from '../art/raster';
 import type { Game } from '../core/Game';
+import { approach } from '../core/math';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
@@ -267,7 +267,7 @@ export class PlayScene implements Scene {
         text,
         color: i === steps.length - 1 ? C.gold : C.white,
         gap: j ? 0 : i ? 5 : 3,
-      })),
+      }))
     );
   }
 

@@ -1,6 +1,6 @@
 import { cycle, noise } from '../core/math';
 import type { Rect } from '../core/View';
-import { box, C, disc, dither, rect, type G } from '../ui/pixels';
+import { box, C, disc, dither, type G, rect } from '../ui/pixels';
 import { INK } from './palette';
 import { blend, fill } from './raster';
 
@@ -113,11 +113,12 @@ export function table(g: G, cx: number, y: number, beat: number, colors: readonl
   box(g, cx - 64, y, 128, 40, '#1b1640', INK);
   rect(g, cx - 63, y + 1, 126, 2, '#8d88b8');
   const n = Math.floor(beat);
-  for (let row = 0; row < 5; row++) for (let i = 0; i < 20; i++) {
-    const d = Math.abs(i - 9.5) + row * 1.5;
-    const c = cycle(colors, Math.floor(d / 2.5) - n);
-    rect(g, cx - 60 + i * 6, y + 6 + row * 6, 4, 4, blend(c, '#1b1640', 0.15 + row * 0.13));
-  }
+  for (let row = 0; row < 5; row++)
+    for (let i = 0; i < 20; i++) {
+      const d = Math.abs(i - 9.5) + row * 1.5;
+      const c = cycle(colors, Math.floor(d / 2.5) - n);
+      rect(g, cx - 60 + i * 6, y + 6 + row * 6, 4, 4, blend(c, '#1b1640', 0.15 + row * 0.13));
+    }
 }
 
 /** A mirror ball, and the light it throws about. */
@@ -194,10 +195,17 @@ export function flames(g: G, s: Stage, power: number, tall: number): void {
         const h = tall * power * k * (1 - Math.abs(t) * 0.2) * (0.72 + noise(i * 9 + t + tick * 3) * 0.32);
         const tx = x + t * 3.4 * k;
         const lean = (noise(i + t + tick) - 0.5) * 7;
-        fill(g, [[tx - 3.6 * k - 1, s.booth], [tx - 4.4 * k, s.booth - h * 0.36], [tx + lean, s.booth - h], [tx + 4.4 * k, s.booth - h * 0.3], [tx + 3.6 * k + 1, s.booth]], c);
+        fill(g, [
+          [tx - 3.6 * k - 1, s.booth],
+          [tx - 4.4 * k, s.booth - h * 0.36],
+          [tx + lean, s.booth - h],
+          [tx + 4.4 * k, s.booth - h * 0.3],
+          [tx + 3.6 * k + 1, s.booth],
+        ], c);
       }
     }
-    for (let k = 0; k < 4; k++) rect(g, x + (noise(k + tick * 5 + i) - 0.5) * 22, s.booth - tall * power * (0.6 + noise(k + tick) * 0.6), 2, 2, k % 2 ? C.gold : C.a);
+    for (let k = 0; k < 4; k++)
+      rect(g, x + (noise(k + tick * 5 + i) - 0.5) * 22, s.booth - tall * power * (0.6 + noise(k + tick) * 0.6), 2, 2, k % 2 ? C.gold : C.a);
     box(g, x - 5, s.booth - 3, 10, 5, '#544f8a', INK);
   }
 }

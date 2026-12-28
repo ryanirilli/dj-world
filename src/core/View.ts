@@ -8,8 +8,7 @@ export interface Rect {
 /** A place on the screen that is still to be laid out. */
 export const nowhere = (): Rect => ({ x: 0, y: 0, w: 0, h: 0 });
 
-export const inside = (r: Rect, x: number, y: number, pad = 0): boolean =>
-  x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
+export const inside = (r: Rect, x: number, y: number, pad = 0): boolean => x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
 
 /** The picture is about as tall as an old console's, whatever the screen. */
 const LINES = 240;

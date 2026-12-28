@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cleanName, CREW, EYEWEAR, HEADWEAR, lookKey, PARTS, readDJ, shuffle, toggle, WEARS, type DJ, type Part, type Wear } from '../src/core/dj';
+import { cleanName, CREW, type DJ, EYEWEAR, HEADWEAR, lookKey, type Part, PARTS, readDJ, shuffle, toggle, type Wear, WEARS } from '../src/core/dj';
 
 describe('a DJ name', () => {
   it('comes out in letters the game can draw', () => {
@@ -21,7 +21,12 @@ describe('a saved DJ', () => {
   });
   it('is repaired when it is damaged', () => {
     for (const raw of [null, 7, 'x', {}, { who: 99, wears: 'cap', name: 4 }]) expect(readDJ(raw)).toEqual({ ...CREW[0], name: '' });
-    expect(readDJ({ ...CREW[1], hair: 'wig', wears: ['wings', 'hat', 'crown'], name: 'x' })).toEqual({ ...CREW[1], hair: CREW[0]!.hair, wears: ['crown'], name: 'X' });
+    expect(readDJ({ ...CREW[1], hair: 'wig', wears: ['wings', 'hat', 'crown'], name: 'x' })).toEqual({
+      ...CREW[1],
+      hair: CREW[0]!.hair,
+      wears: ['crown'],
+      name: 'X',
+    });
   });
   it('from before there were parts keeps their looks', () => {
     expect(readDJ({ who: 1, wears: ['hat'], name: 'ZOE' })).toEqual({ ...CREW[1], wears: ['hat', 'hoops'], name: 'ZOE' });

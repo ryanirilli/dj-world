@@ -1,7 +1,7 @@
-import { box, rect, type G } from '../../../ui/pixels';
+import { box, type G, rect } from '../../../ui/pixels';
 import { INK, type Tone } from '../../palette';
-import { curve, stroke, type P, type Path } from '../../raster';
-import { sleeved, sleeveOf, type Body } from './clothes';
+import { curve, type P, type Path, stroke } from '../../raster';
+import { type Body, sleeved, sleeveOf } from './clothes';
 
 /** Arms and legs of the small people. */
 

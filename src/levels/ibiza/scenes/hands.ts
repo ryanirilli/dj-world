@@ -53,7 +53,14 @@ export const hands: Scene = {
     table(g, cx, h * 0.53 + 2, beat, GLOWS.candy.slice(1, 5));
     // Everyone sways together, two beats each way.
     s.depth(0.5);
-    crowd(g, w, { floor: h * 0.8, height: h * 0.2, beat, energy: 0.95, calm: true, light: { shade: haze(s.night), dark: [0.4, 0.62], rim: turn(['#ffb87a', '#ff7aa0', '#a05ad0'], s.night) } });
+    crowd(g, w, {
+      floor: h * 0.8,
+      height: h * 0.2,
+      beat,
+      energy: 0.95,
+      calm: true,
+      light: { shade: haze(s.night), dark: [0.4, 0.62], rim: turn(['#ffb87a', '#ff7aa0', '#a05ad0'], s.night) },
+    });
     const u = Math.min(h / 128, w / 70, 2.2);
     const line = (g: G, row: number, size: number) => {
       const gap = 41 * u * size;

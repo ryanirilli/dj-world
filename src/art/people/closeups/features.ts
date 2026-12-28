@@ -1,6 +1,6 @@
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, pts, type P } from '../../raster';
+import { blend, type P, pts } from '../../raster';
 
 /** The faces of the people in the crowd, full of feeling. The DJ has their own in ../face. */
 
@@ -26,9 +26,11 @@ export function features(p: Pen, o: Look, feeling: Feeling, open: number, wet = 
     p.patch(pts`13,-6 13,17 2,17 5.6,13.4 7.6,9 8,3 8,-9`, skin[2]);
   } else p.patch(pts`10.5,-5 9.9,3.6 6.8,9.6 1.2,13 -3,11.8 2.6,10 6.4,5 7.6,-2 8,-9`, skin[2]);
   p.patch(pts`-9.4,-5 -8.6,-9 -7,-8 -8,-3 -8.4,2`, skin[0]);
-  if (!man) for (const s of [-1, 1]) {
-    p.oval(s * 6.4 + 0.5, 4.2, 2.5, 1.4, blend(skin[1], '#f0506a', 0.4));
-    p.rect(s * 6.4 - 0.5, 3.6, 0.7, 0.5, blend(skin[1], '#ffd0c8', 0.6));
+  if (!man) {
+    for (const s of [-1, 1]) {
+      p.oval(s * 6.4 + 0.5, 4.2, 2.5, 1.4, blend(skin[1], '#f0506a', 0.4));
+      p.rect(s * 6.4 - 0.5, 3.6, 0.7, 0.5, blend(skin[1], '#ffd0c8', 0.6));
+    }
   }
   nose(p, skin, man);
   for (const s of [-1, 1]) eye(p, o, s, feeling === 'gasp', wet);
@@ -39,7 +41,7 @@ export function features(p: Pen, o: Look, feeling: Feeling, open: number, wet = 
 function nose(p: Pen, skin: Tone, man = false): void {
   p.stroke(pts`1.6,-2.4 2.6,1.4 2.9,3`, 0.9, skin[2]);
   p.stroke(pts`2.8,3.4 1.4,4 -0.2,3.3`, 0.8, blend(skin[2], '#4a1530', 0.35));
-  if (man) for (const x of [-1.2, 3.6]) p.dot(x, 3.2, 0.8, skin[2]);
+  if (man) { for (const x of [-1.2, 3.6]) p.dot(x, 3.2, 0.8, skin[2]); }
   p.stroke([[0.6, -2], [1, 1.4]], 0.7, skin[0]);
 }
 
@@ -66,7 +68,10 @@ function eye(p: Pen, { skin, brow, lip, iris, man }: Look, s: number, wide: bool
     p.stroke([[ex - 1.6, ey + 1.4], [ex, ey + 0.8], [ex + 1.6, ey + 1.4]], 0.5, skin[2]);
   }
   // Lashes.
-  if (!man) for (const [a, b] of [[2.7, 0.9], [1.7, 1.5]] as const) p.stroke([[ex + s * a, ey - (wide ? 1.2 : 0.2) - (a < 2 ? 0.8 : 0)], [ex + s * (a + 0.9), ey - (wide ? 1.2 : 0.2) - b - (a < 2 ? 0.8 : 0)]], 0.55, INK);
+  if (!man) {
+    for (const [a, b] of [[2.7, 0.9], [1.7, 1.5]] as const)
+      p.stroke([[ex + s * a, ey - (wide ? 1.2 : 0.2) - (a < 2 ? 0.8 : 0)], [ex + s * (a + 0.9), ey - (wide ? 1.2 : 0.2) - b - (a < 2 ? 0.8 : 0)]], 0.55, INK);
+  }
 }
 
 function mouth(p: Pen, o: Look, feeling: Feeling, open: number): void {
@@ -82,7 +87,18 @@ function mouth(p: Pen, o: Look, feeling: Feeling, open: number): void {
     p.stroke([...m, m[0]!], 0.8, o.lip);
     return;
   }
-  const m: P[] = [[-4.4, 5.3], [-2, 6], [0.8, 6.2], [3.6, 6], [6.2, 5.1], [5, 8 + drop * 0.7], [2.8, 9.6 + drop], [0.4, 10 + drop], [-2, 9.4 + drop], [-4, 7.8 + drop * 0.6]];
+  const m: P[] = [
+    [-4.4, 5.3],
+    [-2, 6],
+    [0.8, 6.2],
+    [3.6, 6],
+    [6.2, 5.1],
+    [5, 8 + drop * 0.7],
+    [2.8, 9.6 + drop],
+    [0.4, 10 + drop],
+    [-2, 9.4 + drop],
+    [-4, 7.8 + drop * 0.6],
+  ];
   p.patch(m, '#5a1436');
   p.within(m, () => {
     p.oval(1, 10.6 + drop, 3.2, 2.1, '#f0607a');

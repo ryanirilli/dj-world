@@ -1,7 +1,7 @@
 import type { AudioEngine } from '../../audio/AudioEngine';
 import type { Track } from '../../audio/Track';
 import type { Vocal } from './line';
-import { muffled, perform, preview, type Playing } from './mix';
+import { muffled, perform, type Playing, preview } from './mix';
 
 /** Long after any preview is over. */
 const NEVER = 99;

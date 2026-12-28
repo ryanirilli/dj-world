@@ -1,6 +1,6 @@
 import { clamp, cycle, frac, mod, noise, pulse } from '../core/math';
 import { type Rect } from '../core/View';
-import { clipped, C, rect, text, type G } from '../ui/pixels';
+import { C, clipped, type G, rect, text } from '../ui/pixels';
 import { fitName, nameInLights } from './lettering';
 import { eye } from './things';
 
@@ -46,7 +46,17 @@ const cellOf = (r: Rect): number => Math.max(2, Math.round(Math.sqrt(r.w * r.h) 
 const pick = (glow: Glow, v: number): string => glow[clamp(Math.floor(v), 0, glow.length - 1)]!;
 
 /** A great eye that watches the room, its glow pouring outwards in steps. `cy` is where it sits, 0 to 1, and `most` limits its size. */
-export function eyeScreen(g: G, r: Rect, beat: number, power: number, glow: Glow = GLOWS.fire, cy = 0.5, blink = 0, gaze?: { x: number; y: number }, most = 46): void {
+export function eyeScreen(
+  g: G,
+  r: Rect,
+  beat: number,
+  power: number,
+  glow: Glow = GLOWS.fire,
+  cy = 0.5,
+  blink = 0,
+  gaze?: { x: number; y: number },
+  most = 46,
+): void {
   // With somewhere to look, the eye also keeps the beat.
   const onBeat = gaze !== undefined;
   const swell = onBeat ? throb(beat) : 0;
@@ -70,7 +80,8 @@ export function eyeScreen(g: G, r: Rect, beat: number, power: number, glow: Glow
   });
   const cx = r.x + r.w / 2;
   const ey = r.y + r.h * cy;
-  eye(g, cx, ey, size, blink, gaze ? gaze.x * 1.3 : Math.sin(Math.floor(beat / 2) * 1.9) * 0.6, [glow[0]!, glow[2]!, glow[3]!, glow[5]!], swell, (gaze?.y ?? 0) * 0.75);
+  eye(g, cx, ey, size, blink, gaze ? gaze.x * 1.3 : Math.sin(Math.floor(beat / 2) * 1.9) * 0.6, [glow[0]!, glow[2]!, glow[3]!, glow[5]!], swell,
+    (gaze?.y ?? 0) * 0.75);
 }
 
 /** A flower of petals that folds into itself. */
@@ -119,10 +130,11 @@ export function gridScreen(g: G, r: Rect, beat: number, glow: Glow = GLOWS.fire,
     rect(g, r.x, hy + t * (r.y + r.h - hy), r.w, 1, glow[t > 0.3 ? 3 : 4]!);
   }
   const deep = r.y + r.h - hy;
-  for (let k = -7; k <= 7; k++) for (let d = 0; d < deep; d++) {
-    const x = cx + k * r.w * (0.07 + (d / deep) * 0.2);
-    if (x >= r.x && x < r.x + r.w) rect(g, x, hy + d, 1, 1, glow[4]!);
-  }
+  for (let k = -7; k <= 7; k++)
+    for (let d = 0; d < deep; d++) {
+      const x = cx + k * r.w * (0.07 + (d / deep) * 0.2);
+      if (x >= r.x && x < r.x + r.w) rect(g, x, hy + d, 1, 1, glow[4]!);
+    }
   rect(g, r.x, hy, r.w, 1, glow[1]!);
 }
 
@@ -145,7 +157,8 @@ export function nameOver(g: G, r: Rect, name: string, beat: number, room: number
   } else {
     // Too long for a wall this small: plain letters.
     const o = { font: 'small', shadow: C.black } as const;
-    for (const s of [-1, 1]) name.split(' ').forEach((l, i, all) => text(g, l, cx + s * (half + side / 2), r.y + r.h * 0.34 + (i - (all.length - 1) / 2) * 9, '#fff8e8', o));
+    for (const s of [-1, 1])
+      name.split(' ').forEach((l, i, all) => text(g, l, cx + s * (half + side / 2), r.y + r.h * 0.34 + (i - (all.length - 1) / 2) * 9, '#fff8e8', o));
   }
 }
 

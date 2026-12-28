@@ -1,5 +1,5 @@
 import type { HEADWEAR } from '../../../core/dj';
-import { C, paint, rect, sprite, type G } from '../../../ui/pixels';
+import { C, type G, paint, rect, sprite } from '../../../ui/pixels';
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
 import { blend, mirror, pixels, pts } from '../../raster';
@@ -134,7 +134,8 @@ export const HEADGEAR: Record<(typeof HEADWEAR)[number], Headwear> = {
   crown: {
     icon: { wide: 24, middle: -18 },
     small(g, x, y) {
-      inked(g, x, y - 8, 14, 9, (s) => paint(s, pixels`
+      inked(g, x, y - 8, 14, 9, (s) =>
+        paint(s, pixels`
         Y....Y....y
         Y....Y....y
         YY..YYY..yy

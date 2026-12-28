@@ -1,5 +1,5 @@
-import { clamp } from '../../core/math';
 import { wrapBeat } from '../../audio/DeckTimeline';
+import { clamp } from '../../core/math';
 import type { DeckId } from '../../ui/DeckControl';
 
 /** Every number that decides how the level feels. */
@@ -23,8 +23,7 @@ export const RULES = {
   blend: [0.25, 0.75] as [number, number],
 };
 
-export const changeBpm = (bpm: number, dir: 1 | -1): number =>
-  clamp(bpm + dir * RULES.bpmStep, RULES.minBpm, RULES.maxBpm);
+export const changeBpm = (bpm: number, dir: 1 | -1): number => clamp(bpm + dir * RULES.bpmStep, RULES.minBpm, RULES.maxBpm);
 
 /** Sliding a waveform right means its beats arrive later, so the record moves back. */
 export const slideBeats = (dir: 1 | -1): number => -dir * RULES.alignStep;

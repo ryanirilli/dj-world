@@ -1,8 +1,8 @@
-import { dj, lookKey, type DJ, type Part, type Wear } from '../../../core/dj';
+import { type DJ, dj, lookKey, type Part, type Wear } from '../../../core/dj';
 import type { G } from '../../../ui/pixels';
 import { COLOURS, DYES, INK, MANNEQUIN, SKINS, TINTS, type Tone } from '../../palette';
 import { figure, type Pen } from '../../pen';
-import { blend, mirror, paths, pts, type P } from '../../raster';
+import { blend, mirror, type P, paths, pts } from '../../raster';
 import { ears, neck, TATTOO } from '../anatomy';
 import { CLOTH } from '../cloth';
 import { drawFace } from '../face';
@@ -47,7 +47,10 @@ export function drawDJ(g: G, x: number, y: number, u: number, pose: Pose, d: DJ 
     const dressed = !only || only === 'cloth';
     const skin = only && only !== 'face' ? MANNEQUIN : SKINS[d.skin];
     const f: Figure = {
-      ...pose, d, skin, dressed,
+      ...pose,
+      d,
+      skin,
+      dressed,
       jacket: dressed ? COLOURS[d.colour] : skin,
       shirt: dressed ? CLOTH[d.cloth].shirt : { base: skin[1], dark: skin[2] },
       out: d.build === 'big' ? 8 : 0,
@@ -81,7 +84,10 @@ function sleeve(f: Figure, s: number): { line: [P, P, P]; wide: [number, number,
   const big = f.d.build === 'big';
   return isUp(f, s)
     ? { line: [[s * (12.4 + out), 16.4], [s * (24 + out), 4], [s * (23.4 + out * 0.7), -12 - pump * 2]], wide: [11.6 * k, 9 * k, 7.6 * k] }
-    : { line: [[s * (12.6 + out), 17.4], [s * (20.8 + out * 1.3), 25], [s * (22 + out * 0.3), reach - (big ? 4.6 : 7)]], wide: [9.6 * k, 9.4 * k, big ? 9.2 : 7.8] };
+    : {
+      line: [[s * (12.6 + out), 17.4], [s * (20.8 + out * 1.3), 25], [s * (22 + out * 0.3), reach - (big ? 4.6 : 7)]],
+      wide: [9.6 * k, 9.4 * k, big ? 9.2 : 7.8],
+    };
 }
 
 /** Draws the cloth on the sleeves, if it goes there. */
@@ -160,7 +166,7 @@ function skull(p: Pen): void {
 /** The neck, and what is on it. */
 function chest(p: Pen, { d, dressed, skin }: Figure): void {
   neck(p.at(0, -7, d.build === 'big' ? 1.24 : 1), skin);
-  if (d.wears.includes('tattoo')) for (const [a, b] of paths`-3.6,6 -1,9 | -1,6 -3.6,9 | 1.4,6.4 3.8,8.8`) p.stroke([a!, b!], 0.8, TATTOO);
+  if (d.wears.includes('tattoo')) { for (const [a, b] of paths`-3.6,6 -1,9 | -1,6 -3.6,9 | 1.4,6.4 3.8,8.8`) p.stroke([a!, b!], 0.8, TATTOO); }
   if (d.build === 'curvy' && dressed) {
     // A choker with a golden stud.
     p.stroke(pts`-5,4.4 0,6 5,4.4`, 1.9, INK);
@@ -174,7 +180,17 @@ function jacketSide(p: Pen, f: Figure, s: number): void {
   const wide = 17 + out * 1.3;
   const flap: P[] = d.build === 'curvy'
     ? mirror(pts`5,8.4 13,11 18,18 21,27 16,38 17,50 19,90 10,90 10.4,41 15.4,30 14,21 7,15`, s)
-    : mirror([[5, 8.4], [14 + out, 11], [19 + out * 1.3, 20], [19 + out * 1.6, 40], [19 + out * 1.3, 90], [9 + out * 0.6, 90], [9.4 + out * 0.7, 50], [9.4 + out * 0.5, 34], [6.4, 20]], s);
+    : mirror([
+      [5, 8.4],
+      [14 + out, 11],
+      [19 + out * 1.3, 20],
+      [19 + out * 1.6, 40],
+      [19 + out * 1.3, 90],
+      [9 + out * 0.6, 90],
+      [9.4 + out * 0.7, 50],
+      [9.4 + out * 0.5, 34],
+      [6.4, 20],
+    ], s);
   p.shape(flap, jacket[1]);
   p.within(flap, () => {
     // Shade down the side away from the light.

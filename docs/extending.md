@@ -9,25 +9,37 @@
 The play screen handles loading, the intro, the goal meter, pausing, winning, losing (set `lost`) and saving best times, so a
 level holds only its own rules and picture. Set `free` for a level with no goal: the meter goes away. Shared parts to build from:
 
-- `audio/MediaChannel.ts`: keeps sound on when an iPhone's ringer switch is on silent
-- `audio/energy.ts`: performs a spoken line with more or less excitement. The moods are at the top
-- `audio/Singer.ts`, `audio/vocal.ts`: says any line in one of eight voices, trimmed and evened out
-- `ui/TextEntry.ts`: a text field that works with a phone's keyboard
-- `audio/Deck.ts`: a deck with tempo and nudging, accurate to the sample
-- `ui/DeckControl.ts`: the controller with its deck and mode switches
-- `ui/Crossfader.ts`, `ui/waveform.ts`, `ui/Menu.ts`
-- `ui/LinkArea.ts`: an invisible web link over part of the picture, as on the title screen's credit
-- `ui/pixels.ts`: the palette and the drawing calls (boxes, discs, dither, text, sprites)
-- `levels/ibiza/figures.ts`: people big enough for a close-up
-- `art/people.ts`, `art/props.ts`: the hero, dancers with moods, people walking, the DJ booth, confetti
-- `art/portraits.ts`: the big figures and faces in Ibiza. `art/raster.ts`: the hard-edged curves they are drawn with
-- `art/sky.ts`: skies from sunset to night, sea, palms, the rock. `art/stage.ts`, `art/screens.ts`: stages, and what their screens show
-- `art/lettering.ts`: the DJ's name in lights and in small print. `art/booth.ts`: the DJ booth up close
-- `art/things.ts`, `art/gear.ts`: bottles, the poster, lamps, desks, buttons
+| For | Look in |
+|---|---|
+| Boxes, discs, dither, text, sprites, the palette | `ui/pixels.ts` |
+| Menus, text entry, web links, crossfader, waveforms, the deck controller | `ui/` |
+| A deck with tempo and nudging, accurate to the sample | `audio/Deck.ts` |
+| Sound effects, as `game.audio.fx` | `audio/SoundEffects.ts` |
+| Any line of text in one of eight voices, calm or hyped | `audio/Singer.ts`, `audio/energy.ts` |
+| The hero, the crowd, passers-by, close-ups | `art/people/index.ts` |
+| Skies, sea and palms | `art/sky.ts` |
+| Stages, lasers, and pictures for a video wall | `art/stage.ts`, `art/lasers.ts`, `art/screens.ts` |
+| The DJ booth, small and up close | `art/props.ts`, `art/booth.ts` |
+| Bottles, plants, lamps, posters | `art/things.ts` |
+| The DJ's name, in lights or small print | `art/lettering.ts` |
+| Easing, beats and repeatable randomness | `core/math.ts` |
 
 The game draws to a small canvas that is scaled up by a whole number, so everything lands on a real
-pixel grid. Measure in game pixels, use the colours in `ui/pixels.ts`, and use `view.css(n)` when a
-touch target needs a size in screen pixels.
+pixel grid. Measure in game pixels, and use `view.css(n)` when a touch target needs a size in screen pixels.
+
+Shapes are written as points and sprites as pictures, so both can be read and edited in place:
+
+```ts
+fill(g, pts`0,-8 6,4 -6,4`, '#ffd63d');
+
+const HEART = pixels`
+  .RR.RR.
+  RRRRRRR
+  .RRRRR.
+  ..RRR..
+  ...R...
+`;
+```
 
 ## The player's DJ
 
@@ -36,13 +48,23 @@ clothes, build, their colours and the accessories are all picked by themselves. 
 random one, and a name of up to 12 letters. Every level draws the DJ from `dj` in `src/core/dj.ts`, and `Save.ts` keeps it in the browser. The name shows on a
 poster in level 1 (or a sticker on the desk where people hide the poster), and on the video walls of levels 3 and 5.
 
-Everything there is to pick is listed in `PARTS` and `WEARS` in `src/core/dj.ts`, and the editor shows whatever is there. A new part has to be drawn twice:
+### Adding a part
 
-- Up close: `art/face.ts` (chins, eyes, mouths, beards), `art/hair.ts`, and `art/closeup.ts` (clothes and accessories, also for their buttons)
-- As a small sprite: `art/mini.ts` for the head, `art/people.ts` for the body
+Everything there is to pick is listed in `PARTS` and `WEARS` in `src/core/dj.ts`, and the editor shows whatever is there. Add a
+name to the list, and the type check points at each drawing that is missing:
 
-In the editor every option shows only its own part on a blank figure, and the big picture shows everything together.
-Colours for both are in `art/wardrobe.ts`. The ready-made DJs are `CREW` in `core/dj.ts`.
+| New | Drawn in |
+|---|---|
+| Hairstyle | a file of its own in `art/people/hair/`, listed in its `index.ts` |
+| Face, eyes, mouth or beard | `chins.ts`, `eyes.ts`, `mouths.ts` or `beards.ts` in `art/people/face/` |
+| Jacket | `CLOTH` in `art/people/cloth.ts` |
+| Hat, glasses or other accessory | `art/people/wears/`, with its button in `ICONS` |
+| Colour | `art/palette.ts` |
+
+Things that are neither a hat nor glasses also have to be put on the DJ, in `hero/head.ts` (small) and `hero/front.ts` (close up).
+
+A part keeps its sprite and its close-ups side by side. `hair/bob.ts` is a good one to copy. The ready-made DJs are `CREW` in
+`core/dj.ts`.
 
 ## Adding a song
 

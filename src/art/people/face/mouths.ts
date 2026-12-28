@@ -1,7 +1,7 @@
 import type { Choice } from '../../../core/dj';
 import { INK } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, pixels, pts, type P, type Path } from '../../raster';
+import { blend, type P, type Path, pixels, pts } from '../../raster';
 
 /** How the mouth of this DJ is made up. */
 interface Lips {
@@ -37,7 +37,18 @@ const line = (points: Path) => (p: Pen, { color, painted }: Lips): void => p.str
 /** An open mouth: dark inside, the tongue at the bottom, a lip all round and one clean row of teeth. */
 function laugh(p: Pen, { color, painted, gold, open }: Lips, tongueOut = false): void {
   const drop = open * 0.9;
-  const shape: P[] = [[-4.4, 5.3], [-2, 6], [0.8, 6.2], [3.6, 6], [6.2, 5.1], [5, 8 + drop * 0.7], [2.8, 9.6 + drop], [0.4, 10 + drop], [-2, 9.4 + drop], [-4, 7.8 + drop * 0.6]];
+  const shape: P[] = [
+    [-4.4, 5.3],
+    [-2, 6],
+    [0.8, 6.2],
+    [3.6, 6],
+    [6.2, 5.1],
+    [5, 8 + drop * 0.7],
+    [2.8, 9.6 + drop],
+    [0.4, 10 + drop],
+    [-2, 9.4 + drop],
+    [-4, 7.8 + drop * 0.6],
+  ];
   p.patch(shape, DARK);
   p.within(shape, () => {
     p.oval(1, 10.6 + drop, 3.2, 2.1, '#f0607a');
@@ -65,7 +76,7 @@ const MOUTHS: Record<Choice<'mouth'>, Mouth> = {
       p.patch(shape, DARK);
       p.within(shape, () => {
         for (const y of [5.6, 8]) teeth(p, gold, -4.4, y, 10.4, 2);
-        if (!gold) for (let i = 1; i < 6; i++) p.rect(-4.2 + i * 1.7, 5.6, 0.35, 5, '#b8a8c4');
+        if (!gold) { for (let i = 1; i < 6; i++) p.rect(-4.2 + i * 1.7, 5.6, 0.35, 5, '#b8a8c4'); }
       });
       p.stroke([...shape, shape[0]!], painted ? 1.28 : 0.8, color);
     },

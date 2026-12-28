@@ -72,8 +72,8 @@ grid of sixteenth notes with the strong ones on beats, and says how to stretch o
 How fast each mood talks is `pace` in `energy.ts`. If the ready-made recordings change, `syllables.json` beside
 them has to be measured again.
 
-The sound is put together in `src/levels/drop/mix.ts` and
-the numbers are in `src/levels/drop/rules.ts`.
+In `src/levels/drop/`, `Studio.ts` makes the vocal, `mix.ts` and `Playback.ts` put the sound together and play it, and
+`panel.ts`, `wall.ts` and `festival.ts` draw the console, the video wall and the crowd. The numbers are in `rules.ts`.
 
 ## 5. Ibiza
 
@@ -87,6 +87,6 @@ confetti over the crowd.
 |---|---|---|
 | Change the scene | Anywhere | Space, Enter or an arrow |
 
-The scenes are in `src/levels/ibiza/scenes.ts`: add one to `SCENES` and it joins the shuffle. The
+Each scene is a file in `src/levels/ibiza/scenes/`: list a new one in `SCENES` there and it joins the shuffle. The
 camera drifts sideways: call `s.depth()` before drawing each layer, and draw `MARGIN` past both edges. How hard
 each part of the song hits is in `src/levels/ibiza/rules.ts`.

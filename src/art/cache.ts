@@ -9,7 +9,7 @@ export function keeper(limit: number): Keep {
     let picture = kept.get(key);
     if (!picture) {
       if (kept.size > limit) kept.clear();
-      kept.set(key, (picture = make()));
+      kept.set(key, picture = make());
     }
     return picture;
   };

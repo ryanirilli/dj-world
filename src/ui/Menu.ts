@@ -1,6 +1,6 @@
+import { keycap } from '../art/gear';
 import type { Pointer } from '../core/Scene';
 import { inside, type Rect, type View } from '../core/View';
-import { keycap } from '../art/gear';
 import { C, rect, text, textWidth } from './pixels';
 
 export interface MenuItem {
@@ -65,7 +65,7 @@ export class Menu {
       const r = this.rects[i]!;
       const [, my] = keycap(g, r, item.primary ? C.a : '#4a43a0', this.pressed === i, C.white);
       text(g, item.label, r.x + r.w / 2 + (this.focus === i ? 5 : 0), my, C.white, { shadow: C.black });
-      if (this.focus === i) for (let k = 0; k < 4; k++) rect(g, r.x + 7 + k, my - 4 + k, 1, 7 - k * 2, C.gold);
+      if (this.focus === i) { for (let k = 0; k < 4; k++) rect(g, r.x + 7 + k, my - 4 + k, 1, 7 - k * 2, C.gold); }
     });
   }
 

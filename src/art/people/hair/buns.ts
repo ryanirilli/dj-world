@@ -1,10 +1,12 @@
 import { pixels } from '../../raster';
-import { knot, parted, plain } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { knot, parted, plain } from './strands';
 
 /** Two buns, one over each ear. */
 export const buns: Hairstyle = {
-  small: { y: -7, rows: pixels`
+  small: {
+    y: -7,
+    rows: pixels`
       ..HHHH........HHHH..
       .HHLLHH......HHLLHH.
       .HHLHHh......HHLHHh.
@@ -18,7 +20,8 @@ export const buns: Hairstyle = {
       ....HHh.........h...
       ....Hh..............
       ....h...............
-    ` },
+    `,
+  },
   behind(p, { hair }) {
     for (const s of [-1, 1]) knot(p, s * 9.4, -17, hair);
   },

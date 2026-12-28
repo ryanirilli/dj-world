@@ -1,8 +1,8 @@
-import { dj, lookKey, type DJ } from '../../../core/dj';
+import { type DJ, dj, lookKey } from '../../../core/dj';
 import type { G } from '../../../ui/pixels';
 import { COLOURS, DYES, INK, JEANS, SKINS, TINTS, type Tone } from '../../palette';
 import { figure, type Pen } from '../../pen';
-import { mirror, pts, type P } from '../../raster';
+import { mirror, type P, pts } from '../../raster';
 import { armsUp, ears, sleeveUp } from '../anatomy';
 import { CLOTH } from '../cloth';
 import { hairOf } from '../hair';
@@ -33,14 +33,28 @@ export function drawDJBack(g: G, x: number, y: number, u: number, sway: number, 
 
 function jeans(p: Pen, out: number): void {
   p.shape([[-12.6 - out, 26], [12.6 + out, 26], [14 + out, 70], [-14 - out, 70]], JEANS[1], 'sharp');
-  p.within([[-13 - out, 24], [13 + out, 24], [15 + out, 72], [-15 - out, 72]], () => p.patch([[7 + out, 26], [12.4 + out, 26], [12.8 + out, 70], [8 + out, 70]], JEANS[2], 'sharp'));
+  p.within([[-13 - out, 24], [13 + out, 24], [15 + out, 72], [-15 - out, 72]],
+    () => p.patch([[7 + out, 26], [12.4 + out, 26], [12.8 + out, 70], [8 + out, 70]], JEANS[2], 'sharp'));
   // Pockets.
   for (const k of [-1, 1]) p.shape(mirror(pts`9.6,36 3,36 3,43 6.4,46 9.6,43`, k), k < 0 ? JEANS[0] : JEANS[1]);
 }
 
 function jacketBack(p: Pen, d: DJ, jacket: Tone, out: number, weave: () => void): void {
   const { frontOnly, hem = '#e8475a' } = CLOTH[d.cloth];
-  const shape: P[] = [[-14 - out, 32], [-14 - out, 14], [-15 - out, 7], [-12.4 - out, 2.4], [-6, -0.6], [0, -1.6], [6, -0.6], [12.4 + out, 2.4], [15 + out, 7], [14 + out, 14], [14 + out, 32], [0, 33]];
+  const shape: P[] = [
+    [-14 - out, 32],
+    [-14 - out, 14],
+    [-15 - out, 7],
+    [-12.4 - out, 2.4],
+    [-6, -0.6],
+    [0, -1.6],
+    [6, -0.6],
+    [12.4 + out, 2.4],
+    [15 + out, 7],
+    [14 + out, 14],
+    [14 + out, 32],
+    [0, 33],
+  ];
   p.shape(shape, jacket[1]);
   p.within(shape, () => {
     if (!frontOnly) p.within(pts`-30,-9 30,-9 30,51 -30,51`, weave);

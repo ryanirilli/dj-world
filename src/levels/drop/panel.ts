@@ -1,11 +1,11 @@
-import { drawFriend } from '../../art/people';
-import { heat } from '../../art/palette';
 import { keycap, screw } from '../../art/gear';
+import { heat } from '../../art/palette';
+import { drawFriend } from '../../art/people';
 import { blend, pixels } from '../../art/raster';
 import type { Mood } from '../../audio/energy';
 import { clamp } from '../../core/math';
 import type { Rect } from '../../core/View';
-import { box, C, clipped, dither, paint, rect, text, textWidth, wrap, type G } from '../../ui/pixels';
+import { box, C, clipped, dither, type G, paint, rect, text, textWidth, wrap } from '../../ui/pixels';
 import { MOODS, ROOM, xOf } from './layout';
 import type { Vocal } from './line';
 
@@ -120,7 +120,14 @@ function drawHandle(g: G, r: Rect, x: number, held: boolean): void {
 
 /** Who in the crowd each voice belongs to, and the colour behind them. */
 const SINGERS = [
-  [8, '#f58fbd'], [3, '#7ccbc4'], [6, '#f2b53c'], [0, '#b79af0'], [5, '#f0876a'], [1, '#8fd08a'], [4, '#6aa8e0'], [7, '#f6d28a'],
+  [8, '#f58fbd'],
+  [3, '#7ccbc4'],
+  [6, '#f2b53c'],
+  [0, '#b79af0'],
+  [5, '#f0876a'],
+  [1, '#8fd08a'],
+  [4, '#6aa8e0'],
+  [7, '#f6d28a'],
 ] as const;
 
 interface Voice {

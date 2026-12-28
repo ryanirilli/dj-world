@@ -20,7 +20,8 @@ export const tears: Scene = {
     // The people around, too far out of focus to be more than shapes.
     faded(g, w, h, haze(s.night), 0.74, (g) => {
       const k = u * 0.95;
-      for (const [i, dx] of [-78, -47, 46, 77, -110, 110].entries()) drawBack(g, w / 2 + dx * k, h - 34 * k - pulse(beat + i * 0.1) * 3 * k, k * 1.1, Math.sin((beat * Math.PI) / 4 + i) * 0.6, i + 2, i % 2 === 0);
+      for (const [i, dx] of [-78, -47, 46, 77, -110, 110].entries())
+        drawBack(g, w / 2 + dx * k, h - 34 * k - pulse(beat + i * 0.1) * 3 * k, k * 1.1, Math.sin((beat * Math.PI) / 4 + i) * 0.6, i + 2, i % 2 === 0);
     });
     s.depth(0.95);
     // It wells up over a bar: a huge smile, then a gasp, and round again. All in the face, no sound.
@@ -42,9 +43,11 @@ export const tears: Scene = {
         const long = y + Math.round((off < 13 ? 19.6 : 19.6 - (off - 13) * 1.9) * u) - top;
         rect(g, left + c, top, 1, long, c === 0 ? '#e4f8ff' : c === wide - 1 ? '#62b4ea' : '#9fe0fb');
       }
-      if (wide > 3) for (const k of [0, 0.5]) {
-        const v = frac(time * 0.55 + k + (mid > 0 ? 0.25 : 0));
-        rect(g, left + 1, top + v * 11 * u, Math.max(1, Math.round(u)), Math.round(2.6 * u), '#ffffff');
+      if (wide > 3) {
+        for (const k of [0, 0.5]) {
+          const v = frac(time * 0.55 + k + (mid > 0 ? 0.25 : 0));
+          rect(g, left + 1, top + v * 11 * u, Math.max(1, Math.round(u)), Math.round(2.6 * u), '#ffffff');
+        }
       }
     }
   },

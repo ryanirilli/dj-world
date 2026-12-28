@@ -1,5 +1,5 @@
-import { cropped, fade } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { cropped, fade } from './strands';
 
 /** Shaved close to the skin. */
 export const buzz: Hairstyle = {

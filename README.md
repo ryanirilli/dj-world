@@ -31,6 +31,8 @@ Open the address it prints. It also prints one for a phone on the same Wi-Fi.
 |---|---|
 | `npm run dev` | Runs the game and reloads as you edit |
 | `npm test` | Runs the tests |
+| `npm run check` | Types, lint, formatting and tests, as on every push |
+| `npm run format` | Formats the code |
 | `npm run build` | Checks types and writes a static site to `dist/` |
 | `npm run preview` | Serves that build locally |
 
@@ -58,8 +60,9 @@ src/
   levels/   one folder per level, with its numbers in rules.ts
   audio/    decks, tracks, voices
   art/      people, places and things, all drawn in code
+    people/   one file per hairstyle, and folders for faces and accessories
   ui/       buttons, crossfader, waveforms, the palette
-test/       tests for the rules, timing and saving
+test/       rules, timing, saving, and a random player let loose on every screen
 tools/      scripts that prepare songs and voices
 ```
 

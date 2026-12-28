@@ -1,12 +1,12 @@
 import { mod } from '../../../core/math';
-import { box, sprite, type G } from '../../../ui/pixels';
+import { box, type G, sprite } from '../../../ui/pixels';
 import { INK } from '../../palette';
 import { wear } from '../sprites/clothes';
 import { inkHead } from '../sprites/head';
 import { legs, reach, shaded, stand } from '../sprites/limbs';
 import { flyer, PAPER, stage } from '../sprites/street';
 import { headFront } from './head';
-import { COP, PASSERS, type Look } from './looks';
+import { COP, type Look, PASSERS } from './looks';
 
 interface Walker {
   who: number | 'cop';
@@ -24,7 +24,8 @@ export function drawWalker(g: G, x: number, y: number, { who, dir, step, happy =
   const i = who === 'cop' ? who : who % PASSERS.length;
   const l = i === 'cop' ? COP : PASSERS[i]!;
   const foot = stop ? 1 : mod(Math.floor(step), 4);
-  stage(g, x, y, `walk/${i}/${foot}/${happy}/${stop}`, dir < 0, () => sprite(PAPER.w, PAPER.h, (s) => (i === 'cop' && stop ? halt(s, l) : walk(s, l, foot, happy)), null));
+  stage(g, x, y, `walk/${i}/${foot}/${happy}/${stop}`, dir < 0,
+    () => sprite(PAPER.w, PAPER.h, (s) => (i === 'cop' && stop ? halt(s, l) : walk(s, l, foot, happy)), null));
 }
 
 function walk(s: G, l: Look, step: number, happy: boolean): void {

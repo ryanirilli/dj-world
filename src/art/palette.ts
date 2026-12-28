@@ -45,12 +45,25 @@ export const DYES: Record<Choice<'dye'>, Tone> = {
 };
 
 export const IRISES: Record<Choice<'iris'>, string> = {
-  brown: '#7a4630', hazel: '#b08434', green: '#3fa85a', blue: '#3a8ad8', grey: '#8088a4', violet: '#9a50d8', red: '#e0304a', gold: '#f2a52c',
+  brown: '#7a4630',
+  hazel: '#b08434',
+  green: '#3fa85a',
+  blue: '#3a8ad8',
+  grey: '#8088a4',
+  violet: '#9a50d8',
+  red: '#e0304a',
+  gold: '#f2a52c',
 };
 
 /** Lipstick. Bare lips take after the skin. */
 const LIPS: Record<Exclude<Choice<'lips'>, 'bare'>, string> = {
-  rose: '#f0609a', red: '#e02848', plum: '#8c2a78', black: '#2a1c38', blue: '#3a7ae0', green: '#3cb06a', gold: '#f2b030',
+  rose: '#f0609a',
+  red: '#e02848',
+  plum: '#8c2a78',
+  black: '#2a1c38',
+  blue: '#3a7ae0',
+  green: '#3cb06a',
+  gold: '#f2b030',
 };
 export const lipOf = (lips: Choice<'lips'>, skin: Tone): string => (lips === 'bare' ? blend(skin[2], '#8a1f3c', 0.45) : LIPS[lips]);
 

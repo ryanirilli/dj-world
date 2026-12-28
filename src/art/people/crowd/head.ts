@@ -1,4 +1,4 @@
-import { box, C, paint, rect, type G } from '../../../ui/pixels';
+import { box, C, type G, paint, rect } from '../../../ui/pixels';
 import { INK } from '../../palette';
 import { pixels } from '../../raster';
 import type { Mood } from '../sprites/head';
@@ -140,5 +140,5 @@ export function headBack(g: G, l: Look, x: number, y: number): void {
       if (color) rect(g, x + out + i, y + top + j, 1, 1, color);
     }
   });
-  if (l.style === 'afro' || l.style === 'curls') for (let i = 0; i < 9; i++) rect(g, x + ((i * 5) % 13), y + ((i * 7) % 11), 1, 1, h);
+  if (l.style === 'afro' || l.style === 'curls') { for (let i = 0; i < 9; i++) rect(g, x + ((i * 5) % 13), y + ((i * 7) % 11), 1, 1, h); }
 }

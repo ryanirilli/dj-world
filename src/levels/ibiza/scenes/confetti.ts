@@ -60,7 +60,8 @@ export const confetti: Scene = {
       for (let i = 0; i < n; i++) {
         const id = i * 5 + row * 7;
         const up = frac(beat + noise(id) * 0.15) < 0.45;
-        drawFriend(g, cx + (i - (n - 1) / 2) * 23 + (row % 2 ? 11 : 0), top + row * 22 - (up && !calm ? 3 : 0), id % FRIENDS.length, noise(id) < 0.35 + power * 0.6 ? (up ? 2 : 1) : 0, 'happy');
+        drawFriend(g, cx + (i - (n - 1) / 2) * 23 + (row % 2 ? 11 : 0), top + row * 22 - (up && !calm ? 3 : 0), id % FRIENDS.length,
+          noise(id) < 0.35 + power * 0.6 ? (up ? 2 : 1) : 0, 'happy');
       }
     }
 

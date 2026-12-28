@@ -1,4 +1,4 @@
-import { box, rect, type G } from '../../../ui/pixels';
+import { box, type G, rect } from '../../../ui/pixels';
 import { INK } from '../../palette';
 import type { Pen } from '../../pen';
 import { pts } from '../../raster';

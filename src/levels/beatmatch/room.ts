@@ -1,10 +1,27 @@
-import { cycle, noise } from '../../core/math';
-import { beerCans, bong, bottles, clockRadio, cone, crate, cups, gigPoster, keg, lamp, lavaLamp, mirrorBall, neonSmiley, nightWindow, plank, rug } from '../../art/things';
-import { blend } from '../../art/raster';
 import { INK } from '../../art/palette';
+import { blend } from '../../art/raster';
+import {
+  beerCans,
+  bong,
+  bottles,
+  clockRadio,
+  cone,
+  crate,
+  cups,
+  gigPoster,
+  keg,
+  lamp,
+  lavaLamp,
+  mirrorBall,
+  neonSmiley,
+  nightWindow,
+  plank,
+  rug,
+} from '../../art/things';
 import { dj } from '../../core/dj';
+import { cycle, noise } from '../../core/math';
 import type { Rect, View } from '../../core/View';
-import { box, C, disc, dither, rect, type G } from '../../ui/pixels';
+import { box, C, disc, dither, type G, rect } from '../../ui/pixels';
 
 const WALL = '#54427e';
 

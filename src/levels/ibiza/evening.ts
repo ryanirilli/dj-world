@@ -9,11 +9,27 @@ export const haze = (night: number): string => turn(['#7a3560', '#3a2058', '#151
 export const lightAt = (night: number): string => turn(['#ffe0c0', '#fff4f6', '#e6e6ff'], night);
 
 /** The sky and sea with the horizon at `hy`. The sun goes down in it, then the moon comes up. */
-export function dusk(g: G, w: number, h: number, hy: number, night: number, o: { sun: number; size?: number; moon?: number; moonY?: number; seed?: number; clouds?: number }): void {
+export function dusk(
+  g: G,
+  w: number,
+  h: number,
+  hy: number,
+  night: number,
+  o: { sun: number; size?: number; moon?: number; moonY?: number; seed?: number; clouds?: number },
+): void {
   const wide = w + MARGIN * 2;
   const at = (v: number) => (v * w + MARGIN) / wide;
   const size = o.size ?? Math.min(w, h) * 0.16;
-  drawSky(g, -MARGIN, 0, wide, hy, { night, sun: at(o.sun), size, sunk: night / 0.45, moon: o.moon === undefined ? undefined : at(o.moon), moonY: o.moonY, seed: o.seed ?? 2, clouds: o.clouds });
+  drawSky(g, -MARGIN, 0, wide, hy, {
+    night,
+    sun: at(o.sun),
+    size,
+    sunk: night / 0.45,
+    moon: o.moon === undefined ? undefined : at(o.moon),
+    moonY: o.moonY,
+    seed: o.seed ?? 2,
+    clouds: o.clouds,
+  });
   drawSea(g, -MARGIN, hy, wide, h - hy, { night, glow: at(night < 0.55 ? o.sun : (o.moon ?? o.sun)), size: night < 0.55 ? size : 14 });
 }
 

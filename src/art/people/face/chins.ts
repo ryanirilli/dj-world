@@ -1,5 +1,5 @@
 import type { Choice } from '../../../core/dj';
-import { pts, type Path } from '../../raster';
+import { type Path, pts } from '../../raster';
 
 /** The shape of a face below the cheekbones, which is what tells one face from another. */
 interface Chin {

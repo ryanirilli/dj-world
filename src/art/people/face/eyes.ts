@@ -1,7 +1,7 @@
 import type { Choice } from '../../../core/dj';
 import { INK, type Tone } from '../../palette';
 import type { Pen } from '../../pen';
-import { blend, pixels, type P, type Path } from '../../raster';
+import { blend, type P, type Path, pixels } from '../../raster';
 
 /** One eye in a close-up. (x, y) is its middle, and `side` is 1 for the one on the right. */
 interface Eye {
@@ -70,15 +70,18 @@ export const EYES: Record<Choice<'eyes'>, Eyes> = {
     },
   },
   fierce: {
-    small: [pixels`
+    small: [
+      pixels`
       K..
       KKK
       WIK
-    `, pixels`
+    `,
+      pixels`
       ..K
       KKK
       WIK
-    `],
+    `,
+    ],
     brow: 'angry',
     close(p, eye) {
       const { x, y, side: s, skin } = eye;
@@ -120,7 +123,16 @@ export const EYES: Record<Choice<'eyes'>, Eyes> = {
       .H.
     `],
     close(p, { x, y }) {
-      p.shape([[x, y + 3.2], [x - 3.3, y - 0.4], [x - 2.8, y - 2.5], [x - 1.2, y - 2.6], [x, y - 1.3], [x + 1.2, y - 2.6], [x + 2.8, y - 2.5], [x + 3.3, y - 0.4]], '#ff4a78', 'sharp');
+      p.shape([
+        [x, y + 3.2],
+        [x - 3.3, y - 0.4],
+        [x - 2.8, y - 2.5],
+        [x - 1.2, y - 2.6],
+        [x, y - 1.3],
+        [x + 1.2, y - 2.6],
+        [x + 2.8, y - 2.5],
+        [x + 3.3, y - 0.4],
+      ], '#ff4a78', 'sharp');
       p.dot(x - 1.5, y - 1, 0.6, '#ffd0dc');
     },
   },

@@ -1,8 +1,8 @@
 import { clamp, lerp } from '../core/math';
-import { disc, oval, rect, type G } from '../ui/pixels';
+import { disc, type G, oval, rect } from '../ui/pixels';
 import { keeper } from './cache';
 import { INK, type Tone } from './palette';
-import { curve, fill, pts, stroke, type P, type Path } from './raster';
+import { curve, fill, type P, type Path, pts, stroke } from './raster';
 
 /**
  * For people big enough to fill the screen: drawn shapes with an inked edge and light from the left. Every
@@ -164,7 +164,11 @@ const once = keeper(1000);
 
 /** Draws a figure from its picture, making the picture the first time. `frame` is where its own middle is, and how big it is. */
 export function figure(
-  g: G, key: string, x: number, y: number, u: number,
+  g: G,
+  key: string,
+  x: number,
+  y: number,
+  u: number,
   [ox, oy, w, h]: readonly [ox: number, oy: number, w: number, h: number],
   draw: (p: Pen) => void,
 ): void {

@@ -1,11 +1,13 @@
 import { paths, pixels, pts } from '../../raster';
-import { cropped, fade } from './strands';
 import type { Hairstyle } from './Hairstyle';
+import { cropped, fade } from './strands';
 
 /** Gelled up in every direction. */
 export const spikes: Hairstyle = {
   tall: true,
-  small: { y: -7, rows: pixels`
+  small: {
+    y: -7,
+    rows: pixels`
       ........H....H......
       ....H..HHH..HHH..H..
       ....HH.HLHH.HLHHHH..
@@ -18,7 +20,8 @@ export const spikes: Hairstyle = {
       ....HHh.............
       ....HHh.............
       ....hh..............
-    ` },
+    `,
+  },
   front(p, { hair }) {
     const all = pts`
       -11,-2 -14.4,-8 -11,-10 -13.6,-17 -7.8,-16 -7,-23.6 -1.6,-18.4 2,-25.4 5.2,-18 11.4,-21.8 10.6,-14

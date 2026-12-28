@@ -1,14 +1,14 @@
-import { clamp, lerp, offTheFloor } from '../../core/math';
+import { keycap } from '../../art/gear';
 import { drawPromoter, drawWalker, flyer, STANDING, type StreetPose } from '../../art/people';
 import { Confetti } from '../../art/props';
 import { Deck } from '../../audio/Deck';
 import type { Track } from '../../audio/Track';
 import { DISCO_LOOP } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
+import { clamp, lerp, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import { inside, nowhere, type Rect } from '../../core/View';
-import { keycap } from '../../art/gear';
-import { box, C, rect, text, type G } from '../../ui/pixels';
+import { box, C, type G, rect, text } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { RULES, Street, type Walker } from './rules';
 import { drawShadow, drawStreet, drawTraffic, laneFloor, laneTop, type StreetLayout } from './street';

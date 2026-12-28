@@ -1,5 +1,5 @@
-import type { Track } from '../../audio/Track';
 import { blip, hiss } from '../../audio/synth';
+import type { Track } from '../../audio/Track';
 import { roll } from './rules';
 
 /** Where in the song the beat comes back: its fullest stretch, with a kick on all four beats. */

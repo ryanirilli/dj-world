@@ -1,15 +1,15 @@
-import { pts } from '../art/raster';
-import { noise } from '../core/math';
 import { drawHero, drawHeroArms, playing } from '../art/people';
 import { drawBooth, sunRecord, sunset } from '../art/props';
+import { pts } from '../art/raster';
 import { drawPalm, rock, rockTone } from '../art/sky';
 import { DISCO_LOOP, NEON_SPIN_CYCLE } from '../audio/tracks';
 import type { Game } from '../core/Game';
+import { noise } from '../core/math';
 import type { Pointer, Scene } from '../core/Scene';
 import { LEVELS } from '../levels';
 import { LinkArea } from '../ui/LinkArea';
 import { Menu } from '../ui/Menu';
-import { clipped, heading, C, rect, text, textWidth, wrap } from '../ui/pixels';
+import { C, clipped, heading, rect, text, textWidth, wrap } from '../ui/pixels';
 import { CareerScene } from './CareerScene';
 import { DJScene } from './DJScene';
 import { PlayScene } from './PlayScene';
