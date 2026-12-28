@@ -1,6 +1,6 @@
 import { clamp, noise } from '../../core/math';
 import { INK, once } from '../../art/people';
-import { blend, fill, type P } from '../../art/raster';
+import { blend, fill, pts } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { plant } from '../../art/things';
 import { type View } from '../../core/View';
@@ -306,7 +306,7 @@ function tank(g: G, x: number, y: number): void {
   fill(g, [[x - 8, y - 23], [x + 0.5, y - 29], [x + 9, y - 23]], '#7a9c9a');
 }
 function chimneys(g: G, x: number, y: number): void {
-  for (const [dx, h] of [[-14, 11], [-4, 8], [12, 13]] as const) {
+  for (const [dx, h] of pts`-14,11 -4,8 12,13`) {
     box(g, x + dx, y - h, 8, h + 1, '#b06050', INK);
     rect(g, x + dx - 1, y - h, 10, 2, INK);
   }
@@ -501,11 +501,11 @@ export function drawTraffic(g: G, view: View, l: StreetLayout, time: number): vo
     c.width = 62;
     c.height = 26;
     const s = c.getContext('2d')!;
-    const roof: P[] = [[14, 12], [20, 3], [41, 3], [49, 12]];
-    fill(s, [[12, 13], [19, 1], [43, 1], [52, 13]], INK);
+    const roof = pts`14,12 20,3 41,3 49,12`;
+    fill(s, pts`12,13 19,1 43,1 52,13`, INK);
     fill(s, roof, '#ffc233');
-    fill(s, [[17, 11], [22, 5], [30, 5], [30, 11]], '#35627a');
-    fill(s, [[32, 11], [32, 5], [40, 5], [46, 11]], '#35627a');
+    fill(s, pts`17,11 22,5 30,5 30,11`, '#35627a');
+    fill(s, pts`32,11 32,5 40,5 46,11`, '#35627a');
     rect(s, 22, 6, 5, 2, '#a9dccc');
     rect(s, 34, 6, 5, 2, '#a9dccc');
     box(s, 1, 10, 60, 13, '#ffc233', INK);

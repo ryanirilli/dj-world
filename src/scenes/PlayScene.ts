@@ -1,5 +1,5 @@
 import { approach } from '../core/math';
-import { blend } from '../art/raster';
+import { blend, pixels, pts } from '../art/raster';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, type Rect } from '../core/View';
@@ -9,7 +9,18 @@ import { Menu } from '../ui/Menu';
 import { box, C, dither, paint, rect, text, wrap } from '../ui/pixels';
 
 const SEGMENTS = 20;
-const HOUSE = ['.....W.....', '....WWW....', '...WWWWW...', '..WWWWWWW..', '.WWWWWWWWW.', 'WWWWWWWWWWW', '..WWWWWWW..', '..WWWKWWW..', '..WWWKWWW..', '..WWWKWWW..'];
+const HOUSE = pixels`
+  .....W.....
+  ....WWW....
+  ...WWWWW...
+  ..WWWWWWW..
+  .WWWWWWWWW.
+  WWWWWWWWWWW
+  ..WWWWWWW..
+  ..WWWKWWW..
+  ..WWWKWWW..
+  ..WWWKWWW..
+`;
 /** Lets the crowd go wild for a moment before the win screen covers them. */
 const WIN_DELAY = 2.2;
 const LOSE_DELAY = 1.4;
@@ -278,7 +289,7 @@ export class PlayScene implements Scene {
     // The title stands on a strip of sunset.
     ['#7c3f96', '#c04a86', '#e8694e', '#f9a04c'].forEach((c, i) => rect(g, x + 4, y + 4 + i * 5, cw - 8, 6, c));
     rect(g, x + 4, y + 24, cw - 8, 1, '#ffe48c');
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]] as const) text(g, title, x + cw / 2 + dx, y + 14 + dy, '#2a1240');
+    for (const [dx, dy] of pts`-1,0 1,0 0,-1 0,1 1,1 2,2`) text(g, title, x + cw / 2 + dx, y + 14 + dy, '#2a1240');
     text(g, title, x + cw / 2, y + 14, C.white);
     let ly = y + 34;
     for (const l of lines) {

@@ -2,7 +2,7 @@ import { noise } from '../core/math';
 import { box, disc, oval, rect, type G } from '../ui/pixels';
 import { printName, tiny } from './lettering';
 import { INK } from './people';
-import { blend, fill, ink, stroke, type P } from './raster';
+import { blend, fill, ink, pixels, pts, stroke, type P } from './raster';
 import { drawSky } from './sky';
 
 /** The things people fill their rooms and streets with. Each stands on (x, y), the middle of its foot, unless it says otherwise. */
@@ -96,7 +96,7 @@ export function cups(g: G, x: number, y: number): void {
     rect(g, cx - 2, cy - 5, 1, 3, '#ff9a90');
     rect(g, cx + 2, cy - 5, 1, 3, '#a02648');
   };
-  for (const [row, n] of [[0, 3], [1, 2], [2, 1]] as const) for (let i = 0; i < n; i++) one(x + (i - (n - 1) / 2) * 6, y - row * 6);
+  for (const [row, n] of pts`0,3 1,2 2,1`) for (let i = 0; i < n; i++) one(x + (i - (n - 1) / 2) * 6, y - row * 6);
 }
 
 /** A traffic cone somebody brought home. (x, y) is the middle of the foot. */
@@ -142,7 +142,7 @@ export function mirrorBall(g: G, x: number, y: number, r: number, top: number): 
 
 /** An acid smiley in neon tubes with its tongue out, `r` from the middle at (x, y) to the edge. */
 export function neonSmiley(g: G, x: number, y: number, r: number, wall: string): void {
-  for (const [k, t] of [[1.7, 0.1], [1.4, 0.2], [1.15, 0.32]] as const) disc(g, x, y, r * k, blend(wall, '#ff4aa8', t));
+  for (const [k, t] of pts`1.7,0.1 1.4,0.2 1.15,0.32`) disc(g, x, y, r * k, blend(wall, '#ff4aa8', t));
   const ring: P[] = Array.from({ length: 33 }, (_, i) => [x + Math.cos((i / 32) * Math.PI * 2) * r, y + Math.sin((i / 32) * Math.PI * 2) * r]);
   const grin: P[] = Array.from({ length: 13 }, (_, i) => [x + Math.cos((i / 12) * Math.PI) * r * 0.6, y + r * 0.12 + Math.sin((i / 12) * Math.PI) * r * 0.45]);
   const tubes: [P[], string, string][] = [[ring, '#ffd63d', '#fffbd0'], [grin, '#ffd63d', '#fffbd0']];
@@ -215,11 +215,24 @@ export function lamp(g: G, x: number, y: number, tall: number, wall: string): vo
   rect(g, x - w1, y - tall - 1, w1 * 2, 1, '#8c503e');
 }
 
-const SKULL = [
-  '...XXXXXXXXXXX...', '..XWWWWWWWWWWWX..', '.XWWWWWWWWWWWSSX.', 'XWWWWWWWWWWWWWSSX', 'XWWWWWWWWWWWWWSSX', 'XWWXXXWWWWWXXXWSX',
-  'XWXXXXXWWWXXXXXSX', 'XWXXPXXWWWXXPXXSX', 'XWXXXXXWXWXXXXXSX', 'XWWXXXWXXXWXXXSSX', '.XWWWWWXXXWWWWSX.', '..XXWWWWWWWWWSX..',
-  '...XWXWXWXWXWSX..', '...XWXWXGXWXWSX..', '...XXXWXWXWXXXX..', '.....XXXXXXXX....',
-];
+const SKULL = pixels`
+  ...XXXXXXXXXXX...
+  ..XWWWWWWWWWWWX..
+  .XWWWWWWWWWWWSSX.
+  XWWWWWWWWWWWWWSSX
+  XWWWWWWWWWWWWWSSX
+  XWWXXXWWWWWXXXWSX
+  XWXXXXXWWWXXXXXSX
+  XWXXPXXWWWXXPXXSX
+  XWXXXXXWXWXXXXXSX
+  XWWXXXWXXXWXXXSSX
+  .XWWWWWXXXWWWWSX.
+  ..XXWWWWWWWWWSX..
+  ...XWXWXWXWXWSX..
+  ...XWXWXGXWXWSX..
+  ...XXXWXWXWXXXX..
+  .....XXXXXXXX....
+`;
 
 /** The poster for the player's own night: a photocopied skull, taped up crooked. `(x, y)` is where its top left would hang if it were straight. */
 export function gigPoster(g: G, x: number, y: number, w: number, h: number, name: string): void {

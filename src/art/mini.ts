@@ -1,25 +1,36 @@
 import type { Choice, DJ, Wear } from '../core/dj';
 import { box, C, paint, rect, sprite, type G } from '../ui/pixels';
 import { HAIR, INK, put, type Mood } from './people';
-import { blend, curve, stroke } from './raster';
+import { blend, curve, pixels, pts, stroke, type Path } from './raster';
 import { DYES, IRISES, lipOf, SKINS, TINTS, type Tone } from './wardrobe';
 
 /** The head of the DJ as a small sprite, put together from the parts in core/dj.ts. Fourteen pixels wide, looking right. */
 
-type Rows = { x?: number; y: number; rows: string[] };
+type Rows = { x?: number; y: number; rows: readonly string[] };
 
 /** The skull down to the cheeks. The chins below give each face its shape. */
-const SKULL = ['...SSSSSSSS...', '..SSSSSSSSSS..', '.SSSSSSSSSSSS.', '.SSSSSSSSSSSS.', '.SSSSSSSSSSSS.', '.SSSSSSSSSSSS.', 'SSSSSSSSSSSSS.', 'SdSSSSSSSSSSS.', 'SdSSSSSSSSSSS.', '.dSSSSSSSSSSS.'];
+const SKULL = pixels`
+  ...SSSSSSSS...
+  ..SSSSSSSSSS..
+  .SSSSSSSSSSSS.
+  .SSSSSSSSSSSS.
+  .SSSSSSSSSSSS.
+  .SSSSSSSSSSSS.
+  SSSSSSSSSSSSS.
+  SdSSSSSSSSSSS.
+  SdSSSSSSSSSSS.
+  .dSSSSSSSSSSS.
+`;
 /** From where to where every row goes, starting at row ten. */
-const CHINS: Record<Choice<'face'>, [number, number][]> = {
-  oval: [[1, 12], [1, 12], [2, 11], [3, 10]],
-  round: [[1, 12], [1, 12], [1, 12], [3, 10]],
-  heart: [[1, 12], [2, 11], [3, 10], [5, 9]],
-  diamond: [[1, 12], [2, 11], [3, 10], [5, 9], [6, 8]],
-  square: [[1, 12], [1, 12], [1, 12], [2, 11]],
-  long: [[1, 12], [1, 12], [2, 11], [2, 11], [4, 9]],
-  chiseled: [[1, 12], [1, 12], [1, 12], [2, 11], [4, 9]],
-  full: [[0, 13], [0, 13], [0, 13], [1, 12], [3, 10]],
+const CHINS: Record<Choice<'face'>, Path> = {
+  oval: pts`1,12 1,12 2,11 3,10`,
+  round: pts`1,12 1,12 1,12 3,10`,
+  heart: pts`1,12 2,11 3,10 5,9`,
+  diamond: pts`1,12 2,11 3,10 5,9 6,8`,
+  square: pts`1,12 1,12 1,12 2,11`,
+  long: pts`1,12 1,12 2,11 2,11 4,9`,
+  chiseled: pts`1,12 1,12 1,12 2,11 4,9`,
+  full: pts`0,13 0,13 0,13 1,12 3,10`,
 };
 const HEAVY: readonly Choice<'face'>[] = ['square', 'long', 'chiseled', 'full'];
 
@@ -37,18 +48,99 @@ const FRO = Array.from({ length: 25 }, (_, j) =>
 /** Hair that nobody in the crowd has. The rows work like those in people.ts. */
 const OWN = {
   afro: { x: -6, y: -12, rows: FRO },
-  mohawk: { y: -11, rows: ['.........H....H.....', '.....H...HH..HH..H..', '.....HH.HLHH.HLH.HH.', '.....HHHHLHHHHLHHHH.', '......HHLHHHLHHHHHh.', '......HHLHHHLHHHHh..', '.......HHLHHHLHHHh..', '.......HHLHHHHHHh...', '.......HHHHHHHHh....', '.......HHHHHHHh.....', '.....u.HHHHHHhu.u...', '....u.u.HhHhhu.u....', '.....u.u.hh.u.......', '....u.u.............', '....uu..............', '....u...............'] },
-  bald: { y: 1, rows: ['.......LLL..........', '......LL............', '......L.............'] },
-  braids: { y: -3, rows: [
-    '.......HHHhHHH......', '.....HHLLHhHHHHH....', '....HHLLHHhHHHHHH...', '....HHLHHHhHHHHHH...', '....HHHHHhShHHHHH...', '....HHHhh...hhHHH...', '....HHh.......hHh...', '....HHh........hh...', '....Hh.........hh...',
-    '...HHh.........hHH..', '..HHLh........HHLHh.', '..HLHh........HLHHh.', '...Hh..........hhh..', '..HHLh........HHLHh.', '..HLHh........HLHHh.', '...Hh..........hhh..', '..HHLh........HHLHh.', '..HLHh........HLHHh.', '...Hh..........hhh..', '..HHLh........HHLHh.', '..HLHh........HLHHh.', '...Hh..........hhh..', '..PPPP........PPPP..', '...Hh..........Hh...',
-  ] },
-  dreads: { y: -4, rows: [
-    '......H..HH..HH.....', '....HHLhHLhHLhHH....', '...HLhHLhHLhHLhHh...', '..HLhHLhHHhHLhHLhH..', '..HhHLhHLhHHhHLhHh..', '..HLhHhHLh.HhHhHLh..', '..HhHLhHh...hh.HhH..', '..HLhHh.........Lh..', '..HhHLh........HhH..', '..HLhHh........HLh..', '..HhHLh........HhH..', '..HLhHh........HLh..', '..HhHLh........HhH..', '..HLhHh........HLh..', '..HhHLh........HhH..', '..HLhHh........HLh..', '..HhHLh........HhH..', '..HLh.h........HLh..', '..HhH..........HhH..', '..h.h...........h...',
-  ] },
-  mullet: { y: -4, rows: [
-    '.......HHHHHHHH.....', '.....HHLLHHHHHHH....', '....HHLLHHHHHHHHH...', '....HLHHHHHHHHHHH...', '....HHHHHHHHHHHHH...', '....HHHHhHHhHHhHH...', '....HHHh.Hh.Hh.hH...', '....HHh.........h...', '...HHHh.............', '...HHh..............', '...HHh..............', '..HHHh..............', '..HLHh..............', '..HLHh..............', '..HLHhh........hh...', '.HHLHHh........hHh..', '.HLHHHh........hHh..', '.HLHHhh........hHHh.', '.HHhHh..........hHh.', '..H.h............h..',
-  ] },
+  mohawk: { y: -11, rows: pixels`
+    .........H....H.....
+    .....H...HH..HH..H..
+    .....HH.HLHH.HLH.HH.
+    .....HHHHLHHHHLHHHH.
+    ......HHLHHHLHHHHHh.
+    ......HHLHHHLHHHHh..
+    .......HHLHHHLHHHh..
+    .......HHLHHHHHHh...
+    .......HHHHHHHHh....
+    .......HHHHHHHh.....
+    .....u.HHHHHHhu.u...
+    ....u.u.HhHhhu.u....
+    .....u.u.hh.u.......
+    ....u.u.............
+    ....uu..............
+    ....u...............
+  ` },
+  bald: { y: 1, rows: pixels`
+    .......LLL..........
+    ......LL............
+    ......L.............
+  ` },
+  braids: { y: -3, rows: pixels`
+    .......HHHhHHH......
+    .....HHLLHhHHHHH....
+    ....HHLLHHhHHHHHH...
+    ....HHLHHHhHHHHHH...
+    ....HHHHHhShHHHHH...
+    ....HHHhh...hhHHH...
+    ....HHh.......hHh...
+    ....HHh........hh...
+    ....Hh.........hh...
+    ...HHh.........hHH..
+    ..HHLh........HHLHh.
+    ..HLHh........HLHHh.
+    ...Hh..........hhh..
+    ..HHLh........HHLHh.
+    ..HLHh........HLHHh.
+    ...Hh..........hhh..
+    ..HHLh........HHLHh.
+    ..HLHh........HLHHh.
+    ...Hh..........hhh..
+    ..HHLh........HHLHh.
+    ..HLHh........HLHHh.
+    ...Hh..........hhh..
+    ..PPPP........PPPP..
+    ...Hh..........Hh...
+  ` },
+  dreads: { y: -4, rows: pixels`
+    ......H..HH..HH.....
+    ....HHLhHLhHLhHH....
+    ...HLhHLhHLhHLhHh...
+    ..HLhHLhHHhHLhHLhH..
+    ..HhHLhHLhHHhHLhHh..
+    ..HLhHhHLh.HhHhHLh..
+    ..HhHLhHh...hh.HhH..
+    ..HLhHh.........Lh..
+    ..HhHLh........HhH..
+    ..HLhHh........HLh..
+    ..HhHLh........HhH..
+    ..HLhHh........HLh..
+    ..HhHLh........HhH..
+    ..HLhHh........HLh..
+    ..HhHLh........HhH..
+    ..HLhHh........HLh..
+    ..HhHLh........HhH..
+    ..HLh.h........HLh..
+    ..HhH..........HhH..
+    ..h.h...........h...
+  ` },
+  mullet: { y: -4, rows: pixels`
+    .......HHHHHHHH.....
+    .....HHLLHHHHHHH....
+    ....HHLLHHHHHHHHH...
+    ....HLHHHHHHHHHHH...
+    ....HHHHHHHHHHHHH...
+    ....HHHHhHHhHHhHH...
+    ....HHHh.Hh.Hh.hH...
+    ....HHh.........h...
+    ...HHHh.............
+    ...HHh..............
+    ...HHh..............
+    ..HHHh..............
+    ..HLHh..............
+    ..HLHh..............
+    ..HLHhh........hh...
+    .HHLHHh........hHh..
+    .HLHHHh........hHh..
+    .HLHHhh........hHHh.
+    .HHhHh..........hHh.
+    ..H.h............h..
+  ` },
 } satisfies Partial<Record<Choice<'hair'>, Rows>>;
 /** Hair that has to stay flat under a hat. */
 const FLAT: readonly Choice<'hair'>[] = ['quiff', 'spikes', 'mohawk', 'bun', 'buns'];
@@ -57,40 +149,126 @@ const hairOf = (d: DJ, hat: boolean): Rows | null =>
   d.hair === 'buzz' || (hat && FLAT.includes(d.hair)) ? null : d.hair in OWN ? OWN[d.hair as keyof typeof OWN] : HAIR[d.hair as Exclude<Choice<'hair'>, keyof typeof OWN | 'buzz'>];
 
 /** Eyes, three rows high and three wide. K ink, W white, I iris, D the lid. The left one, then the right one if it differs. */
-const EYES: Record<Choice<'eyes'>, [string[], string[]?]> = {
+const EYES: Record<Choice<'eyes'>, [readonly string[], (readonly string[])?]> = {
   open: [['KKK', 'WIK', 'WIK']],
   lashes: [['KKK', 'WIK', 'WIK'], ['KKKK', 'WIK', 'WIK']],
   sleepy: [['DDD', 'KKK', 'WIK']],
-  fierce: [['K..', 'KKK', 'WIK'], ['..K', 'KKK', 'WIK']],
+  fierce: [pixels`
+    K..
+    KKK
+    WIK
+  `, pixels`
+    ..K
+    KKK
+    WIK
+  `],
   happy: [['.K.', 'K.K']],
   wink: [['KKK', 'WIK', 'WIK'], ['.K.', 'K.K']],
   stoned: [['KKK', 'RIR', 'PPP']],
-  stars: [['.Y.', 'YYY', '.Y.']],
-  hearts: [['H.H', 'HHH', '.H.']],
-  crosses: [['K.K', '.K.', 'K.K']],
+  stars: [pixels`
+    .Y.
+    YYY
+    .Y.
+  `],
+  hearts: [pixels`
+    H.H
+    HHH
+    .H.
+  `],
+  crosses: [pixels`
+    K.K
+    .K.
+    K.K
+  `],
 };
 /** Mouths, from the row under the nose. O is the line round it, W teeth, R the inside, T the tongue. */
-const MOUTHS: Record<Choice<'mouth'>, string[]> = {
-  grin: ['OOOOOO', 'OWWWWO', '.ORRO.'],
+const MOUTHS: Record<Choice<'mouth'>, readonly string[]> = {
+  grin: pixels`
+    OOOOOO
+    OWWWWO
+    .ORRO.
+  `,
   smile: ['O....O', '.OOOO.'],
   smirk: ['.....O', '.OOOO.'],
   teeth: ['OOOOOO', 'OWWWWO', 'OOOOOO'],
-  pout: ['..LL..', '.OOOO.', '..LL..'],
+  pout: pixels`
+    ..LL..
+    .OOOO.
+    ..LL..
+  `,
   flat: ['......', '.OOOO.'],
-  tongue: ['OOOOOO', 'OWWWWO', '.OTTO.', '..TT..'],
-  fangs: ['OOOOOO', 'OWRRWO', '.ORRO.'],
-  gap: ['OOOOOO', 'OWRWWO', '.ORRO.'],
+  tongue: pixels`
+    OOOOOO
+    OWWWWO
+    .OTTO.
+    ..TT..
+  `,
+  fangs: pixels`
+    OOOOOO
+    OWRRWO
+    .ORRO.
+  `,
+  gap: pixels`
+    OOOOOO
+    OWRWWO
+    .ORRO.
+  `,
   whistle: ['..OO..', '..OO..'],
 };
 const SULK = ['.OOOO.', 'O....O'];
 /** Beards from the row of the cheekbones. `U` is hair and `u` its shade. */
-const BEARDS: Partial<Record<Choice<'beard'>, string[]>> = {
-  tache: ['', '', '....UUUUUUU...', '....U.....U...'],
-  handlebar: ['', '...U.......U..', '...UUUUUUUUU..', '....U.....U...'],
-  goatee: ['', '', '....UUUUUUU...', '....U.....U...', '....UU...UU...', '....uUUUUUu...', '.....uUUUu....', '......uuu.....'],
-  strap: ['.UU........U..', '.UU........U..', '.UU........U..', '.uUU......UU..', '.uUUUUUUUUUU..', '..uuUUUUUUu...'],
-  full: ['.UU........U..', '.UU........U..', '.UUUUUUUUUUU..', '.UUUU.....UU..', '.uUUUU...UUU..', '..uUUUUUUUU...', '...uuuuuuu....'],
-  long: ['.UU........U..', '.UU........U..', '.UUUUUUUUUUUU.', '.UUUU.....UUU.', '.uUUUU...UUUU.', '.uUUUUUUUUUUU.', '.uULUUUUUUUUu.', '..uULUUUUUUu..', '...uUUUUUuu...', '....uuUUu.....'],
+const BEARDS: Partial<Record<Choice<'beard'>, readonly string[]>> = {
+  tache: pixels`
+    .
+    .
+    ....UUUUUUU...
+    ....U.....U...
+  `,
+  handlebar: pixels`
+    .
+    ...U.......U..
+    ...UUUUUUUUU..
+    ....U.....U...
+  `,
+  goatee: pixels`
+    .
+    .
+    ....UUUUUUU...
+    ....U.....U...
+    ....UU...UU...
+    ....uUUUUUu...
+    .....uUUUu....
+    ......uuu.....
+  `,
+  strap: pixels`
+    .UU........U..
+    .UU........U..
+    .UU........U..
+    .uUU......UU..
+    .uUUUUUUUUUU..
+    ..uuUUUUUUu...
+  `,
+  full: pixels`
+    .UU........U..
+    .UU........U..
+    .UUUUUUUUUUU..
+    .UUUU.....UU..
+    .uUUUU...UUU..
+    ..uUUUUUUUU...
+    ...uuuuuuu....
+  `,
+  long: pixels`
+    .UU........U..
+    .UU........U..
+    .UUUUUUUUUUUU.
+    .UUUU.....UUU.
+    .uUUUU...UUUU.
+    .uUUUUUUUUUUU.
+    .uULUUUUUUUUu.
+    ..uULUUUUUUu..
+    ...uUUUUUuu...
+    ....uuUUu.....
+  `,
 };
 
 /** The band of the headphones. (x, y) is the top left of the head, here and for the cups. */
@@ -146,7 +324,13 @@ function face(g: G, d: DJ, x: number, y: number, mood: Mood, hat: boolean): void
   }
   if (on('tattoo')) {
     // A bolt on the temple and two tears.
-    paint(g, ['..T', '.T.', 'TTT', '.T.', 'T..'], x + 2, y + 1, { T: '#3a4a8c' });
+    paint(g, pixels`
+      ..T
+      .T.
+      TTT
+      .T.
+      T..
+    `, x + 2, y + 1, { T: '#3a4a8c' });
     rect(g, x + 11, y + 9, 1, 2, '#3a4a8c');
   }
   if (d.beard === 'stubble') CHINS[d.face].forEach(([a, b], j) => rect(g, x + a + 1, y + 10 + j, b - a - 1, 1, blend(S, hair[2], 0.26)));
@@ -188,7 +372,15 @@ function face(g: G, d: DJ, x: number, y: number, mood: Mood, hat: boolean): void
   else {
     // Shaved close to the skin.
     const short = blend(S, hair[1], 0.62);
-    paint(g, ['...HHHHHHHH...', '..HHHHHHHHHH..', '.HHHHHHHHHHHh.', '.HHHhhhhhhHHh.', '.HH........Hh.', '.HH.........h.', '.Hh...........'], x, y, { H: short, h: blend(short, hair[2], 0.5) });
+    paint(g, pixels`
+      ...HHHHHHHH...
+      ..HHHHHHHHHH..
+      .HHHHHHHHHHHh.
+      .HHHhhhhhhHHh.
+      .HH........Hh.
+      .HH.........h.
+      .Hh...........
+    `, x, y, { H: short, h: blend(short, hair[2], 0.5) });
     for (let i = 0; i < 9; i++) rect(g, x + 2 + ((i * 7) % 10), y + 1 + ((i * 5) % 3), 1, 1, blend(short, hair[2], 0.3));
   }
   if (on('hoops')) {
@@ -206,7 +398,12 @@ function glasses(g: G, d: DJ, x: number, y: number): void {
     rect(g, x + 3, y + 7, 10, 1, dark);
     rect(g, x + 5, y + 5, 1, 3, '#ffffff');
   } else for (const gx of [3, 8]) {
-    if (d.wears.includes('hearts')) g.drawImage(sprite(7, 6, (s) => paint(s, ['BB.BB', 'BLBBB', '.BBB.', '..B..'], 1, 1, { B: base, L: light }), INK), x + gx - 1, y + 3);
+    if (d.wears.includes('hearts')) g.drawImage(sprite(7, 6, (s) => paint(s, pixels`
+      BB.BB
+      BLBBB
+      .BBB.
+      ..B..
+    `, 1, 1, { B: base, L: light }), INK), x + gx - 1, y + 3);
     else {
       box(g, x + gx, y + 4, 5, 5, base, INK);
       rect(g, x + gx + 1, y + 5, 2, 1, light);
@@ -229,10 +426,31 @@ export function heroHead(g: G, d: DJ, x: number, y: number, mood: Mood): void {
     if (on('cap')) paint(t, HAIR.cap.rows.slice(0, 7), 7, 7, { H: tint[1], h: tint[2], L: tint[0], K: tint[2] });
     // With their own ink line, or they would drown in hair of the same colour.
     if (on('horns')) t.drawImage(sprite(20, 9, (s) => {
-      paint(s, ['H.....', 'HH....', 'LHH...', '.LHh..', '.HHHh.', '..HHh.'], 1, 1, { H: '#f0384e', h: '#a81e44', L: '#ff9a94' });
-      paint(s, ['.....H', '....Hh', '...HHh', '..HHh.', '.HHHh.', '.HHh..'], 13, 1, { H: '#f0384e', h: '#a81e44' });
+      paint(s, pixels`
+        H.....
+        HH....
+        LHH...
+        .LHh..
+        .HHHh.
+        ..HHh.
+      `, 1, 1, { H: '#f0384e', h: '#a81e44', L: '#ff9a94' });
+      paint(s, pixels`
+        .....H
+        ....Hh
+        ...HHh
+        ..HHh.
+        .HHHh.
+        .HHh..
+      `, 13, 1, { H: '#f0384e', h: '#a81e44' });
     }, INK), 7, 3);
-    if (on('crown')) t.drawImage(sprite(14, 9, (s) => paint(s, ['Y....Y....y', 'Y....Y....y', 'YY..YYY..yy', 'YLYYYYYYYyy', 'YLPYYBYYPyy', 'YYYYYYYYyyy'], 1, 1, { Y: '#ffc53d', y: '#c4802c', L: '#fff0b0', P: '#ff4a78', B: '#4fd8f0' }), INK), 10, 4);
+    if (on('crown')) t.drawImage(sprite(14, 9, (s) => paint(s, pixels`
+      Y....Y....y
+      Y....Y....y
+      YY..YYY..yy
+      YLYYYYYYYyy
+      YLPYYBYYPyy
+      YYYYYYYYyyy
+    `, 1, 1, { Y: '#ffc53d', y: '#c4802c', L: '#fff0b0', P: '#ff4a78', B: '#4fd8f0' }), INK), 10, 4);
   });
   if (on('phones')) {
     // It sits lower on a head with little on top.
@@ -246,6 +464,6 @@ export function heroHead(g: G, d: DJ, x: number, y: number, mood: Mood): void {
     rect(g, x + 10, cy, 2, 2, '#f0a04c');
     rect(g, x + 12, cy, 4, 2, '#fff8ec');
     rect(g, x + 16, cy, 1, 2, '#ff5a3c');
-    for (const [dx, dy] of [[17, -3], [18, -5], [17, -7], [18, -9], [19, -11]] as const) rect(g, x + dx, cy + dy, 1, 2, '#c9c2ec');
+    for (const [dx, dy] of pts`17,-3 18,-5 17,-7 18,-9 19,-11`) rect(g, x + dx, cy + dy, 1, 2, '#c9c2ec');
   }
 }

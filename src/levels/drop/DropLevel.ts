@@ -20,7 +20,7 @@ import { muffled, perform, preview, type Playing, type Sung } from './mix';
 import { fitBuild, fitVocal, partAt, RULES } from './rules';
 import { drawFestival, flames, heat, lyrics, tunnel, wall, wheelAt } from './stage';
 import { keycap, screw } from '../../art/gear';
-import { blend } from '../../art/raster';
+import { blend, pixels } from '../../art/raster';
 import { anyScreen, gridScreen, GLOWS, tiles } from '../../art/screens';
 import { table, wheel } from '../../art/stage';
 
@@ -119,7 +119,17 @@ function heardOf({ words, cues, buffer, lead }: Vocal, seconds: number): number 
 }
 
 type Button = 'words' | 'play';
-const PENCIL = ['......WW.', '.....WKWW', '....WWWKW', '...WWWWW.', '..WWWWW..', '.WWWWW...', 'WKWWW....', 'WKKW.....', 'WWW......'];
+const PENCIL = pixels`
+  ......WW.
+  .....WKWW
+  ....WWWKW
+  ...WWWWW.
+  ..WWWWW..
+  .WWWWW...
+  WKWWW....
+  WKKW.....
+  WWW......
+`;
 /** Which of the crowd each voice belongs to. */
 /** The colour behind each of them. */
 const TILES = ['#f58fbd', '#7ccbc4', '#f2b53c', '#b79af0', '#f0876a', '#8fd08a', '#6aa8e0', '#f6d28a'];

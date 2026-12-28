@@ -5,7 +5,7 @@ import { drawFace, shorn } from './face';
 import { falls, hairBehind, hairInFront } from './hair';
 import { INK } from './people';
 import { armsUp, backOfHead, domeBack, ears, figure, hoops, JEANS, neck, Pen, shades, sleeveUp, TATTOO, type Cut } from './portraits';
-import { blend, curve, type P } from './raster';
+import { blend, curve, mirror, paths, pts, type P } from './raster';
 import { COLOURS, DYES, MANNEQUIN, SHIRTS, SKINS, TINTS, type Tone } from './wardrobe';
 
 /** The DJ big enough to fill the screen, from the front and from behind. face.ts and hair.ts draw the head. */
@@ -24,17 +24,17 @@ const UNDER_HAT: Partial<typeof CUTS> = { quiff: 'fade', spikes: 'fade', mohawk:
 
 /** The band of the headphones. Under a hat only its ends show. */
 function band(p: Pen, t: Tone, hat = false): void {
-  const all: P[] = [[-12.6, -3], [-12, -11], [-7, -17.4], [0, -19.6], [7, -17.4], [12, -11], [12.6, -3]];
+  const all = pts`-12.6,-3 -12,-11 -7,-17.4 0,-19.6 7,-17.4 12,-11 12.6,-3`;
   for (const line of hat ? [all.slice(0, 2), all.slice(5)] : [all]) {
     p.stroke(line, 4.2, INK);
     p.stroke(line, 2.8, t[1]);
   }
-  if (!hat) p.stroke([[-12.4, -5], [-11.4, -11.6], [-6.6, -17.6], [0, -19.6]], 1.2, t[0]);
+  if (!hat) p.stroke(pts`-12.4,-5 -11.4,-11.6 -6.6,-17.6 0,-19.6`, 1.2, t[0]);
 }
 function cups(p: Pen, t: Tone): void {
   for (const s of [-1, 1]) {
-    p.shape([[s * 10.2, -5.6], [s * 13.8, -5.8], [s * 15.8, -1], [s * 13.8, 4.6], [s * 10.2, 4.2]], s < 0 ? t[1] : t[2]);
-    p.stroke([[s * 13.4, -3.6], [s * 14.4, -0.8], [s * 13.4, 2.4]], 0.8, s < 0 ? t[0] : t[1]);
+    p.shape(mirror(pts`10.2,-5.6 13.8,-5.8 15.8,-1 13.8,4.6 10.2,4.2`, s), s < 0 ? t[1] : t[2]);
+    p.stroke(mirror(pts`13.4,-3.6 14.4,-0.8 13.4,2.4`, s), 0.8, s < 0 ? t[0] : t[1]);
   }
 }
 
@@ -43,14 +43,16 @@ function eyewear(p: Pen, wears: readonly Wear[], t: Tone): void {
   else if (wears.includes('hearts')) {
     for (const s of [-1, 1]) {
       const x = s * 5 + 0.5;
-      p.shape([[x, 4], [x - 4.6, -1], [x - 4, -4.4], [x - 1.8, -4.8], [x, -3], [x + 1.8, -4.8], [x + 4, -4.4], [x + 4.6, -1]], t[1], true, false);
+      p.shape([[x, 4], [x - 4.6, -1], [x - 4, -4.4], [x - 1.8, -4.8], [x, -3], [x + 1.8, -4.8], [x + 4, -4.4], [x + 4.6, -1]], t[1], 'sharp');
       p.stroke([[x - 2.8, -1.4], [x - 2.4, -3.2]], 1, t[0]);
       p.stroke([[s * 9.4 + 0.5, -2.4], [s * 11, -2.6]], 0.8, INK);
     }
     p.stroke([[-0.4, -2.2], [1.4, -2.2]], 0.9, INK);
   } else if (wears.includes('visor')) {
     // One piece of glass from ear to ear.
-    const glass: P[] = [[-11.6, -5], [-5, -5.8], [0.5, -6], [6, -5.8], [12, -5], [11.6, -0.6], [7, 2.4], [2.6, 1.4], [0.5, -0.2], [-1.6, 1.4], [-6, 2.4], [-11.2, -0.6]];
+    const glass = pts`
+      -11.6,-5 -5,-5.8 0.5,-6 6,-5.8 12,-5 11.6,-0.6 7,2.4 2.6,1.4 0.5,-0.2 -1.6,1.4 -6,2.4 -11.2,-0.6
+    `;
     p.shape(glass, t[1]);
     p.within(glass, () => {
       p.rect(-13, -7, 26, 2.6, t[0]);
@@ -76,7 +78,7 @@ export function drawWear(g: G, x: number, y: number, size: number, w: Wear, t: T
   else if (w === 'chain') chainOn(p);
   else if (w === 'cig') cigarette(new Pen(g, x - 13 * u, y - my * u, u));
   else if (w === 'grill') {
-    const m: P[] = [[-6.6, 4], [0, 4.8], [6.6, 4], [5.4, 10], [0, 12], [-5.4, 10]];
+    const m = pts`-6.6,4 0,4.8 6.6,4 5.4,10 0,12 -5.4,10`;
     p.shape(m, '#ffc53d');
     p.within(m, () => {
       p.rect(-7, 4, 14, 1.6, '#fff4c0');
@@ -85,7 +87,7 @@ export function drawWear(g: G, x: number, y: number, size: number, w: Wear, t: T
     });
   } else if (w === 'hoops') for (const s of [-1, 1]) loop(p, s * 5, 0, 3.6);
   else if (w === 'ring') loop(p, 0, 0, 5);
-  else p.shape([[2.4, -16], [-5, -8], [-1, -8], [-2.6, -2], [5, -11], [1, -11]], '#8fa0ff', true, false);
+  else p.shape(pts`2.4,-16 -5,-8 -1,-8 -2.6,-2 5,-11 1,-11`, '#8fa0ff', 'sharp');
 }
 function loop(p: Pen, x: number, y: number, r: number): void {
   const ring = Array.from({ length: 13 }, (_, i): P => [x + Math.sin((i * Math.PI) / 6) * r, y - Math.cos((i * Math.PI) / 6) * r]);
@@ -96,50 +98,53 @@ function loop(p: Pen, x: number, y: number, r: number): void {
 
 /** A cowboy hat pulled down to the brows. It looks much the same from behind. */
 function cowboyHat(p: Pen, hat: Tone): void {
-  const crown: P[] = [[-11, -9], [-10.8, -17], [-8.6, -25], [-4.4, -26.4], [0, -23.4], [4.6, -26.4], [9, -25], [11.4, -17], [11.6, -9]];
+  const crown = pts`-11,-9 -10.8,-17 -8.6,-25 -4.4,-26.4 0,-23.4 4.6,-26.4 9,-25 11.4,-17 11.6,-9`;
   p.shape(crown, hat[1]);
   p.within(crown, () => {
-    p.shape([[6.4, -27], [13, -20], [13, -8], [7, -8], [8, -17]], hat[2], false);
-    p.stroke([[0, -24], [0.4, -20], [-0.4, -17]], 1.4, hat[2]);
-    p.stroke([[-8.8, -14], [-7.8, -21], [-5.4, -24.4]], 1.2, hat[0]);
-    p.stroke([[-12, -13.4], [0, -12.4], [12, -13.4]], 2.8, INK);
+    p.patch(pts`6.4,-27 13,-20 13,-8 7,-8 8,-17`, hat[2]);
+    p.stroke(pts`0,-24 0.4,-20 -0.4,-17`, 1.4, hat[2]);
+    p.stroke(pts`-8.8,-14 -7.8,-21 -5.4,-24.4`, 1.2, hat[0]);
+    p.stroke(pts`-12,-13.4 0,-12.4 12,-13.4`, 2.8, INK);
     for (let i = -4; i <= 4; i++) p.dot(i * 2.5 + 0.2, -12.6 - Math.abs(i) * 0.2, 0.7, '#ffd63d');
   });
-  const brim: P[] = [[-23, -16.4], [-20.4, -11], [-12, -7.6], [0, -6.8], [12, -7.6], [20.8, -11], [23.6, -16.4], [18, -13.2], [10, -11.2], [0, -10.6], [-10, -11.2], [-18, -13.2]];
+  const brim = pts`
+    -23,-16.4 -20.4,-11 -12,-7.6 0,-6.8 12,-7.6 20.8,-11 23.6,-16.4 18,-13.2 10,-11.2 0,-10.6 -10,-11.2
+    -18,-13.2
+  `;
   p.shape(brim, hat[1]);
   p.within(brim, () => {
-    p.shape([[8, -7], [22, -10], [24, -17], [18, -13], [8, -10]], hat[2], false);
-    p.stroke([[-21.6, -14.6], [-17, -11.8], [-9, -10], [0, -9.4]], 0.9, hat[0]);
+    p.patch(pts`8,-7 22,-10 24,-17 18,-13 8,-10`, hat[2]);
+    p.stroke(pts`-21.6,-14.6 -17,-11.8 -9,-10 0,-9.4`, 0.9, hat[0]);
   });
 }
 
 /** A baseball cap from the front. */
 function cap(p: Pen, t: Tone): void {
-  const dome: P[] = [[-11.6, -7], [-11.4, -13], [-7, -19], [0, -21], [7, -19], [11.8, -13], [12, -7], [0, -9]];
+  const dome = pts`-11.6,-7 -11.4,-13 -7,-19 0,-21 7,-19 11.8,-13 12,-7 0,-9`;
   p.shape(dome, t[1]);
   p.within(dome, () => {
-    p.shape([[6, -21], [14, -14], [13, -5], [7, -7], [8.4, -14]], t[2], false);
-    p.stroke([[-8.8, -12], [-6, -16.8], [-2, -18.8]], 1.2, t[0]);
+    p.patch(pts`6,-21 14,-14 13,-5 7,-7 8.4,-14`, t[2]);
+    p.stroke(pts`-8.8,-12 -6,-16.8 -2,-18.8`, 1.2, t[0]);
     // A bolt on the front.
-    p.shape([[2, -19], [-3, -13.4], [-0.2, -13.4], [-1.4, -9.4], [3.8, -15], [1, -15]], '#fdf0dc', false, false);
+    p.patch(pts`2,-19 -3,-13.4 -0.2,-13.4 -1.4,-9.4 3.8,-15 1,-15`, '#fdf0dc', 'sharp');
   });
-  const brim: P[] = [[-12.6, -6.4], [-7, -9.8], [0.4, -10.8], [8, -9.8], [13.4, -6.4], [8, -6.2], [0.4, -7], [-7, -6.2]];
+  const brim = pts`-12.6,-6.4 -7,-9.8 0.4,-10.8 8,-9.8 13.4,-6.4 8,-6.2 0.4,-7 -7,-6.2`;
   p.shape(brim, blend(t[1], t[2], 0.5));
-  p.stroke([[-9, -7.8], [-4, -9.2], [1, -9.6]], 0.8, t[0]);
+  p.stroke(pts`-9,-7.8 -4,-9.2 1,-9.6`, 0.8, t[0]);
 }
 
 function horns(p: Pen): void {
   for (const s of [-1, 1]) {
-    p.shape([[s * 4.4, -15.4], [s * 9.6, -12.4], [s * 12.2, -17], [s * 11.4, -24.4], [s * 8.4, -19.4]], s < 0 ? '#f0384e' : '#b8204a');
+    p.shape(mirror(pts`4.4,-15.4 9.6,-12.4 12.2,-17 11.4,-24.4 8.4,-19.4`, s), s < 0 ? '#f0384e' : '#b8204a');
     p.stroke([[s * 7, -15.4], [s * 9.8, -19]], 0.9, s < 0 ? '#ff9a94' : '#f0384e');
   }
 }
 
 function crown(p: Pen): void {
-  const gold: P[] = [[-9.4, -13], [-10.6, -23], [-6, -18.4], [-3.6, -25], [0.2, -19], [4, -25], [6.4, -18.4], [11, -23], [9.8, -13], [0.2, -11.6]];
-  p.shape(gold, '#ffc53d', true, false);
-  p.shape([[5, -12.4], [6.6, -18], [10.4, -21.6], [9.4, -13.2]], '#c4802c', false, false);
-  p.stroke([[-8.8, -14.2], [0.2, -13], [9.2, -14.2]], 1, '#fff0b0');
+  const gold = pts`-9.4,-13 -10.6,-23 -6,-18.4 -3.6,-25 0.2,-19 4,-25 6.4,-18.4 11,-23 9.8,-13 0.2,-11.6`;
+  p.shape(gold, '#ffc53d', 'sharp');
+  p.patch(pts`5,-12.4 6.6,-18 10.4,-21.6 9.4,-13.2`, '#c4802c', 'sharp');
+  p.stroke(pts`-8.8,-14.2 0.2,-13 9.2,-14.2`, 1, '#fff0b0');
   for (const [x, y, c] of [[-5, -16, '#ff4a78'], [0.2, -15.6, '#4fd8f0'], [5.4, -16, '#ff4a78']] as const) p.dot(x, y, 1.1, c);
 }
 
@@ -150,8 +155,8 @@ function cigarette(p: Pen): void {
   p.stroke([[8, 8.4], [13.4, 9.7]], 1.8, '#fff8ec');
   p.dot(14.4, 9.9, 1.2, '#ff5a3c');
   p.dot(14.2, 9.6, 0.5, '#ffd63d');
-  p.stroke([[15.4, 7.4], [17.4, 4], [15.6, 0.6], [18, -3], [17, -6.4]], 1.3, '#a49dd0');
-  p.stroke([[15.4, 7.4], [17.4, 4], [15.6, 0.6], [17.4, -2]], 0.7, '#e4def4');
+  p.stroke(pts`15.4,7.4 17.4,4 15.6,0.6 18,-3 17,-6.4`, 1.3, '#a49dd0');
+  p.stroke(pts`15.4,7.4 17.4,4 15.6,0.6 17.4,-2`, 0.7, '#e4def4');
 }
 
 // ---- Clothes ----
@@ -184,20 +189,20 @@ function fabric(p: Pen, print: Print, t: Tone): void {
   } else p.rect(-32, 37, 64, 60, '#ffd63d');
   if (print === 'flames') for (let i = -8; i <= 8; i++) {
     const tall = 9 + noise(i + 20) * 9;
-    p.shape([[i * 3.6 - 2.6, 38], [i * 3.6 - 1.8, 36 - tall * 0.5], [i * 3.6 + 0.8, 36 - tall], [i * 3.6 + 2, 36 - tall * 0.45], [i * 3.6 + 2.8, 38]], '#f07c3e', false);
-    p.shape([[i * 3.6 - 1.4, 38], [i * 3.6 + 0.2, 37 - tall * 0.55], [i * 3.6 + 1.6, 38]], '#ffd63d', false);
+    p.patch([[i * 3.6 - 2.6, 38], [i * 3.6 - 1.8, 36 - tall * 0.5], [i * 3.6 + 0.8, 36 - tall], [i * 3.6 + 2, 36 - tall * 0.45], [i * 3.6 + 2.8, 38]], '#f07c3e');
+    p.patch([[i * 3.6 - 1.4, 38], [i * 3.6 + 0.2, 37 - tall * 0.55], [i * 3.6 + 1.6, 38]], '#ffd63d');
   }
 }
 
 /** Thick links and a golden record. The pen is the DJ's. */
 function chainOn(p: Pen): void {
-  const line = curve([[-7.4, 9.6], [-6, 15], [-2.6, 19.4], [0.2, 20.6], [3, 19.4], [6.2, 15], [7.6, 9.6]], false, 6);
+  const line = curve(pts`-7.4,9.6 -6,15 -2.6,19.4 0.2,20.6 3,19.4 6.2,15 7.6,9.6`, false, 6);
   p.stroke(line, 2.4, INK);
   p.stroke(line, 1.5, '#ffc53d');
   line.forEach(([x, y], i) => i % 3 === 1 && p.dot(x, y, 0.5, i % 2 ? '#fff4c0' : '#b8702f'));
   p.dot(0.2, 23.4, 4.4, INK);
   p.dot(0.2, 23.4, 3.7, '#ffc53d');
-  p.stroke([[-2.4, 23], [-1, 21], [1, 20.6]], 0.7, '#fff4c0');
+  p.stroke(pts`-2.4,23 -1,21 1,20.6`, 0.7, '#fff4c0');
   p.dot(0.2, 23.4, 1.6, '#b8702f');
   p.dot(0.2, 23.4, 0.6, INK);
 }
@@ -244,19 +249,19 @@ export function drawDJ(g: G, x: number, y: number, u: number, raised: -1 | 0 | 1
     const body: P[] = [[-wide, 90], [-wide, 50], [-wide, 22], [-15 - out, 13], [-7, 9], [0, 8.4], [7, 9], [15 + out, 13], [wide, 22], [wide, 50], [wide, 90]];
     p.shape(body, shirt.base);
     p.within(body, () => {
-      p.shape([[4 + out, 8], [30, 12], [30, 60], [9 + out, 60], [8 + out, 24]], shirt.dark, false);
+      p.patch([[4 + out, 8], [30, 12], [30, 60], [9 + out, 60], [8 + out, 24]], shirt.dark);
       if (curvy) {
         // Full in the bust, with the light on top and the shade underneath.
         for (const s of [-1, 1]) {
-          p.stroke([[s * 14.6, 25], [s * 12.4, 32], [s * 7, 34.4], [s * 0.8, 30.4]], 1.9, shirt.dark);
+          p.stroke(mirror(pts`14.6,25 12.4,32 7,34.4 0.8,30.4`, s), 1.9, shirt.dark);
           p.stroke([[s * 9.6 - 1, 21], [s * 6 - 1, 19.8]], 1.4, blend(shirt.base, '#ffffff', 0.4));
         }
         p.stroke([[0, 24], [0.2, 29.6]], 0.9, shirt.dark);
       }
       if (big) {
         // The shirt is stretched over a proud belly.
-        p.stroke([[-11, 24], [-4, 27.6], [3, 27.8], [11, 24]], 1, shirt.dark);
-        p.stroke([[-9, 31], [-10, 36], [-9.4, 41]], 1.6, '#ffffff');
+        p.stroke(pts`-11,24 -4,27.6 3,27.8 11,24`, 1, shirt.dark);
+        p.stroke(pts`-9,31 -10,36 -9.4,41`, 1.6, '#ffffff');
         p.dot(0.4, 38, 0.9, shirt.dark);
       }
       if (dressed && print === 'studs' && !on('chain') && !big && !curvy && d.beard !== 'long') {
@@ -268,19 +273,19 @@ export function drawDJ(g: G, x: number, y: number, u: number, raised: -1 | 0 | 1
       }
     });
     neck(new Pen(p.g, p.x, p.y - 7 * u, u * (big ? 1.24 : 1)), skin);
-    if (on('tattoo')) for (const [a, b] of [[[-3.6, 6], [-1, 9]], [[-1, 6], [-3.6, 9]], [[1.4, 6.4], [3.8, 8.8]]] as const) p.stroke([a, b], 0.8, TATTOO);
+    if (on('tattoo')) for (const [a, b] of paths`-3.6,6 -1,9 | -1,6 -3.6,9 | 1.4,6.4 3.8,8.8`) p.stroke([a, b], 0.8, TATTOO);
     if (curvy && dressed) {
-      p.stroke([[-5, 4.4], [0, 6], [5, 4.4]], 1.9, INK);
+      p.stroke(pts`-5,4.4 0,6 5,4.4`, 1.9, INK);
       p.dot(0, 6, 1, '#ffd63d');
     }
     for (const s of [-1, 1]) {
       const flap: P[] = curvy
-        ? [[s * 5, 8.4], [s * 13, 11], [s * 18, 18], [s * 21, 27], [s * 16, 38], [s * 17, 50], [s * 19, 90], [s * 10, 90], [s * 10.4, 41], [s * 15.4, 30], [s * 14, 21], [s * 7, 15]]
+        ? mirror(pts`5,8.4 13,11 18,18 21,27 16,38 17,50 19,90 10,90 10.4,41 15.4,30 14,21 7,15`, s)
         : [[s * 5, 8.4], [s * (14 + out), 11], [s * (19 + out * 1.3), 20], [s * (19 + out * 1.6), 40], [s * (19 + out * 1.3), 90], [s * (9 + out * 0.6), 90], [s * (9.4 + out * 0.7), 50], [s * (9.4 + out * 0.5), 34], [s * 6.4, 20]];
       p.shape(flap, jacket[1]);
       p.within(flap, () => {
         // Shade down the side away from the light.
-        if (s > 0) p.shape([[wide - 5, 24], [wide + 12, 24], [wide + 12, 92], [wide - 6, 92], [wide - 6.6, 50]], jacket[2], false);
+        if (s > 0) p.patch([[wide - 5, 24], [wide + 12, 24], [wide + 12, 92], [wide - 6, 92], [wide - 6.6, 50]], jacket[2]);
         if (dressed) fabric(p, print, jacket);
       });
       if (!raised || raised === s) p.sleeve(up(s), upWide, jacket, 0.5, cloth);
@@ -293,10 +298,10 @@ export function drawDJ(g: G, x: number, y: number, u: number, raised: -1 | 0 | 1
         p.limb([[c[0], c[1] - 1], [s * 22, reach]], [5, 5], skin, 'fist');
         cuff(s, [a, b, c], downWide[2]!);
       }
-      p.shape([[s * 4.6, 7.4], [s * 9, 9], [s * 10.6, 17], [s * 7, 21]], s < 0 ? jacket[0] : jacket[1]);
+      p.shape(mirror(pts`4.6,7.4 9,9 10.6,17 7,21`, s), s < 0 ? jacket[0] : jacket[1]);
     }
     if (on('chain')) chainOn(p);
-    else if (!only) p.stroke([[-5, 9.4], [-2, 14.6], [0, 15.6], [2, 14.6], [5, 9.4]], 0.7, '#ffe08a');
+    else if (!only) p.stroke(pts`-5,9.4 -2,14.6 0,15.6 2,14.6 5,9.4`, 0.7, '#ffe08a');
 
     // Clothes hang there by themselves.
     if (only === 'cloth') return;
@@ -334,14 +339,14 @@ export function drawDJBack(g: G, x: number, y: number, u: number, sway: number, 
     const lean = s * 3;
     armsUp(p, skin, jacket, lean, true, out);
     const hips: P[] = [[-12.6 - out, 26], [12.6 + out, 26], [14 + out, 70], [-14 - out, 70]];
-    p.shape(hips, JEANS[1], true, false);
-    p.within([[-13 - out, 24], [13 + out, 24], [15 + out, 72], [-15 - out, 72]], () => p.shape([[7 + out, 26], [12.4 + out, 26], [12.8 + out, 70], [8 + out, 70]], JEANS[2], false, false));
-    for (const k of [-1, 1]) p.shape([[k * 9.6, 36], [k * 3, 36], [k * 3, 43], [k * 6.4, 46], [k * 9.6, 43]], k < 0 ? JEANS[0] : JEANS[1]);
+    p.shape(hips, JEANS[1], 'sharp');
+    p.within([[-13 - out, 24], [13 + out, 24], [15 + out, 72], [-15 - out, 72]], () => p.patch([[7 + out, 26], [12.4 + out, 26], [12.8 + out, 70], [8 + out, 70]], JEANS[2], 'sharp'));
+    for (const k of [-1, 1]) p.shape(mirror(pts`9.6,36 3,36 3,43 6.4,46 9.6,43`, k), k < 0 ? JEANS[0] : JEANS[1]);
     const shape: P[] = [[-14 - out, 32], [-14 - out, 14], [-15 - out, 7], [-12.4 - out, 2.4], [-6, -0.6], [0, -1.6], [6, -0.6], [12.4 + out, 2.4], [15 + out, 7], [14 + out, 14], [14 + out, 32], [0, 33]];
     p.shape(shape, jacket[1]);
     p.within(shape, () => {
-      if (print !== 'zips') new Pen(p.g, p.x, p.y - 9 * u, u).within([[-30, 0], [30, 0], [30, 60], [-30, 60]], () => fabric(new Pen(p.g, p.x, p.y - 9 * u, u), print, jacket));
-      p.shape([[8 + out, -2], [17 + out, 4], [17 + out, 34], [9.6 + out, 34], [11 + out, 12]], jacket[2], false);
+      if (print !== 'zips') new Pen(p.g, p.x, p.y - 9 * u, u).within(pts`-30,0 30,0 30,60 -30,60`, () => fabric(new Pen(p.g, p.x, p.y - 9 * u, u), print, jacket));
+      p.patch([[8 + out, -2], [17 + out, 4], [17 + out, 34], [9.6 + out, 34], [11 + out, 12]], jacket[2]);
       p.stroke([[-12.6 - out, 28], [-13 - out, 10], [-10.6 - out, 4]], 1.1, jacket[0]);
       // A sun going down across the back.
       p.dot(0, 20, 7.4, INK);
@@ -357,8 +362,8 @@ export function drawDJBack(g: G, x: number, y: number, u: number, sway: number, 
     const weave = new Pen(p.g, p.x, p.y - 9 * u, u);
     for (const k of [-1, 1]) p.sleeve(...sleeveUp(k, lean, true, out), jacket, 1, print === 'zips' || print === 'flames' ? undefined : () => fabric(weave, print, jacket));
     const at = new Pen(p.g, p.x + lean * u, p.y - 11 * u, u * 0.86);
-    new Pen(p.g, p.x + lean * 0.6 * u, p.y - 9 * u, u * 0.82).shape([[-4.4, 6], [4.4, 6], [5, 12.4], [0, 14], [-5, 12.4]], skin[2]);
-    p.shape([[-7, -1.4], [0, 1.6], [7, -1.4], [6, -4], [0, -2], [-6, -4]], jacket[0]);
+    new Pen(p.g, p.x + lean * 0.6 * u, p.y - 9 * u, u * 0.82).shape(pts`-4.4,6 4.4,6 5,12.4 0,14 -5,12.4`, skin[2]);
+    p.shape(pts`-7,-1.4 0,1.6 7,-1.4 6,-4 0,-2 -6,-4`, jacket[0]);
     const topped = on('hat') || on('cap');
     if (on('phones') && topped) band(at, tint, true);
     if (style === 'afro') hairBehind(at, style, hair, topped);

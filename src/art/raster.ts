@@ -4,6 +4,7 @@ import { type G } from '../ui/pixels';
 /** Curves and shapes with hard edges: everything here lands on whole pixels, whatever the size. */
 
 export type P = readonly [x: number, y: number];
+export type Path = readonly P[];
 
 /** A smooth line through every point, as many short straight ones. */
 export function curve(points: readonly P[], closed = true, steps = 7): P[] {
@@ -70,3 +71,20 @@ export function blend(a: string, b: string, t: number): string {
   const p = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
   return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`;
 }
+
+const read = new WeakMap<TemplateStringsArray, unknown>();
+/** Reads a tagged text the first time only: each place in the code always passes the same one. */
+function once<T>(text: TemplateStringsArray, parse: (s: string) => T): T {
+  if (!read.has(text)) read.set(text, parse(text[0]!));
+  return read.get(text) as T;
+}
+const parsePoints = (s: string): readonly P[] => s.trim().split(/\s+/).map((pair) => pair.split(',').map(Number) as unknown as P);
+
+/** Points written the way SVG does, `x,y x,y x,y`, over as many lines as it takes. */
+export const pts = (text: TemplateStringsArray): readonly P[] => once(text, parsePoints);
+/** Several lines of points, with a `|` between them. */
+export const paths = (text: TemplateStringsArray): readonly Path[] => once(text, (s) => s.split('|').map(parsePoints));
+/** The same points on the other side of the middle when `side` is -1. */
+export const mirror = (points: readonly P[], side: number): P[] => points.map(([x, y]) => [x * side, y]);
+/** A picture typed row by row, to be coloured in by `paint`. Dots are see-through. */
+export const pixels = (text: TemplateStringsArray): readonly string[] => once(text, (s) => s.trim().split(/\s+/));

@@ -1,3 +1,4 @@
+import { pixels } from '../art/raster';
 import { once } from '../art/people';
 import { drawBooth, record, sunset } from '../art/props';
 import { eyeScreen, GLOWS, petalScreen } from '../art/screens';
@@ -13,7 +14,15 @@ import { box, C, disc, dither, paint, rect, text, wrap, type G } from '../ui/pix
 import { PlayScene } from './PlayScene';
 
 const COVERS = [C.b, C.gold, C.pink, C.a, C.red];
-const LOCK = ['..WWWW..', '.W....W.', '.W....W.', 'GGGGGGGG', 'GGGKKGGG', 'GGGKKGGG', 'GGGGGGGG'];
+const LOCK = pixels`
+  ..WWWW..
+  .W....W.
+  .W....W.
+  GGGGGGGG
+  GGGKKGGG
+  GGGKKGGG
+  GGGGGGGG
+`;
 
 /** The road from the bedroom to Ibiza, one record sleeve per level. */
 export class CareerScene implements Scene {

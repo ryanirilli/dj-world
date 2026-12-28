@@ -1,7 +1,7 @@
 import { cycle, noise } from '../core/math';
 import { disc, oval, rect, type G } from '../ui/pixels';
 import { INK } from './people';
-import { blend, curve, fill, stroke, type P } from './raster';
+import { blend, curve, fill, mirror, paths, pts, stroke, type P, type Path } from './raster';
 import { tone, type Tone } from './wardrobe';
 
 /**
@@ -9,6 +9,9 @@ import { tone, type Tone } from './wardrobe';
  * and hair with strands in it. Every pose is drawn once for each size and kept.
  */
 
+
+/** Whether a line curves through its points or turns sharply at each. */
+type Corners = 'round' | 'sharp';
 
 /** Draws in the figure's own units, `u` pixels each, around a point of its own. */
 export class Pen {
@@ -22,23 +25,33 @@ export class Pen {
     this.line = Math.max(1, Math.round(u * 0.62));
   }
 
-  private map(points: readonly P[]): P[] {
+  private map(points: Path): P[] {
     return points.map(([x, y]) => [this.x + x * this.u, this.y + y * this.u]);
   }
-  /** A filled shape. `edge` false leaves off the ink. */
-  shape(points: readonly P[], color: string, edge = true, curved = true): void {
-    const p = this.map(points);
-    const all = curved ? curve(p, true, 6) : p;
-    if (edge) stroke(this.g, [...all, all[0]!], this.line * 2 + (this.line === 1 ? 0 : -1), INK);
-    fill(this.g, all, color);
+  private outline(points: Path, corners: Corners): P[] {
+    const line = this.map(points);
+    return corners === 'round' ? curve(line, true, 6) : line;
+  }
+  private inkEdge(line: Path): void {
+    stroke(this.g, [...line, line[0]!], this.line * 2 + (this.line === 1 ? 0 : -1), INK);
+  }
+  /** A filled shape with an inked edge. */
+  shape(points: Path, color: string, corners: Corners = 'round'): void {
+    const line = this.outline(points, corners);
+    this.inkEdge(line);
+    fill(this.g, line, color);
+  }
+  /** A filled shape without ink, for light, shade and prints. */
+  patch(points: Path, color: string, corners: Corners = 'round'): void {
+    fill(this.g, this.outline(points, corners), color);
   }
   /** Shapes that share one edge, as if cut from one piece. */
-  joined(shapes: readonly (readonly P[])[], color: string): void {
-    const all = shapes.map((s) => curve(this.map(s), true, 6));
-    for (const s of all) stroke(this.g, [...s, s[0]!], this.line * 2 + (this.line === 1 ? 0 : -1), INK);
+  joined(shapes: readonly Path[], color: string): void {
+    const all = shapes.map((s) => this.outline(s, 'round'));
+    for (const s of all) this.inkEdge(s);
     for (const s of all) fill(this.g, s, color);
   }
-  stroke(points: readonly P[], wide: number, color: string): void {
+  stroke(points: Path, wide: number, color: string): void {
     stroke(this.g, curve(this.map(points), false, 8), Math.max(1, wide * this.u), color);
   }
   oval(x: number, y: number, rx: number, ry: number, color: string): void {
@@ -51,10 +64,10 @@ export class Pen {
     rect(this.g, this.x + x * this.u, this.y + y * this.u, Math.max(1, w * this.u), Math.max(1, h * this.u), color);
   }
   /** Keeps what `draw` does inside a shape. */
-  within(points: readonly P[], draw: () => void, curved = true): void {
+  within(points: Path, draw: () => void, corners: Corners = 'round'): void {
     // The clip is cut row by row like the shape itself, so its edge stays hard.
     const { g } = this;
-    const all = curved ? curve(this.map(points), true, 6) : this.map(points);
+    const all = this.outline(points, corners);
     let top = Infinity;
     let bottom = -Infinity;
     for (const [, y] of all) [top, bottom] = [Math.min(top, y), Math.max(bottom, y)];
@@ -79,7 +92,7 @@ export class Pen {
    * Joins a sleeve to a jacket drawn over it: the sleeve again without its ink, so no line is left between
    * them. `upto` is how much of it, from the shoulder. `print` draws the cloth on it.
    */
-  sleeve(points: readonly P[], wide: readonly number[], t: Tone, upto = 1, print?: () => void): void {
+  sleeve(points: Path, wide: readonly number[], t: Tone, upto = 1, print?: () => void): void {
     const line = curve(points, false, 8);
     const last = line.length - 1;
     const end = Math.max(2, Math.round(last * upto));
@@ -105,10 +118,10 @@ export class Pen {
     fill(this.g, this.map(all), t[1]);
     fill(this.g, this.map(strip(0.2 * down, 0.5 * down, true)), t[2]);
     fill(this.g, this.map(strip(-0.42 * down, -0.28 * down, true)), t[0]);
-    if (print) this.within(all, print, false);
+    if (print) this.within(all, print, 'sharp');
   }
   /** An arm or a leg in one piece, `wide` at each point, with its dark side on the right. */
-  limb(points: readonly P[], wide: readonly number[], t: Tone, end?: 'hand' | 'fist', thumb: 1 | -1 = 1): void {
+  limb(points: Path, wide: readonly number[], t: Tone, end?: 'hand' | 'fist', thumb: 1 | -1 = 1): void {
     const line = curve(points, false, 8);
     const at = (i: number): number => {
       const f = (i / (line.length - 1)) * (wide.length - 1);
@@ -136,7 +149,7 @@ export class Pen {
     const palm: P[] = end === 'fist' ? [H(-0.3, -0.5), H(0.3, -0.75), H(1.1, -0.7), H(1.4, 0), H(1.1, 0.7), H(0.3, 0.75), H(-0.3, 0.5)] : [H(-0.4, -0.46), H(0.4, -0.72), H(1.4, -0.72), H(2.3, -0.42), H(2.45, 0.1), H(2.1, 0.56), H(1.2, 0.74), H(0.4, 0.68), H(-0.4, 0.46)];
     const digit: P[] = [H(0.1, 0.4 * thumb), H(0.5, 1.05 * thumb), H(1.25, 1.34 * thumb), H(1.45, 1 * thumb), H(0.95, 0.5 * thumb)];
     const p = this.map(body);
-    stroke(this.g, [...p, p[0]!], this.line * 2 + (this.line === 1 ? 0 : -1), INK);
+    this.inkEdge(p);
     if (end === 'hand') this.joined([palm, digit], t[1]);
     else if (end) this.shape(palm, t[1]);
     fill(this.g, p, t[1]);
@@ -144,7 +157,7 @@ export class Pen {
     const down = dy > 0 ? -1 : 1;
     fill(this.g, this.map(side(0.2 * down, 0.5 * down)), t[2]);
     fill(this.g, this.map(side(-0.42 * down, -0.28 * down)), t[0]);
-    if (end === 'hand') this.shape([H(0, 0.24 * down), H(0.8, 0.4 * down), H(1.9, 0.3 * down), H(2, 0.5 * down), H(1.2, 0.68 * down), H(0.2, 0.6 * down)], t[2], false);
+    if (end === 'hand') this.patch([H(0, 0.24 * down), H(0.8, 0.4 * down), H(1.9, 0.3 * down), H(2, 0.5 * down), H(1.2, 0.68 * down), H(0.2, 0.6 * down)], t[2]);
   }
 }
 
@@ -174,10 +187,12 @@ export const FLESH = {
 
 // ---- Faces ----
 
-export const FACE: P[] = [[-10.4, -4], [-9.4, -11], [0, -15], [9.4, -11], [10.5, -3.5], [9.9, 3.6], [6.8, 9.6], [1.2, 13], [-5.4, 10.6], [-9.5, 4]];
+export const FACE = pts`-10.4,-4 -9.4,-11 0,-15 9.4,-11 10.5,-3.5 9.9,3.6 6.8,9.6 1.2,13 -5.4,10.6 -9.5,4`;
 
 /** The same face with a fuller jaw and a broader chin. */
-export const JAW: P[] = [[-10.4, -4], [-9.6, -11], [0, -15], [9.6, -11], [10.6, -3.5], [10.3, 3.8], [8.6, 9.2], [4.6, 13], [0.8, 13.8], [-3.4, 13], [-7.6, 9.4], [-9.9, 3.8]];
+export const JAW = pts`
+  -10.4,-4 -9.6,-11 0,-15 9.6,-11 10.6,-3.5 10.3,3.8 8.6,9.2 4.6,13 0.8,13.8 -3.4,13 -7.6,9.4 -9.9,3.8
+`;
 
 interface Look {
   skin: Tone;
@@ -195,20 +210,20 @@ export type Feeling = 'joy' | 'gasp' | 'shout' | 'smile';
 function features(p: Pen, o: Look, feeling: Feeling, open: number, wet = false): void {
   const { skin } = o;
   const { man } = o;
-  if (o.bearded) p.shape([[13, -6], [13, 2], [8, 3], [8, -9]], skin[2], false);
+  if (o.bearded) p.patch(pts`13,-6 13,2 8,3 8,-9`, skin[2]);
   else if (man) {
     // A trace of stubble, then the shade down one side.
-    p.shape([[-13, 3], [-8.4, 5.4], [-5.6, 8.6], [-4.4, 5], [0.8, 4], [6, 5], [7, 8.6], [9, 5.4], [14, 3], [14, 18], [-13, 18]], blend(skin[1], '#3a3058', 0.1), false);
-    p.shape([[13, -6], [13, 17], [2, 17], [5.6, 13.4], [7.6, 9], [8, 3], [8, -9]], skin[2], false);
-  } else p.shape([[10.5, -5], [9.9, 3.6], [6.8, 9.6], [1.2, 13], [-3, 11.8], [2.6, 10], [6.4, 5], [7.6, -2], [8, -9]], skin[2], false);
-  p.shape([[-9.4, -5], [-8.6, -9], [-7, -8], [-8, -3], [-8.4, 2]], skin[0], false);
+    p.patch(pts`-13,3 -8.4,5.4 -5.6,8.6 -4.4,5 0.8,4 6,5 7,8.6 9,5.4 14,3 14,18 -13,18`, blend(skin[1], '#3a3058', 0.1));
+    p.patch(pts`13,-6 13,17 2,17 5.6,13.4 7.6,9 8,3 8,-9`, skin[2]);
+  } else p.patch(pts`10.5,-5 9.9,3.6 6.8,9.6 1.2,13 -3,11.8 2.6,10 6.4,5 7.6,-2 8,-9`, skin[2]);
+  p.patch(pts`-9.4,-5 -8.6,-9 -7,-8 -8,-3 -8.4,2`, skin[0]);
   if (!man) for (const s of [-1, 1]) {
     p.oval(s * 6.4 + 0.5, 4.2, 2.5, 1.4, blend(skin[1], '#f0506a', 0.4));
     p.rect(s * 6.4 - 0.5, 3.6, 0.7, 0.5, blend(skin[1], '#ffd0c8', 0.6));
   }
   // The nose: a lit ridge, its shade and the tip.
-  p.stroke([[1.6, -2.4], [2.6, 1.4], [2.9, 3]], 0.9, skin[2]);
-  p.stroke([[2.8, 3.4], [1.4, 4], [-0.2, 3.3]], 0.8, blend(skin[2], '#4a1530', 0.35));
+  p.stroke(pts`1.6,-2.4 2.6,1.4 2.9,3`, 0.9, skin[2]);
+  p.stroke(pts`2.8,3.4 1.4,4 -0.2,3.3`, 0.8, blend(skin[2], '#4a1530', 0.35));
   if (man) for (const x of [-1.2, 3.6]) p.dot(x, 3.2, 0.8, skin[2]);
   p.stroke([[0.6, -2], [1, 1.4]], 0.7, skin[0]);
 
@@ -246,7 +261,7 @@ function mouth(p: Pen, o: Look, feeling: Feeling, open: number): void {
   if (feeling === 'gasp') {
     // Both lips pulled together, too full to speak.
     const m: P[] = [[-1.8, 6.4], [0.8, 5.7], [3.4, 6.4], [3.9, 8.2], [2.6, 9.7 + drop * 0.4], [0.8, 10.2 + drop * 0.4], [-1.2, 9.7 + drop * 0.4], [-2.3, 8.2]];
-    p.shape(m, '#5a1436', false);
+    p.patch(m, '#5a1436');
     p.within(m, () => {
       p.rect(-3, 5, 8, 1.9, '#fffaf2');
       p.oval(0.8, 10.4 + drop * 0.4, 2, 1.4, '#f0607a');
@@ -256,7 +271,7 @@ function mouth(p: Pen, o: Look, feeling: Feeling, open: number): void {
   }
   const w = feeling === 'smile' ? 0.8 : 1;
   const m: P[] = [[-5 * w + 0.6, 5.3], [-2, 6], [0.8, 6.2], [3.6, 6], [6 * w + 0.2, 5.1], [5 * w, 8 + drop * 0.7], [2.8, 9.6 + drop], [0.4, 10 + drop], [-2, 9.4 + drop], [-4 * w, 7.8 + drop * 0.6]];
-  p.shape(m, '#5a1436', false);
+  p.patch(m, '#5a1436');
   p.within(m, () => {
     p.oval(1, 10.6 + drop, 3.2, 2.1, '#f0607a');
     p.oval(0.6, 10 + drop, 1.6, 0.8, '#ff96a4');
@@ -269,8 +284,8 @@ function mouth(p: Pen, o: Look, feeling: Feeling, open: number): void {
 
 export const ears = (p: Pen, skin: Tone): void => {
   for (const s of [-1, 1]) {
-    p.shape([[s * 9.6, -3.6], [s * 11.6, -4], [s * 12.4, -1.4], [s * 11.4, 2], [s * 9.4, 2.6]], s < 0 ? skin[1] : skin[2]);
-    p.stroke([[s * 10.6, -2.4], [s * 11.2, -0.8], [s * 10.4, 0.6]], 0.6, s < 0 ? skin[2] : blend(skin[2], INK, 0.4));
+    p.shape(mirror(pts`9.6,-3.6 11.6,-4 12.4,-1.4 11.4,2 9.4,2.6`, s), s < 0 ? skin[1] : skin[2]);
+    p.stroke(mirror(pts`10.6,-2.4 11.2,-0.8 10.4,0.6`, s), 0.6, s < 0 ? skin[2] : blend(skin[2], INK, 0.4));
   }
 };
 export const hoops = (p: Pen, c: string): void => {
@@ -281,7 +296,7 @@ export const hoops = (p: Pen, c: string): void => {
   }
 };
 /** Locks that follow the hair, darker and lighter by turns. */
-export const locks = (p: Pen, lines: readonly (readonly P[])[], t: Tone, wide = 0.6): void => lines.forEach((l, i) => p.stroke(l, wide, i % 3 === 2 ? t[0] : t[2]));
+export const locks = (p: Pen, lines: readonly Path[], t: Tone, wide = 0.6): void => lines.forEach((l, i) => p.stroke(l, wide, i % 3 === 2 ? t[0] : t[2]));
 
 /** Round shades with the sunset in them. */
 export function shades(p: Pen, glass: string, glow: string): void {
@@ -297,8 +312,8 @@ export function shades(p: Pen, glass: string, glow: string): void {
 
 /** A band with flowers in the hair. */
 function blossoms(p: Pen): void {
-  p.stroke([[-11.4, -9.4], [-6, -13.2], [0, -14.4], [6, -13.2], [11.6, -9.4]], 2.6, INK);
-  p.stroke([[-11.2, -9.4], [-6, -13.2], [0, -14.4], [6, -13.2], [11.4, -9.4]], 1.6, '#ffd63d');
+  p.stroke(pts`-11.4,-9.4 -6,-13.2 0,-14.4 6,-13.2 11.6,-9.4`, 2.6, INK);
+  p.stroke(pts`-11.2,-9.4 -6,-13.2 0,-14.4 6,-13.2 11.4,-9.4`, 1.6, '#ffd63d');
   for (const [fx, fy, c] of [[-8.6, -12.4, '#fff4dc'], [-4.4, -14.8, '#ff77a8'], [0.2, -15.6, '#fff4dc'], [4.8, -14.8, '#8fd8ff'], [9, -12.4, '#fff4dc']] as const) {
     p.dot(fx, fy, 2.4, INK);
     for (let k = 0; k < 5; k++) p.dot(fx + Math.cos(k * 1.257) * 1.1, fy + Math.sin(k * 1.257) * 1.1, 0.9, c);
@@ -306,12 +321,12 @@ function blossoms(p: Pen): void {
   }
 }
 
-const NECK: P[] = [[-4.6, 7], [4.8, 7], [5, 16], [8, 19], [-8, 19], [-4.8, 16]];
+const NECK = pts`-4.6,7 4.8,7 5,16 8,19 -8,19 -4.8,16`;
 export const neck = (p: Pen, skin: Tone): void => {
-  p.shape(NECK, skin[1], false);
-  p.stroke([[-4.9, 8], [-5.1, 15.4], [-7.6, 18]], 0.62, INK);
-  p.stroke([[5.1, 8], [5.3, 15.4], [7.8, 18]], 0.62, INK);
-  p.within(NECK, () => p.shape([[-6, 8], [6, 8], [6, 15], [2, 17], [-5, 13]], skin[2], false));
+  p.patch(NECK, skin[1]);
+  p.stroke(pts`-4.9,8 -5.1,15.4 -7.6,18`, 0.62, INK);
+  p.stroke(pts`5.1,8 5.3,15.4 7.8,18`, 0.62, INK);
+  p.within(NECK, () => p.patch(pts`-6,8 6,8 6,15 2,17 -5,13`, skin[2]));
 };
 
 // ---- The two on the festival field ----
@@ -331,8 +346,8 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
     const back: P[] = [[-10, -12], [0, -17], [10, -12], [14, -2], [15, 9], [17 - t, 21], [11 - t, 27], [4, 24], [-4, 24], [-11 - t, 27], [-17 - t, 20], [-15, 8], [-14, -2]];
     head.shape(back, AUBURN[1]);
     head.within(back, () => {
-      head.shape([[9, -10], [15, 0], [18, 22], [9, 28], [10, 8]], AUBURN[2], false);
-      locks(head, [[[-13, 0], [-14, 12], [-11 - t, 24]], [[-11, 4], [-10, 14], [-6, 24]], [[-14, 6], [-15.5, 14], [-14 - t, 22]], [[12, 0], [13, 12], [11 - t, 24]], [[14, 6], [15, 14], [15 - t, 22]]], AUBURN);
+      head.patch(pts`9,-10 15,0 18,22 9,28 10,8`, AUBURN[2]);
+      locks(head, [[[-13, 0], [-14, 12], [-11 - t, 24]], pts`-11,4 -10,14 -6,24`, [[-14, 6], [-15.5, 14], [-14 - t, 22]], [[12, 0], [13, 12], [11 - t, 24]], [[14, 6], [15, 14], [15 - t, 22]]], AUBURN);
     });
     // Arms, each one piece from the shoulder to the hand.
     p.limb([[-8, -27], [-15, -39], [-21 + t * 1.6, -66]], [7.6, 6.4, 4.6], GIRL.skin, 'hand', 1);
@@ -343,21 +358,24 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
       p.stroke([[bx - 2.1, -62 + k * 1.7], [bx + 2.1, -62 + k * 1.7 + s * -0.6]], 1, c);
     }
     const waist = new Pen(p.g, p.x, p.y, u);
-    waist.shape([[-9, -6], [-8.4, -16], [8.6, -16], [9.4, -6], [9, 14], [-9, 14]], GIRL.skin[1]);
-    waist.shape([[5, -16], [8.6, -16], [9.4, -6], [9, 3], [6, 3], [6.6, -7]], GIRL.skin[2], false);
+    waist.shape(pts`-9,-6 -8.4,-16 8.6,-16 9.4,-6 9,14 -9,14`, GIRL.skin[1]);
+    waist.patch(pts`5,-16 8.6,-16 9.4,-6 9,3 6,3 6.6,-7`, GIRL.skin[2]);
     waist.stroke([[0.4, -7], [0.6, -5.8]], 0.8, GIRL.skin[2]);
     neck(new Pen(p.g, head.x - t * 0.2 * u, head.y, u), GIRL.skin);
     // A knotted top.
-    const top: P[] = [[-11, -27], [-6, -32], [-3.6, -27], [0, -25.4], [3.8, -27], [6.4, -32], [11.4, -27], [10.2, -20], [10, -14], [2.4, -12.6], [0, -10], [-2.2, -12.6], [-9.6, -14], [-9.8, -20]].map(([a, b]) => [a! + t * 0.35 * (-b! / 30), b!] as P);
+    const top = pts`
+      -11,-27 -6,-32 -3.6,-27 0,-25.4 3.8,-27 6.4,-32 11.4,-27 10.2,-20 10,-14 2.4,-12.6 0,-10 -2.2,-12.6
+      -9.6,-14 -9.8,-20
+    `.map(([a, b]) => [a! + t * 0.35 * (-b! / 30), b!] as P);
     p.shape(top, BLUSH[1]);
     p.within(top, () => {
-      p.shape([[5, -32], [12, -28], [11, -13], [4, -12], [7, -20]], BLUSH[2], false);
-      p.stroke([[-9, -26], [-8.4, -20], [-8.4, -15]], 1.2, BLUSH[0]);
+      p.patch(pts`5,-32 12,-28 11,-13 4,-12 7,-20`, BLUSH[2]);
+      p.stroke(pts`-9,-26 -8.4,-20 -8.4,-15`, 1.2, BLUSH[0]);
       p.stroke([[-6, -15], [-1, -18]], 0.7, BLUSH[2]);
       p.stroke([[6, -15], [1.4, -18]], 0.7, blend(BLUSH[2], INK, 0.3));
-      for (const [sx, sy] of [[-5, -23], [1, -21], [5, -24], [-2, -17], [6.5, -18]] as const) p.dot(sx, sy, 0.8, '#fff4dc');
+      for (const [sx, sy] of pts`-5,-23 1,-21 5,-24 -2,-17 6.5,-18`) p.dot(sx, sy, 0.8, '#fff4dc');
     });
-    p.stroke([[-5.4, -30.6], [-2, -26.6], [0.6, -25.8], [3, -26.8], [5.8, -30.6]], 0.6, '#ffd63d');
+    p.stroke(pts`-5.4,-30.6 -2,-26.6 0.6,-25.8 3,-26.8 5.8,-30.6`, 0.6, '#ffd63d');
     p.dot(0.6 + t * 0.2, -24.8, 1.1, '#ffd63d');
 
     ears(head, GIRL.skin);
@@ -365,20 +383,26 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
     head.within(FACE, () => features(head, GIRL, 'joy', open));
     hoops(head, '#ffd63d');
     // Her fringe parts in the middle, under a band with flowers.
-    const fringe: readonly P[][] = [[[0, -15.6], [-7, -14.6], [-11.6, -9], [-12.4, 0], [-11, 6], [-10.2, 0], [-8.6, -5.4], [-4, -8.8], [0.6, -11.6]], [[0, -15.6], [7, -14.6], [11.8, -9], [12.6, 0], [11.2, 6], [10.4, 0], [8.8, -5.4], [4.6, -8.8], [0.4, -11.6]]];
+    const fringe = paths`
+      0,-15.6 -7,-14.6 -11.6,-9 -12.4,0 -11,6 -10.2,0 -8.6,-5.4 -4,-8.8 0.6,-11.6 | 0,-15.6 7,-14.6
+      11.8,-9 12.6,0 11.2,6 10.4,0 8.8,-5.4 4.6,-8.8 0.4,-11.6
+    `;
     head.joined(fringe, AUBURN[1]);
-    locks(head, [[[-1, -13.6], [-7, -11], [-10.6, -4]], [[2, -13.4], [8, -10.6], [11, -4]], [[-2, -14.4], [-8, -12.4], [-11.4, -5]], [[-10.8, -3], [-11.4, 3]], [[11, -3], [11.6, 3]]], AUBURN);
+    locks(head, paths`
+      -1,-13.6 -7,-11 -10.6,-4 | 2,-13.4 8,-10.6 11,-4 | -2,-14.4 -8,-12.4 -11.4,-5 | -10.8,-3 -11.4,3 |
+      11,-3 11.6,3
+    `, AUBURN);
     blossoms(head);
 
     // The friend below: shoulders first, then her legs over them, then the head in front of her.
     // The shoulders sit well under his chin, so there is a neck between the two.
     const low = new Pen(p.g, p.x, p.y + 11 * u, u);
-    const sit = [[-31, 90], [-31, 50], [-30, 24], [-27, 12], [-18, 6], [-7, 3], [7, 3], [18, 6], [27, 12], [30, 24], [31, 50], [31, 90]] as P[];
+    const sit = pts`-31,90 -31,50 -30,24 -27,12 -18,6 -7,3 7,3 18,6 27,12 30,24 31,50 31,90`;
     low.shape(sit, TEAL[1]);
     low.within(sit, () => {
-      low.shape([[22, 6], [33, 14], [33, 90], [23, 90], [25, 30]], TEAL[2], false);
-      low.stroke([[-28.4, 60], [-27.6, 26], [-24, 14]], 1.6, TEAL[0]);
-      low.stroke([[-22, 60], [-22.6, 38], [-24, 30]], 0.8, TEAL[2]);
+      low.patch(pts`22,6 33,14 33,90 23,90 25,30`, TEAL[2]);
+      low.stroke(pts`-28.4,60 -27.6,26 -24,14`, 1.6, TEAL[0]);
+      low.stroke(pts`-22,60 -22.6,38 -24,30`, 0.8, TEAL[2]);
       // A big print on the front.
       low.dot(0, 32, 9, '#ffd63d');
       for (let k = 0; k < 4; k++) low.rect(-10, 33 + k * 2.4, 20, 0.7 + k * 0.3, TEAL[1]);
@@ -388,7 +412,7 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
       }
     });
     for (const s of [-1, 1]) {
-      const leg: P[] = [[s * 4, -6], [s * 12.6, 1.6], [s * 17.6, 13], [s * 17, 30]];
+      const leg = mirror(pts`4,-6 12.6,1.6 17.6,13 17,30`, s);
       // Legs hang down, so their light side is worked out by hand.
       low.limb(leg, [12, 12.4, 10.6, 8.6], s < 0 ? JEANS : [JEANS[0], blend(JEANS[1], JEANS[2], 0.25), JEANS[2]]);
       low.stroke([[s * 12, 6.4], [s * 15.4, 13]], 0.6, JEANS[2]);
@@ -401,7 +425,7 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
       low.rect(s * 18 - 4.6, 38.4, 9.4, 1.8, '#e8475a');
       for (const d of [34.4, 36]) low.rect(s * 17.6 - 1.8, d, 3.6, 0.7, '#8f82b4');
     }
-    low.shape([[-9, -8], [-9, -16], [9, -16], [9, -8], [5, -3], [-5, -3]], JEANS[1]);
+    low.shape(pts`-9,-8 -9,-16 9,-16 9,-8 5,-3 -5,-3`, JEANS[1]);
     low.stroke([[-8.4, -15], [8.4, -15]], 1.6, '#8c503e');
     low.dot(0, -15, 1.3, '#ffd63d');
 
@@ -413,13 +437,13 @@ export function drawPair(g: G, x: number, y: number, u: number, lean: number, op
     pal.shape(JAW, look.skin[1]);
     pal.within(JAW, () => {
       // A short beard round a big smile.
-      pal.shape([[-11, 0], [-8.8, 3], [-6.4, 5.4], [-3.4, 4.2], [0.8, 3.8], [5, 4.2], [7.4, 5], [9, 2.6], [11, 0], [11, 16], [-11, 16]], HAIR[1], false);
+      pal.patch(pts`-11,0 -8.8,3 -6.4,5.4 -3.4,4.2 0.8,3.8 5,4.2 7.4,5 9,2.6 11,0 11,16 -11,16`, HAIR[1]);
       features(pal, look, 'joy', Math.max(0, open - 1));
-      pal.stroke([[-3.4, 4.9], [0.8, 4.4], [5, 4.8]], 0.9, HAIR[1]);
+      pal.stroke(pts`-3.4,4.9 0.8,4.4 5,4.8`, 0.9, HAIR[1]);
     });
     shades(pal, '#ff7a4a', '#ffc24a');
     // Tight curls on top.
-    const crop: P[] = [[-11, -4], [-11.6, -10], [-8, -15.6], [0, -18], [8, -15.6], [11.8, -10], [11, -4], [9.4, -8.4], [4, -10.4], [-4, -10.4], [-9.4, -8.4]];
+    const crop = pts`-11,-4 -11.6,-10 -8,-15.6 0,-18 8,-15.6 11.8,-10 11,-4 9.4,-8.4 4,-10.4 -4,-10.4 -9.4,-8.4`;
     pal.shape(crop, HAIR[1]);
     pal.within(crop, () => {
       for (let i = 0; i < 46; i++) pal.dot(-11 + noise(i) * 22, -17.4 + noise(i + 70) * 11, 0.7, i % 3 ? HAIR[2] : HAIR[0]);
@@ -439,18 +463,21 @@ export function drawTears(g: G, x: number, y: number, u: number, gasp: boolean, 
   figure(g, `tears ${gasp} ${open} ${lift}`, x, y, u, [42, 52, 84, 150], (p) => {
     const head = new Pen(p.g, p.x, p.y, u * k);
     // Hair down the back, then two buns.
-    const back: P[] = [[-11, -12], [0, -17], [11, -12], [14, -2], [14.6, 9], [16, 19], [9, 22], [-9, 22], [-16, 19], [-14.6, 9], [-14, -2]];
+    const back = pts`-11,-12 0,-17 11,-12 14,-2 14.6,9 16,19 9,22 -9,22 -16,19 -14.6,9 -14,-2`;
     head.shape(back, LILAC[1]);
     head.within(back, () => {
-      head.shape([[8, 0], [16, -4], [18, 22], [6, 24]], LILAC[2], false);
-      locks(head, [[[-12.6, 0], [-13, 10], [-14, 19]], [[-11, 6], [-11.4, 13], [-11, 21]], [[-13.6, 4], [-14.4, 12], [-15, 18]], [[12.4, 2], [12.8, 12], [13, 20]], [[14, 4], [14.8, 14], [15, 18]]], LILAC, 0.45);
+      head.patch(pts`8,0 16,-4 18,22 6,24`, LILAC[2]);
+      locks(head, paths`
+        -12.6,0 -13,10 -14,19 | -11,6 -11.4,13 -11,21 | -13.6,4 -14.4,12 -15,18 | 12.4,2 12.8,12 13,20 |
+        14,4 14.8,14 15,18
+      `, LILAC, 0.45);
     });
     for (const s of [-1, 1]) {
       const bx = s * 9.6;
       const bun: P[] = [[bx - 5.6, -17], [bx - 4, -21.6], [bx, -23.2], [bx + 4, -21.6], [bx + 5.6, -17], [bx + 3.6, -13.4], [bx - 3.6, -13.4]];
       head.shape(bun, LILAC[1]);
       head.within(bun, () => {
-        head.shape([[bx + 2, -23], [bx + 7, -17], [bx + 3, -12], [bx + 2.6, -17]], LILAC[2], false);
+        head.patch([[bx + 2, -23], [bx + 7, -17], [bx + 3, -12], [bx + 2.6, -17]], LILAC[2]);
         for (const [r, c] of [[3.6, LILAC[2]], [2.9, LILAC[1]], [1.7, LILAC[2]], [1.1, LILAC[1]]] as const) head.dot(bx - 0.2, -18, r, c);
         head.stroke([[bx - 3.8, -19.4], [bx - 1.6, -21.8], [bx + 0.8, -22]], 0.7, LILAC[0]);
       });
@@ -458,22 +485,22 @@ export function drawTears(g: G, x: number, y: number, u: number, gasp: boolean, 
     }
     // Shoulders and a top with thin straps.
     const { skin } = CRY;
-    const body: P[] = [[-17, 90], [-17, 50], [-18.6, 24], [-14, 18.4], [-6, 16], [6, 16], [14, 18.4], [18.8, 24], [17, 50], [17, 90]];
+    const body = pts`-17,90 -17,50 -18.6,24 -14,18.4 -6,16 6,16 14,18.4 18.8,24 17,50 17,90`;
     head.shape(body, skin[1]);
     head.within(body, () => {
-      head.shape([[11, 16], [20, 22], [18, 60], [13, 60], [15, 28]], skin[2], false);
-      for (const s of [-1, 1]) head.stroke([[s * 9.6, 20.4], [s * 5, 21.4], [s * 1.6, 22.8]], 0.5, skin[2]);
+      head.patch(pts`11,16 20,22 18,60 13,60 15,28`, skin[2]);
+      for (const s of [-1, 1]) head.stroke(mirror(pts`9.6,20.4 5,21.4 1.6,22.8`, s), 0.5, skin[2]);
     });
     neck(head, skin);
     for (const s of [-1, 1]) head.stroke([[s * 9.6, 30], [s * 8.8, 18]], 1.6, INK);
     for (const s of [-1, 1]) head.stroke([[s * 9.6, 30], [s * 8.8, 17.8]], 0.9, GOLD[s < 0 ? 0 : 2]);
-    const vest: P[] = [[-11.6, 90], [-11.8, 50], [-12.6, 32], [-11, 27.4], [-5, 29], [0, 30], [5, 29], [11, 27.4], [12.8, 32], [11.8, 50], [11.6, 90]];
+    const vest = pts`-11.6,90 -11.8,50 -12.6,32 -11,27.4 -5,29 0,30 5,29 11,27.4 12.8,32 11.8,50 11.6,90`;
     head.shape(vest, GOLD[1]);
     head.within(vest, () => {
-      head.shape([[8, 27], [14, 28], [13, 60], [8.6, 60], [10, 38]], GOLD[2], false);
+      head.patch(pts`8,27 14,28 13,60 8.6,60 10,38`, GOLD[2]);
       for (let j = 0; j < 12; j++) for (let i = -3; i <= 3; i++) head.dot(i * 3.8 + (j % 2) * 1.9, 32 + j * 3.4, 0.8, j % 2 ? '#fff4dc' : '#ff77a8');
     });
-    head.stroke([[-5.6, 17.6], [-2.4, 22], [0.4, 23.4], [3.2, 22], [6, 17.6]], 0.45, '#ffd63d');
+    head.stroke(pts`-5.6,17.6 -2.4,22 0.4,23.4 3.2,22 6,17.6`, 0.45, '#ffd63d');
     head.dot(0.4, 24.2, 1.1, '#35e8c8');
     head.rect(0, 23.6, 0.5, 0.5, '#ffffff');
 
@@ -483,17 +510,23 @@ export function drawTears(g: G, x: number, y: number, u: number, gasp: boolean, 
       features(head, CRY, gasp ? 'gasp' : 'joy', open, true);
     });
     hoops(head, '#ffd63d');
-    const fringe: P[] = [[-11.4, -4], [-12.4, -10], [-8, -16], [0, -18], [8.4, -16], [12.6, -10], [11.6, -3], [10, -7.4], [6.4, -10.4], [1, -11.2], [-3, -9.6], [-7, -6.6], [-10, -5.4]];
+    const fringe = pts`
+      -11.4,-4 -12.4,-10 -8,-16 0,-18 8.4,-16 12.6,-10 11.6,-3 10,-7.4 6.4,-10.4 1,-11.2 -3,-9.6 -7,-6.6
+      -10,-5.4
+    `;
     head.shape(fringe, LILAC[1]);
     head.within(fringe, () => {
-      head.shape([[6, -18], [14, -12], [12, -2], [9, -8], [4, -11]], LILAC[2], false);
-      locks(head, [[[3, -16.4], [-3, -13.4], [-9.4, -6]], [[4, -15], [-1, -12.4], [-5.4, -8.4]], [[1, -17], [-6, -14.4], [-11, -7.4]], [[4.4, -16.4], [8.6, -13], [11, -6]], [[4.6, -14.4], [7.6, -12], [9.6, -8.4]]], LILAC, 0.45);
-      head.stroke([[-9.4, -12.6], [-5, -15.4], [0.4, -16.4]], 0.9, LILAC[0]);
+      head.patch(pts`6,-18 14,-12 12,-2 9,-8 4,-11`, LILAC[2]);
+      locks(head, paths`
+        3,-16.4 -3,-13.4 -9.4,-6 | 4,-15 -1,-12.4 -5.4,-8.4 | 1,-17 -6,-14.4 -11,-7.4 | 4.4,-16.4 8.6,-13
+        11,-6 | 4.6,-14.4 7.6,-12 9.6,-8.4
+      `, LILAC, 0.45);
+      head.stroke(pts`-9.4,-12.6 -5,-15.4 0.4,-16.4`, 0.9, LILAC[0]);
     });
     for (const s of [-1, 1]) {
-      const lock: P[] = [[s * 10.4, -7], [s * 12.4, -5], [s * 13, 4], [s * 12, 12], [s * 13.4, 16], [s * 10.6, 13], [s * 10.8, 4]];
+      const lock = mirror(pts`10.4,-7 12.4,-5 13,4 12,12 13.4,16 10.6,13 10.8,4`, s);
       head.shape(lock, s < 0 ? LILAC[1] : LILAC[2]);
-      head.stroke([[s * 11.6, -4], [s * 12, 4], [s * 11.4, 11]], 0.4, s < 0 ? LILAC[0] : LILAC[1]);
+      head.stroke(mirror(pts`11.6,-4 12,4 11.4,11`, s), 0.4, s < 0 ? LILAC[0] : LILAC[1]);
     }
     // Hands up by her face, arms in one piece.
     for (const s of [-1, 1]) {
@@ -545,7 +578,7 @@ export function plait(p: Pen, x: number, y: number, hair: Tone): void {
 }
 
 /** One thick lock, with rings of shade round it. */
-export function rope(p: Pen, line: readonly P[], hair: Tone): void {
+export function rope(p: Pen, line: Path, hair: Tone): void {
   p.stroke(line, 4, INK);
   p.stroke(line, 2.8, hair[1]);
   const all = curve(line, false, 7);
@@ -556,14 +589,14 @@ export function rope(p: Pen, line: readonly P[], hair: Tone): void {
 const RED = tone('#e8475a', '#a92c5a', '#ff9a94');
 /** A cap from behind. */
 export function domeBack(p: Pen, hair: Tone, hat: Tone = RED): void {
-  const dome: P[] = [[-11.6, -3], [-11, -10.4], [-6, -16], [0, -17.6], [6, -16], [11.2, -10.4], [11.8, -3], [0, -1.4]];
+  const dome = pts`-11.6,-3 -11,-10.4 -6,-16 0,-17.6 6,-16 11.2,-10.4 11.8,-3 0,-1.4`;
   p.shape(dome, hat[1]);
   p.within(dome, () => {
-    p.shape([[5, -18], [13, -12], [12, 0], [6, 0], [8, -8]], hat[2], false);
-    p.stroke([[0, -18], [0.4, -10], [0, -1]], 0.6, hat[2]);
-    p.stroke([[-8.6, -9], [-5.6, -13.4], [-2, -15.4]], 1.2, hat[0]);
+    p.patch(pts`5,-18 13,-12 12,0 6,0 8,-8`, hat[2]);
+    p.stroke(pts`0,-18 0.4,-10 0,-1`, 0.6, hat[2]);
+    p.stroke(pts`-8.6,-9 -5.6,-13.4 -2,-15.4`, 1.2, hat[0]);
   });
-  p.shape([[-4, -5], [4, -5], [3.4, -1.8], [-3.4, -1.8]], blend(hair[1], INK, 0.3));
+  p.shape(pts`-4,-5 4,-5 3.4,-1.8 -3.4,-1.8`, blend(hair[1], INK, 0.3));
   p.dot(0, -17.6, 1.2, hat[0]);
 }
 
@@ -575,23 +608,23 @@ export function backOfHead(p: Pen, { hair, cut, skin, tattoo }: Pick<Back, 'hair
       p.stroke([[v * 2, -14.4], [v * wide * 0.92, from], [v * wide, to - noise(i) * 3]], 0.55, i % 3 === 1 ? hair[0] : hair[2]);
     }
   };
-  const mass = (points: P[], inside: () => void) => {
+  const mass = (points: Path, inside: () => void) => {
     p.shape(points, hair[1]);
     p.within(points, () => {
-      p.shape([[6, -16], [16, -10], [18, 30], [8, 30], [9.6, 4]], hair[2], false);
+      p.patch(pts`6,-16 16,-10 18,30 8,30 9.6,4`, hair[2]);
       inside();
       // Light across the crown.
-      p.stroke([[-8.4, -7], [-5.6, -11.4], [-1, -13.4]], 1.3, hair[0]);
+      p.stroke(pts`-8.4,-7 -5.6,-11.4 -1,-13.4`, 1.3, hair[0]);
     });
   };
   if (cut !== 'long' && cut !== 'bob') ears(p, [skin[0], skin[1], skin[2]]);
-  if (cut === 'long') mass([[-10.6, -8], [-6, -14.4], [0, -16], [6, -14.4], [10.8, -8], [12, 4], [13, 17], [10, 25], [3, 27], [-4, 26], [-11, 25], [-13, 16], [-12, 4]], () => strands(9, 4, 25, 12));
-  else if (cut === 'bob') mass([[-10.8, -8], [-6, -14.6], [0, -16.2], [6, -14.6], [11, -8], [13, 3], [13, 11], [7, 12.4], [0, 11.4], [-7, 12.4], [-13, 11], [-13, 3]], () => strands(9, 0, 12, 12.4));
+  if (cut === 'long') mass(pts`-10.6,-8 -6,-14.4 0,-16 6,-14.4 10.8,-8 12,4 13,17 10,25 3,27 -4,26 -11,25 -13,16 -12,4`, () => strands(9, 4, 25, 12));
+  else if (cut === 'bob') mass(pts`-10.8,-8 -6,-14.6 0,-16.2 6,-14.6 11,-8 13,3 13,11 7,12.4 0,11.4 -7,12.4 -13,11 -13,3`, () => strands(9, 0, 12, 12.4));
   else if (cut === 'afro') {
-    const round: P[] = [[-12, 5], [-15.6, -3], [-14, -12], [-7.6, -18.6], [0, -20.4], [7.8, -18.6], [14.2, -12], [15.8, -3], [12.2, 5], [6, 8.6], [-6, 8.6]];
+    const round = pts`-12,5 -15.6,-3 -14,-12 -7.6,-18.6 0,-20.4 7.8,-18.6 14.2,-12 15.8,-3 12.2,5 6,8.6 -6,8.6`;
     p.shape(round, hair[1]);
     p.within(round, () => {
-      p.shape([[6, -20], [17, -10], [16, 8], [5, 10], [11, -4]], hair[2], false);
+      p.patch(pts`6,-20 17,-10 16,8 5,10 11,-4`, hair[2]);
       for (let i = 0; i < 90; i++) {
         const cx = -15 + noise(i) * 30;
         const cy = -20 + noise(i + 200) * 28;
@@ -599,62 +632,74 @@ export function backOfHead(p: Pen, { hair, cut, skin, tattoo }: Pick<Back, 'hair
       }
     });
   } else {
-    const skull: P[] = [[-10.6, -6], [-6, -14], [0, -16], [6, -14], [10.8, -6], [10, 4], [6, 9], [0, 10], [-6, 9], [-10, 4]];
+    const skull = pts`-10.6,-6 -6,-14 0,-16 6,-14 10.8,-6 10,4 6,9 0,10 -6,9 -10,4`;
     if (cut === 'bald' || cut === 'mohawk') {
       p.shape(skull, skin[1]);
       p.within(skull, () => {
-        p.shape([[5, -16], [13, -10], [12, 10], [4, 11], [7.6, -2]], skin[2], false);
+        p.patch(pts`5,-16 13,-10 12,10 4,11 7.6,-2`, skin[2]);
         if (cut === 'mohawk') for (let i = 0; i < 60; i++) p.rect(-10 + noise(i) * 20, -13 + noise(i + 100) * 17, 0.6, 0.6, blend(skin[2], INK, 0.35));
-        else p.stroke([[-7.4, -7], [-5, -11.6], [-1.4, -13.4]], 1.3, skin[0]);
+        else p.stroke(pts`-7.4,-7 -5,-11.6 -1.4,-13.4`, 1.3, skin[0]);
         if (tattoo) {
           // An eye that watches your back.
-          p.stroke([[-5, -3], [0, -6.6], [5, -3], [0, 0], [-5, -3]], 0.8, TATTOO);
+          p.stroke(pts`-5,-3 0,-6.6 5,-3 0,0 -5,-3`, 0.8, TATTOO);
           p.dot(0, -3.2, 1.6, TATTOO);
           for (const k of [-3.4, 0, 3.4]) p.stroke([[k, 1.6], [k * 1.2, 4]], 0.7, TATTOO);
         }
-        p.stroke([[-4, 7.4], [0, 8], [4, 7.4]], 0.7, blend(skin[2], INK, 0.25));
+        p.stroke(pts`-4,7.4 0,8 4,7.4`, 0.7, blend(skin[2], INK, 0.25));
       });
       if (cut === 'mohawk') {
-        const strip: P[] = [[-3, 9], [-4, -4], [-5.6, -14], [-8, -22], [-3.6, -20.6], [-2.8, -27], [0.4, -22], [3.4, -27], [4.2, -20.6], [8.4, -22.4], [5.8, -14], [4.2, -4], [3, 9], [0, 11]];
-        p.shape(strip, hair[1], true, false);
-        p.shape([[2, -22], [7, -20], [5.4, -13], [3.8, -4], [2.4, 9], [0.8, 8]], hair[2], false, false);
-        for (const [a, b] of [[[-6.4, -20], [-1.6, -4]], [[-2.4, -24], [-0.6, -8]], [[-3, -8], [-1.6, 6]]] as const) p.stroke([a, b], 0.8, hair[0]);
+        const strip = pts`
+          -3,9 -4,-4 -5.6,-14 -8,-22 -3.6,-20.6 -2.8,-27 0.4,-22 3.4,-27 4.2,-20.6 8.4,-22.4 5.8,-14
+          4.2,-4 3,9 0,11
+        `;
+        p.shape(strip, hair[1], 'sharp');
+        p.patch(pts`2,-22 7,-20 5.4,-13 3.8,-4 2.4,9 0.8,8`, hair[2], 'sharp');
+        for (const [a, b] of paths`-6.4,-20 -1.6,-4 | -2.4,-24 -0.6,-8 | -3,-8 -1.6,6`) p.stroke([a, b], 0.8, hair[0]);
       }
     } else if (cut === 'curls') {
-      const mop: P[] = [[-11.4, 1], [-13.8, -5], [-13.4, -12], [-9, -17.6], [-3, -19], [3, -19.4], [9.4, -17.6], [13.8, -12], [14, -5], [11.6, 1], [8, 5.6], [3, 4.6], [-3, 5.6], [-8, 4.6]];
+      const mop = pts`
+        -11.4,1 -13.8,-5 -13.4,-12 -9,-17.6 -3,-19 3,-19.4 9.4,-17.6 13.8,-12 14,-5 11.6,1 8,5.6 3,4.6
+        -3,5.6 -8,4.6
+      `;
       mass(mop, () => {
         for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) {
           const [cx, cy] = [i * 5.4 + (j % 2) * 2.7, -14 + j * 5.2];
           p.stroke([[cx - 2.2, cy + 0.6], [cx - 0.6, cy + 2.2], [cx + 1.8, cy + 1.4], [cx + 2.2, cy - 0.6]], 0.8, hair[2]);
         }
       });
-    } else if (cut === 'mullet') mass([[-10.6, -8], [-6, -14.6], [0, -16.2], [6, -14.6], [10.8, -8], [10.6, 3], [11.4, 12], [9, 19], [5, 16.6], [2, 21], [-2, 17], [-5, 20.4], [-8.6, 17], [-11.2, 11], [-10.4, 3]], () => strands(8, 2, 18, 9.4));
+    } else if (cut === 'mullet') mass(pts`
+      -10.6,-8 -6,-14.6 0,-16.2 6,-14.6 10.8,-8 10.6,3 11.4,12 9,19 5,16.6 2,21 -2,17 -5,20.4 -8.6,17
+      -11.2,11 -10.4,3
+    `, () => strands(8, 2, 18, 9.4));
     else if (cut === 'fade') {
       p.shape(skull, blend(skin[1], hair[1], 0.55));
       p.within(skull, () => {
         for (let i = 0; i < 70; i++) p.rect(-10 + noise(i) * 20, -4 + noise(i + 100) * 12, 0.5, 0.5, hair[1]);
-        p.shape([[-13, -4], [-8, -18], [8, -18], [13, -4], [7, -3], [0, -1.6], [-7, -3]], hair[1], false);
+        p.patch(pts`-13,-4 -8,-18 8,-18 13,-4 7,-3 0,-1.6 -7,-3`, hair[1]);
         for (let i = 0; i < 40; i++) p.dot(-9 + noise(i + 5) * 18, -15 + noise(i + 60) * 11, 0.7, i % 4 ? hair[2] : hair[0]);
       });
     } else if (cut === 'spikes') {
-      const s: P[] = [[-10.8, 2], [-14, -6], [-10.8, -8], [-13.6, -15], [-7.6, -13.6], [-7, -21], [-1.4, -16], [2, -22.4], [5, -15.4], [11.4, -19], [10.2, -11], [15, -8], [11, -4], [11, 3], [6, 8.6], [0, 7.4], [-6, 8.6]];
-      p.shape(s, hair[1], true, false);
+      const s = pts`
+        -10.8,2 -14,-6 -10.8,-8 -13.6,-15 -7.6,-13.6 -7,-21 -1.4,-16 2,-22.4 5,-15.4 11.4,-19 10.2,-11
+        15,-8 11,-4 11,3 6,8.6 0,7.4 -6,8.6
+      `;
+      p.shape(s, hair[1], 'sharp');
       const all = s;
-      p.shape([[6, -14], [14, -9], [11, 3], [6, 8], [7, -4]], hair[2], false);
+      p.patch(pts`6,-14 14,-9 11,3 6,8 7,-4`, hair[2]);
       for (const [a, b] of [[1, [-6, -4]], [3, [-5, -7]], [5, [-3, -8]], [7, [1, -8]], [9, [5, -7]], [11, [6, -4]]] as const) p.stroke([all[a]!, b as unknown as P], 0.7, a < 6 ? hair[0] : hair[2]);
       for (let i = 0; i < 6; i++) p.stroke([[-6 + i * 2.4, 0], [-6.4 + i * 2.5, 7]], 0.6, hair[2]);
     } else mass(skull, () => strands(7, -2, 10, 9.6));
     if (cut === 'buns') for (const s of [-1, 1]) knot(p, s * 8.6, -15.6, hair);
     if (cut === 'bun') {
-      const bun: P[] = [[-6.4, -17], [-4, -22.4], [1, -24], [5.6, -21.4], [6.6, -16.6], [3, -13.4], [-3.4, -13.4]];
+      const bun = pts`-6.4,-17 -4,-22.4 1,-24 5.6,-21.4 6.6,-16.6 3,-13.4 -3.4,-13.4`;
       p.shape(bun, hair[1]);
       p.within(bun, () => {
-        p.shape([[2, -24], [8, -19], [5, -12], [3, -17]], hair[2], false);
-        p.stroke([[-4.6, -17], [-1, -21], [3, -20], [2, -16.4], [-1.4, -16.8]], 0.7, hair[2]);
+        p.patch(pts`2,-24 8,-19 5,-12 3,-17`, hair[2]);
+        p.stroke(pts`-4.6,-17 -1,-21 3,-20 2,-16.4 -1.4,-16.8`, 0.7, hair[2]);
         p.stroke([[-4.2, -19.6], [-1, -22.4]], 0.9, hair[0]);
       });
-      p.stroke([[-3.6, -13.4], [0, -12.6], [3.4, -13.4]], 1.2, '#ffd63d');
-      for (const s of [-1, 1]) p.stroke([[s * 7.4, 6], [s * 8, 10], [s * 7, 12]], 0.5, hair[1]);
+      p.stroke(pts`-3.6,-13.4 0,-12.6 3.4,-13.4`, 1.2, '#ffd63d');
+      for (const s of [-1, 1]) p.stroke(mirror(pts`7.4,6 8,10 7,12`, s), 0.5, hair[1]);
     }
     if (cut === 'braids') for (const s of [-1, 1]) plait(p, s * 7.6, 4, hair);
     if (cut === 'dreads') for (let i = 0; i < 7; i++) {
@@ -665,38 +710,40 @@ export function backOfHead(p: Pen, { hair, cut, skin, tattoo }: Pick<Back, 'hair
   }
 }
 
-const SHOULDERS: P[] = [[-14, 90], [-14, 40], [-14, 14], [-15, 7], [-12.4, 2.4], [-6, -0.6], [0, -1.6], [6, -0.6], [12.4, 2.4], [15, 7], [14, 14], [14, 40], [14, 90]];
+const SHOULDERS = pts`-14,90 -14,40 -14,14 -15,7 -12.4,2.4 -6,-0.6 0,-1.6 6,-0.6 12.4,2.4 15,7 14,14 14,40 14,90`;
 
 /** A back in whatever it wears, hung from between the shoulders at the pen. */
 function back(p: Pen, { top, wear, skin }: Pick<Back, 'top' | 'wear' | 'skin'>): void {
-  const shape: P[] = wear === 'vest' ? [[-12, 90], [-12, 40], [-12, 16], [-9.6, 9], [-9, 0.4], [-5.6, -0.6], [-4, 5], [0, 7], [4, 5], [5.6, -0.6], [9, 0.4], [9.6, 9], [12, 16], [12, 40], [12, 90]] : SHOULDERS;
+  const shape: Path = wear === 'vest' ? pts`
+    -12,90 -12,40 -12,16 -9.6,9 -9,0.4 -5.6,-0.6 -4,5 0,7 4,5 5.6,-0.6 9,0.4 9.6,9 12,16 12,40 12,90
+  ` : SHOULDERS;
   if (wear === 'vest') {
     p.shape(SHOULDERS, skin[1]);
-    p.within(SHOULDERS, () => p.shape([[8, 0], [16, 4], [15, 60], [11, 60], [11.6, 12]], skin[2], false));
+    p.within(SHOULDERS, () => p.patch(pts`8,0 16,4 15,60 11,60 11.6,12`, skin[2]));
   }
   p.shape(shape, top[1]);
   p.within(shape, () => {
     if (wear === 'stripes') for (let d = 4; d < 64; d += 6) p.rect(-16, d, 32, 2.8, '#fdf0dc');
     if (wear === 'jacket') {
-      p.shape([[-16, -4], [16, -4], [15, 8], [0, 10], [-15, 8]], blend(top[1], top[2], 0.45), false);
-      p.stroke([[-15, 8], [0, 10], [15, 8]], 0.7, top[2]);
+      p.patch(pts`-16,-4 16,-4 15,8 0,10 -15,8`, blend(top[1], top[2], 0.45));
+      p.stroke(pts`-15,8 0,10 15,8`, 0.7, top[2]);
       p.dot(0, 22, 6.4, '#fdf0dc');
       p.dot(0, 22, 5.4, '#e8475a');
       p.dot(0, 22, 2, '#fdf0dc');
       p.dot(0, 22, 0.8, INK);
     }
-    p.shape([[8, -2], [17, 4], [17, 90], [9.6, 90], [10.4, 40], [11, 12]], top[2], false);
-    p.stroke([[-12.6, 30], [-13, 10], [-10.6, 4]], 1.1, top[0]);
-    p.stroke([[-4, 60], [-3, 34], [-6, 18]], 0.6, top[2]);
+    p.patch(pts`8,-2 17,4 17,90 9.6,90 10.4,40 11,12`, top[2]);
+    p.stroke(pts`-12.6,30 -13,10 -10.6,4`, 1.1, top[0]);
+    p.stroke(pts`-4,60 -3,34 -6,18`, 0.6, top[2]);
   });
   if (wear === 'hoodie') {
-    const hood: P[] = [[-9.6, 0], [-6, -4], [6, -4], [9.8, 0], [8, 9], [0, 13], [-8, 9]];
+    const hood = pts`-9.6,0 -6,-4 6,-4 9.8,0 8,9 0,13 -8,9`;
     p.shape(hood, top[1]);
     p.within(hood, () => {
-      p.shape([[3, -4], [11, -1], [7, 11], [0, 14], [5, 5]], top[2], false);
-      p.stroke([[-7.4, 1], [-5.6, 7], [-1, 10]], 0.8, top[0]);
+      p.patch(pts`3,-4 11,-1 7,11 0,14 5,5`, top[2]);
+      p.stroke(pts`-7.4,1 -5.6,7 -1,10`, 0.8, top[0]);
     });
-  } else if (wear !== 'vest') p.stroke([[-6, -1], [0, 1.2], [6, -1]], 1.4, top[2]);
+  } else if (wear !== 'vest') p.stroke(pts`-6,-1 0,1.2 6,-1`, 1.4, top[2]);
 }
 
 /**
@@ -712,7 +759,7 @@ export function drawBack(g: G, x: number, y: number, u: number, sway: number, n:
     back(p, who);
     if (up && who.wear !== 'vest') for (const k of [-1, 1]) p.sleeve(...sleeveUp(k, lean, false, 0), who.top);
     const neckAt = new Pen(p.g, p.x + lean * 0.6 * u, p.y - 9 * u, u * 0.82);
-    neckAt.shape([[-4.4, 6], [4.4, 6], [5, 12.4], [0, 14], [-5, 12.4]], who.skin[2]);
+    neckAt.shape(pts`-4.4,6 4.4,6 5,12.4 0,14 -5,12.4`, who.skin[2]);
     backOfHead(new Pen(p.g, p.x + lean * u, p.y - 11 * u, u * 0.82), who);
   });
 }

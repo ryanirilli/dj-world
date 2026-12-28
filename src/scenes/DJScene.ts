@@ -3,7 +3,7 @@ import { closeBooth } from '../art/booth';
 import { keycap } from '../art/gear';
 import { drawDJ, drawWear } from '../art/closeup';
 import { INK, once } from '../art/people';
-import { blend, curve, stroke, type P } from '../art/raster';
+import { blend, curve, pixels, pts, stroke, type P } from '../art/raster';
 import { nameOver, rayScreen, tiles } from '../art/screens';
 import { drawSea, drawSky } from '../art/sky';
 import { cleanName, CREW, dj, lookKey, NAME_LENGTH, PARTS, setDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../core/dj';
@@ -394,17 +394,17 @@ export class DJScene implements Scene {
     rect(g, r.x + 1, y + h - 5, r.w - 2, 4, dark);
     rect(g, r.x + 2, y + 2, r.w - 4, 1, light);
     rect(g, r.x + 2, y + 2, 1, 4, light);
-    if (chosen) for (const [dx, dy] of [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]] as const) {
+    if (chosen) for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) {
       rect(g, r.x + (r.w >> 1) + dx - 1, y + (h >> 1) + dy - 2, 3, 4, INK);
     }
-    if (chosen) for (const [dx, dy] of [[-3, 0], [-2, 1], [-1, 2], [0, 1], [1, 0], [2, -1], [3, -2]] as const) rect(g, r.x + (r.w >> 1) + dx, y + (h >> 1) + dy - 1, 1, 2, '#ffffff');
+    if (chosen) for (const [dx, dy] of pts`-3,0 -2,1 -1,2 0,1 1,0 2,-1 3,-2`) rect(g, r.x + (r.w >> 1) + dx, y + (h >> 1) + dy - 1, 1, 2, '#ffffff');
   }
 }
 
 function dice(g: G, x: number, y: number, n: 3 | 5): void {
   box(g, x - 6, y - 6, 13, 13, '#fff8ec', INK);
   rect(g, x - 5, y + 4, 11, 2, '#d8cbe0');
-  const dots: P[] = [[0, 0], [-3, -3], [3, 3], [3, -3], [-3, 3]];
+  const dots = pts`0,0 -3,-3 3,3 3,-3 -3,3`;
   for (const [dx, dy] of dots.slice(0, n)) rect(g, x + dx - 0.5, y + dy - 0.5, 2, 2, '#e0304a');
 }
 
@@ -440,13 +440,42 @@ function tabIcon(g: G, id: Tab['id'], x: number, y: number, on: boolean): void {
     disc(g, x, y, 2, INK);
     rect(g, x - 2, y - 2, 1, 1, '#ffffff');
   } else if (id === 'mouth') {
-    const lips = ['...KKK..KKK...', '..KRRRKKRRRK..', '.KRPRRRRRRRRK.', 'KRRRRRRRRRRRRK', 'KKKKKKKKKKKKKK', 'KRRRRRRRRRRRrK', '.KRRPPPPRRRrK.', '..KRRRRRRrrK..', '...KKKKKKKK...'];
+    const lips = pixels`
+      ...KKK..KKK...
+      ..KRRRKKRRRK..
+      .KRPRRRRRRRRK.
+      KRRRRRRRRRRRRK
+      KKKKKKKKKKKKKK
+      KRRRRRRRRRRRrK
+      .KRRPPPPRRRrK.
+      ..KRRRRRRrrK..
+      ...KKKKKKKK...
+    `;
     paint(g, lips, x - 7, y - 4, { K: INK, R: '#ff3a5c', r: '#b8204a', P: '#ffb0b4' });
   } else if (id === 'beard') {
-    const tache = ['....KKKK..KKKK....', 'KK.KHHHHKKHHHHK.KK', 'KHKHHLHHHHHLHHHKHK', 'KHHHHHHHHHHHHHHHHK', '.KHHHHHKKHHHHHHHK.', '..KKKKK..KKKKKKK..'];
+    const tache = pixels`
+      ....KKKK..KKKK....
+      KK.KHHHHKKHHHHK.KK
+      KHKHHLHHHHHLHHHKHK
+      KHHHHHHHHHHHHHHHHK
+      .KHHHHHKKHHHHHHHK.
+      ..KKKKK..KKKKKKK..
+    `;
     paint(g, tache, x - 9, y - 4, { K: INK, H: '#c4703c', L: '#f0a86a' });
   } else if (id === 'outfit') {
-    const shirt = ['..KKKK...KKKK..', '.KBBBWKKKWBBBK.', 'KBBBBWWWWWBBBBK', 'KBBKBBWWWBBKBbK', 'KBBKBBBWBBBKBbK', 'KBBKBBBWBBBKBbK', '.KKKBBBWBBBKKK.', '...KBBBWBBbK...', '...KBBBWBBbK...', '...KBBBWBBbK...', '...KKKKKKKKK...'];
+    const shirt = pixels`
+      ..KKKK...KKKK..
+      .KBBBWKKKWBBBK.
+      KBBBBWWWWWBBBBK
+      KBBKBBWWWBBKBbK
+      KBBKBBBWBBBKBbK
+      KBBKBBBWBBBKBbK
+      .KKKBBBWBBBKKK.
+      ...KBBBWBBbK...
+      ...KBBBWBBbK...
+      ...KBBBWBBbK...
+      ...KKKKKKKKK...
+    `;
     paint(g, shirt, x - 7, y - 5, { K: INK, B: '#ff5a6e', b: '#a82850', W: '#fff4e0' });
   } else {
     // Shades with a glint.

@@ -136,7 +136,7 @@ export function wrap(s: string, maxWidth: number, o: TextOptions = {}): string[]
 }
 
 /** Turns rows of letters into a picture. Each letter is a colour in `key`; dots are see-through. */
-export function paint(g: G, rows: string[], x: number, y: number, key: Record<string, string>): void {
+export function paint(g: G, rows: readonly string[], x: number, y: number, key: Record<string, string>): void {
   rows.forEach((row, j) => {
     for (let i = 0; i < row.length; i++) {
       const color = key[row[i]!];

@@ -1,3 +1,4 @@
+import { pts } from '../art/raster';
 import { noise } from '../core/math';
 import { drawHero, drawHeroArms, playing } from '../art/people';
 import { drawBooth, sunRecord, sunset } from '../art/props';
@@ -130,7 +131,7 @@ export class TitleScene implements Scene {
     for (const word of ['DJ', 'WORLD']) {
       // A chunky stacked shadow, one step per colour.
       const d = size / 8;
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) text(g, word, cx + dx * 2, y + dy * 2, '#2a1240', { size });
+      for (const [dx, dy] of pts`-1,0 1,0 0,-1 0,1`) text(g, word, cx + dx * 2, y + dy * 2, '#2a1240', { size });
       for (const [n, c] of [[3, '#2a1240'], [2, '#8c2a64'], [1, '#e8475a']] as const) text(g, word, cx + n * d * 0.6, y + n * d * 0.6, c, { size });
       text(g, word, cx, y, C.white, { size });
       // The lower half of the letters takes the colour of the sky.
@@ -148,7 +149,7 @@ export class TitleScene implements Scene {
     }
     y -= Math.round(size * 0.3);
     for (const line of wrap('BEDROOM TO IBIZA', width)) {
-      for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]] as const) text(g, line, cx + dx, y + dy, '#2a1240');
+      for (const [dx, dy] of pts`-1,0 1,0 0,-1 0,1 1,1 2,2`) text(g, line, cx + dx, y + dy, '#2a1240');
       text(g, line, cx, y, '#ffe48c');
       y += 11;
     }
