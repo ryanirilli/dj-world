@@ -1,7 +1,8 @@
+import { mod, noise } from '../core/math';
 import type { Rect } from '../core/View';
 import { box, C, disc, dither, rect, text, textWidth, type G } from '../ui/pixels';
 import { INK, once } from './people';
-import { blend, noise } from './raster';
+import { blend } from './raster';
 
 /** Desks, panels, screens and buttons: everything the player's hands are on. */
 
@@ -106,7 +107,7 @@ export function nameSticker(g: G, x: number, y: number, name: string): number {
 
 /** Stickers a DJ collects. `(x, y)` is the middle. */
 export function sticker(g: G, x: number, y: number, kind: number): void {
-  const k = ((kind % 5) + 5) % 5;
+  const k = mod(kind, 5);
   if (k === 0) {
     disc(g, x, y, 7, '#fff4e0');
     disc(g, x, y, 6, '#ffd63d');

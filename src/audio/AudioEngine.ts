@@ -1,4 +1,4 @@
-import { clamp } from '../core/View';
+import { clamp } from '../core/math';
 import { MediaChannel } from './MediaChannel';
 import { loadTrack, type Track, type TrackSource } from './Track';
 import { blip, hiss, zap } from './synth';

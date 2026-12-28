@@ -1,3 +1,4 @@
+import { approach, clamp, frac, offTheFloor } from '../../core/math';
 import { inCrowd } from '../../art/crowd';
 import { bezel, desk, nameSticker, sticker } from '../../art/gear';
 import { drawFriend, drawHero, drawHeroArms, type Arms, type HeroPose, type Mood } from '../../art/people';
@@ -9,7 +10,7 @@ import { DISCO_LOOP, NEON_SPIN_CYCLE } from '../../audio/tracks';
 import { dj } from '../../core/dj';
 import type { Game } from '../../core/Game';
 import type { Pointer } from '../../core/Scene';
-import { approach, clamp, inside, type Rect } from '../../core/View';
+import { inside, type Rect } from '../../core/View';
 import { Crossfader, FADER_LABEL } from '../../ui/Crossfader';
 import { DeckControl, type DeckId, type Mode } from '../../ui/DeckControl';
 import { box, C, rect, text } from '../../ui/pixels';
@@ -228,7 +229,7 @@ class BeatmatchLevel implements Level {
     const clash = this.fader.blended && !party ? 1 - e : 0;
     // Everyone dances to deck A. When the beats clash, they lose each other's timing.
     const beat = this.beatA + ((i * 0.37) % 1) * clash * 0.6;
-    const up = ((beat % 1) + 1) % 1 < 0.45;
+    const up = offTheFloor(beat);
     const height = this.game.reducedMotion.matches ? 1 : e > 0.6 ? 2 + Math.round(e * 3) : 1;
     const excited = e > 0.62 + (i % 4) * 0.05;
     return {
@@ -247,7 +248,7 @@ class BeatmatchLevel implements Level {
     const deckX = w < 180 ? 32 : 37;
 
     // Speakers fill the edges; friends stand between them and the booth.
-    const kick = this.energy > 0.3 && ((this.beatA % 1) + 1) % 1 < 0.3;
+    const kick = this.energy > 0.3 && frac(this.beatA) < 0.3;
     const speakers = w >= 300;
     const deskLeft = l.panel.x;
     if (speakers) {
@@ -320,7 +321,7 @@ class BeatmatchLevel implements Level {
     });
 
     // The present: both kicks should cross this line together.
-    const flash = locked && ((this.beatA % 1) + 1) % 1 < 0.25;
+    const flash = locked && frac(this.beatA) < 0.25;
     rect(g, p.x, mid, p.w, 1, locked ? C.gold : C.steel);
     if (flash) rect(g, playX - 3, p.y, 7, p.h, C.gold);
     rect(g, playX - 1, p.y, 3, p.h, C.black);

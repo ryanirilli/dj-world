@@ -1,3 +1,4 @@
+import { cycle } from '../core/math';
 import { rect, text, type G } from '../ui/pixels';
 import { once } from './people';
 
@@ -66,7 +67,7 @@ export function nameInLights(g: G, name: string, cx: number, cy: number, w: numb
   if (!fit) return 0;
   const { size, lines } = fit;
   const step = Math.floor(beat) & 1;
-  const p = PAINTS[((paint % PAINTS.length) + PAINTS.length) % PAINTS.length]!;
+  const p = cycle(PAINTS, paint);
   const d = size / 8;
   const pad = d * 3 + 2;
   const row = Math.round(size * 1.25);

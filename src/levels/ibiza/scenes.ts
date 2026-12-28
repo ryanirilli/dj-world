@@ -1,3 +1,4 @@
+import { clamp, frac, mod, noise, offTheFloor, pulse } from '../../core/math';
 import { closeBooth } from '../../art/booth';
 import { drawCrowd } from '../../art/crowd';
 import { drawFriend, drawHero, drawHeroArms, FRIENDS, INK, playing } from '../../art/people';
@@ -9,7 +10,6 @@ import { array, deckFront, spot, table, tower, truss, wedge } from '../../art/st
 import { drawBooth } from '../../art/props';
 import { drawPalm, drawSea, drawSky, rock, rockTone } from '../../art/sky';
 import { dj } from '../../core/dj';
-import { clamp } from '../../core/View';
 import { box, C, disc, dither, oval, rect, text, textWidth, type G } from '../../ui/pixels';
 import { flames } from '../drop/stage';
 import { beam, lamps, LASERS, SHOT, type Shot, type Stage } from '../visuals/lasers';
@@ -47,11 +47,6 @@ export interface Scene {
 }
 
 const NEON = [C.pink, C.b, C.gold, C.green, C.a, C.sky];
-const frac = (v: number): number => ((v % 1) + 1) % 1;
-/** 1 on the beat, falling to 0 before the next. */
-const pulse = (beat: number): number => (1 - frac(beat)) ** 2;
-/** A number from 0 to 1 that is always the same for the same `n`. */
-const noise = (n: number): number => frac(Math.sin(n * 127.1 + 11.7) * 43758.5453);
 
 const mix = (a: string, b: string, t: number): string => {
   const part = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
@@ -235,7 +230,7 @@ function marquee(g: G, cx: number, y: number, size: number, beat: number): void 
   box(g, left + 3, y - h / 2 + 3, w - 6, h - 6, '#2a1450', INK);
   const n = Math.floor(beat * 2);
   let i = 0;
-  const bulb = (x: number, by: number) => rect(g, x, by, 2, 2, i++ % 3 === ((n % 3) + 3) % 3 ? '#ffffff' : '#ffb03c');
+  const bulb = (x: number, by: number) => rect(g, x, by, 2, 2, i++ % 3 === mod(n, 3) ? '#ffffff' : '#ffb03c');
   for (let x = left + 1; x < left + w - 2; x += 6) bulb(x, y - h / 2 + 1);
   for (let by = y - h / 2 + 6; by < y + h / 2 - 4; by += 6) bulb(left + w - 2, by);
   for (let x = left + w - 5; x > left; x -= 6) bulb(x, y + h / 2 - 2);
@@ -350,7 +345,7 @@ const wide: Scene = {
     wall(g, r, beat, power, 0.4, st.booth - 46 - r.y);
     for (const [i, x] of lamps({ ...st.area, x: r.x - 8, w: r.w + 16 }).entries()) spot(g, x, st.truss + 3, Math.sin(n * 0.7 + i) * 0.4, (i + n) % 2 ? null : NEON[(i + n) % 6]!, 0);
 
-    const heroY = st.booth - 34 - (frac(beat) < 0.45 ? 1 : 0);
+    const heroY = st.booth - 34 - (offTheFloor(beat) ? 1 : 0);
     const pose = power > 0.8 && Math.floor(beat / 8) % 2 ? 'win' : playing(beat);
     drawHero(g, cx, heroY, pose, 'happy');
     drawBooth(g, cx, st.booth, { a: beat, b: beat, level: 0.4 + power * 0.6 });
@@ -490,7 +485,7 @@ const hands: Scene = {
     marquee(g, cx, Math.max(size / 2 + 9, h * 0.2 - 14 - size / 2), size, beat);
     // The DJ leads the sway, stepping from side to side and bouncing on the beat.
     const sway = Math.sin((beat * Math.PI) / 2);
-    drawHero(g, cx + sway * 4, h * 0.53 - 32 - (!s.calm && frac(beat) < 0.45 ? 2 : 0), 'win', 'happy', sway);
+    drawHero(g, cx + sway * 4, h * 0.53 - 32 - (!s.calm && offTheFloor(beat) ? 2 : 0), 'win', 'happy', sway);
     drawBooth(g, cx, h * 0.53 + 2, { a: beat, b: beat, level: 0.4 + power * 0.6 });
     table(g, cx, h * 0.53 + 2, beat, GLOWS.candy.slice(1, 5));
     // Everyone sways together, two beats each way.

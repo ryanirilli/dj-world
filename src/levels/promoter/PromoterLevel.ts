@@ -1,3 +1,4 @@
+import { clamp, lerp, offTheFloor } from '../../core/math';
 import { drawPromoter, drawWalker, flyer, STANDING, type StreetPose } from '../../art/people';
 import { Confetti } from '../../art/props';
 import { Deck } from '../../audio/Deck';
@@ -5,7 +6,7 @@ import type { Track } from '../../audio/Track';
 import { DISCO_LOOP } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
 import type { Pointer } from '../../core/Scene';
-import { clamp, inside, lerp, type Rect } from '../../core/View';
+import { inside, type Rect } from '../../core/View';
 import { keycap } from '../../art/gear';
 import { box, C, rect, text, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
@@ -214,7 +215,7 @@ class PromoterLevel implements Level {
     const facing = this.poseLeft > 0 ? this.side : street.facing;
     const pose: StreetPose = street.won ? 'win' : dazed ? 'caught' : facing < 0 ? 'left' : 'right';
     const mood = street.won || this.poseLeft > 0 ? 'happy' : dazed || street.late ? 'sad' : 'calm';
-    const bob = ((this.beat % 1) + 1) % 1 < 0.45;
+    const bob = offTheFloor(this.beat);
     drawPromoter(g, x, floor - hop, pose, bob, mood);
   }
 

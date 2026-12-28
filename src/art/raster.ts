@@ -1,3 +1,4 @@
+import { clamp, cycle } from '../core/math';
 import { type G } from '../ui/pixels';
 
 /** Curves and shapes with hard edges: everything here lands on whole pixels, whatever the size. */
@@ -7,7 +8,7 @@ export type P = readonly [x: number, y: number];
 /** A smooth line through every point, as many short straight ones. */
 export function curve(points: readonly P[], closed = true, steps = 7): P[] {
   const n = points.length;
-  const at = (i: number): P => (closed ? points[((i % n) + n) % n]! : points[Math.max(0, Math.min(n - 1, i))]!);
+  const at = (i: number): P => (closed ? cycle(points, i) : points[clamp(i, 0, n - 1)]!);
   const out: P[] = [];
   for (let i = 0; i < (closed ? n : n - 1); i++) {
     const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
@@ -48,9 +49,6 @@ export function fill(g: G, points: readonly P[], color: string | CanvasPattern):
   }
 }
 
-/** A curved shape. */
-export const blob = (g: G, points: readonly P[], color: string | CanvasPattern): void => fill(g, curve(points), color);
-
 /** A line `wide` pixels thick. */
 export function stroke(g: G, points: readonly P[], wide: number, color: string | CanvasPattern): void {
   g.fillStyle = color;
@@ -67,14 +65,8 @@ export function stroke(g: G, points: readonly P[], wide: number, color: string |
 /** A curved line. */
 export const ink = (g: G, points: readonly P[], wide: number, color: string | CanvasPattern): void => stroke(g, curve(points, false), wide, color);
 
-/** Same numbers every time, spread between 0 and 1. */
-export const noise = (n: number): number => {
-  const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
-  return v - Math.floor(v);
-};
-
 /** Mixes two colours written as #rrggbb. */
 export function blend(a: string, b: string, t: number): string {
   const p = (s: string, i: number) => parseInt(s.slice(1 + i * 2, 3 + i * 2), 16);
-  return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[0, 1, 2].map((i) => Math.round(p(a, i) + (p(b, i) - p(a, i)) * clamp(t, 0, 1)).toString(16).padStart(2, '0')).join('')}`;
 }

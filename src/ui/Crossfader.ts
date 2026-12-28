@@ -1,5 +1,6 @@
+import { clamp } from '../core/math';
 import type { Pointer } from '../core/Scene';
-import { clamp, inside, type Rect, type View } from '../core/View';
+import { inside, type Rect, type View } from '../core/View';
 import { box, C, rect, text } from './pixels';
 
 const KEY_SPEED = 0.9;

@@ -1,10 +1,11 @@
+import { noise } from '../core/math';
 import { dj, lookKey, type Choice, type DJ, type Part, type Wear } from '../core/dj';
 import type { G } from '../ui/pixels';
 import { drawFace, shorn } from './face';
 import { falls, hairBehind, hairInFront } from './hair';
 import { INK } from './people';
 import { armsUp, backOfHead, domeBack, ears, figure, hoops, JEANS, neck, Pen, shades, sleeveUp, TATTOO, type Cut } from './portraits';
-import { blend, curve, noise, type P } from './raster';
+import { blend, curve, type P } from './raster';
 import { COLOURS, DYES, MANNEQUIN, SHIRTS, SKINS, TINTS, type Tone } from './wardrobe';
 
 /** The DJ big enough to fill the screen, from the front and from behind. face.ts and hair.ts draw the head. */

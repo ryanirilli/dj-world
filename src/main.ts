@@ -6,8 +6,8 @@ import { TitleScene } from './scenes/TitleScene';
 import { FONTS, forgetText } from './ui/pixels';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#game')!;
-const game = new Game(canvas);
-game.go(new TitleScene());
+const game = new Game(canvas, () => new TitleScene());
+game.goHome();
 game.start();
 
 // Canvas text doesn't trigger font loading by itself. Text drawn before then is redrawn.

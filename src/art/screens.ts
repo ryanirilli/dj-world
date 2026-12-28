@@ -1,15 +1,12 @@
-import { clamp, type Rect } from '../core/View';
+import { clamp, cycle, frac, mod, noise, pulse } from '../core/math';
+import { type Rect } from '../core/View';
 import { C, rect, text, type G } from '../ui/pixels';
 import { fitName, nameInLights } from './lettering';
-import { noise } from './raster';
 import { eye } from './things';
 
 /** What the video walls show: patterns made of blocks, like the screens themselves. */
 
 const TAU = Math.PI * 2;
-const frac = (v: number): number => ((v % 1) + 1) % 1;
-/** 1 on the beat, falling to 0 before the next. */
-const pulse = (beat: number): number => (1 - frac(beat)) ** 2;
 
 /** From 0 to 1 and back: gathers just before the beat, is widest on it, then lets go. */
 const throb = (beat: number): number => {
@@ -46,7 +43,7 @@ function mosaic(g: G, r: Rect, cell: number, at: (dx: number, dy: number, x: num
   }
 }
 const cellOf = (r: Rect): number => Math.max(2, Math.round(Math.sqrt(r.w * r.h) / 44));
-const pick = (glow: Glow, v: number): string => glow[Math.max(0, Math.min(glow.length - 1, Math.floor(v)))]!;
+const pick = (glow: Glow, v: number): string => glow[clamp(Math.floor(v), 0, glow.length - 1)]!;
 
 /** A great eye that watches the room, its glow pouring outwards in steps. `cy` is where it sits, 0 to 1, and `most` limits its size. */
 export function eyeScreen(g: G, r: Rect, beat: number, power: number, glow: Glow = GLOWS.fire, cy = 0.5, blink = 0, gaze?: { x: number; y: number }, most = 46): void {
@@ -112,7 +109,7 @@ export function gridScreen(g: G, r: Rect, beat: number, glow: Glow = GLOWS.fire,
   const over = (Math.round(hy - R * 0.35) - Math.floor(R) - r.y) % 24;
   const y0 = Math.round(hy - R * 0.35) + (over > 19 ? 24 - over + 1 : 0);
   for (let d = -Math.round(R); d <= R && y0 + d < hy; d++) {
-    const half = Math.sqrt(R * R - d * d);
+    const half = Math.sqrt(Math.max(0, R * R - d * d));
     const cut = d > -R * 0.2 && frac((d - beat * 2) / 6) < 0.12 + ((d + R * 0.2) / R) * 0.45;
     if (!cut) rect(g, cx - half, y0 + d, half * 2, 1, pick(glow, 0.6 + ((d + R) / R) * 1.9));
   }
@@ -154,7 +151,7 @@ export function nameOver(g: G, r: Rect, name: string, beat: number, room: number
 
 /** Rays that burst out from behind a name, all of them deep in colour so that the letters shine. */
 export function rayScreen(g: G, r: Rect, beat: number, power: number, room: number, paint = 0): void {
-  const glow = [GLOWS.fire, GLOWS.ice, GLOWS.candy][((paint % 3) + 3) % 3]!;
+  const glow = cycle([GLOWS.fire, GLOWS.ice, GLOWS.candy], paint);
   const mid = clamp((room * 0.38) / r.h, 0.2, 0.5);
   const hit = pulse(beat) * power;
   mosaic(g, r, cellOf(r), (dx, dy, x, y) => {
@@ -184,7 +181,7 @@ export function barScreen(g: G, r: Rect, beat: number, power: number, glow: Glow
 
 /** Runs through the lot, a new one every two bars. `n` moves on from one to the next. */
 export function anyScreen(g: G, r: Rect, n: number, beat: number, power: number, cy = 0.5, split = r.h < 90 && r.w > r.h * 2.4): void {
-  const k = ((n % 6) + 6) % 6;
+  const k = mod(n, 6);
   // On a low, wide wall the DJ would stand right in front of it, so it shows on either side instead.
   if (k !== 2 && k !== 3 && split) {
     const w = r.w / 2;

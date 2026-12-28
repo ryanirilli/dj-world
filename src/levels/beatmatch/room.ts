@@ -1,5 +1,6 @@
+import { cycle, noise } from '../../core/math';
 import { beerCans, bong, bottles, clockRadio, cone, crate, cups, gigPoster, keg, lamp, lavaLamp, mirrorBall, neonSmiley, nightWindow, plank, rug } from '../../art/things';
-import { blend, noise } from '../../art/raster';
+import { blend } from '../../art/raster';
 import { INK } from '../../art/people';
 import { dj } from '../../core/dj';
 import type { Rect, View } from '../../core/View';
@@ -145,6 +146,6 @@ export function drawFloor(g: G, view: View, y: number, beat: number, energy: num
   const tick = Math.floor(beat);
   for (let i = 0; i < lit; i++) {
     const n = i * 7 + tick * 3;
-    disc(g, noise(n) * w, y + 6 + noise(n + 1) * tall, 9 + noise(n + 2) * 8, dither(g, [C.pink, C.b, C.gold, C.a][(i + tick) % 4]!, energy > 0.6 ? 2 : 4));
+    disc(g, noise(n) * w, y + 6 + noise(n + 1) * tall, 9 + noise(n + 2) * 8, dither(g, cycle([C.pink, C.b, C.gold, C.a], i + tick), energy > 0.6 ? 2 : 4));
   }
 }

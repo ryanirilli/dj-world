@@ -11,6 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
+    "@dprint/typescript": "^0.104.2",
+    "dprint": "^0.67.2",
+    "oxlint": "^1.100.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

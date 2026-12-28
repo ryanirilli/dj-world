@@ -11,7 +11,6 @@ import { heat } from '../levels/drop/stage';
 import { drawStreet } from '../levels/promoter/street';
 import { box, C, disc, dither, paint, rect, text, wrap, type G } from '../ui/pixels';
 import { PlayScene } from './PlayScene';
-import { TitleScene } from './TitleScene';
 
 const COVERS = [C.b, C.gold, C.pink, C.a, C.red];
 const LOCK = ['..WWWW..', '.W....W.', '.W....W.', 'GGGGGGGG', 'GGGKKGGG', 'GGGKKGGG', 'GGGGGGGG'];
@@ -128,13 +127,13 @@ export class CareerScene implements Scene {
   }
 
   pointerUp(p: Pointer): void {
-    if (inside(this.back, p.x, p.y, 2)) return this.game.go(new TitleScene());
+    if (inside(this.back, p.x, p.y, 2)) return this.game.goHome();
     const i = this.cards.findIndex((r) => inside(r, p.x, p.y));
     if (i >= 0) this.open(i);
   }
 
   keyDown(key: string, repeat: boolean): void {
-    if (key === 'Escape') this.game.go(new TitleScene());
+    if (key === 'Escape') this.game.goHome();
     else if ((key === 'Enter' || key === ' ') && !repeat) this.open(this.focus);
     else if (key === 'ArrowRight' || key === 'ArrowDown') this.move(1);
     else if (key === 'ArrowLeft' || key === 'ArrowUp') this.move(-1);

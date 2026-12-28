@@ -1,6 +1,6 @@
+import { noise } from '../core/math';
 import { drawHero, drawHeroArms, playing } from '../art/people';
 import { drawBooth, sunRecord, sunset } from '../art/props';
-import { noise } from '../art/raster';
 import { drawPalm, rock, rockTone } from '../art/sky';
 import { DISCO_LOOP, NEON_SPIN_CYCLE } from '../audio/tracks';
 import type { Game } from '../core/Game';

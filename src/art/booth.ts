@@ -1,3 +1,4 @@
+import { cycle } from '../core/math';
 import { dj } from '../core/dj';
 import { box, C, oval, rect, type G } from '../ui/pixels';
 import { INK } from './people';
@@ -42,7 +43,7 @@ export function closeBooth(g: G, x: number, desk: number, floor: number, u: numb
   box(g, x - 44 * u, desk + u, 88 * u, floor - desk + 6 * u, '#1b1640', INK);
   rect(g, x - 43 * u, desk + 2 * u, 86 * u, Math.max(1, 1.4 * u), '#8d88b8');
   for (let row = 0; row < 3; row++) for (let i = 0; i < 20; i++) {
-    const c = NEON[(((Math.floor((Math.abs(i - 9.5) + row) / 2) - n) % 6) + 6) % 6]!;
+    const c = cycle(NEON, Math.floor((Math.abs(i - 9.5) + row) / 2) - n);
     rect(g, x + ((i - 9.5) * 4.2 - 1.4) * u, desk + (6 + row * 4.4) * u, 2.8 * u, 2.8 * u, blend(c, '#1b1640', 0.1 + row * 0.2));
   }
 }

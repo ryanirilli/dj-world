@@ -1,3 +1,4 @@
+import { offTheFloor } from '../core/math';
 import type { G } from '../ui/pixels';
 import { drawFriend, type Arms } from './people';
 
@@ -31,7 +32,7 @@ export function drawCrowd(g: G, o: { width: number; floor: number; height: numbe
     const n = Math.ceil(width / GAP) + 1;
     for (let i = 0; i < n; i++) {
       const id = inCrowd(i, row);
-      const up = (((beat + ((i * 0.37) % 1) * 0.12) % 1) + 1) % 1 < 0.45;
+      const up = offTheFloor(beat + ((i * 0.37) % 1) * 0.12);
       const wild = energy > 0.45 + (id % 5) * 0.1;
       const arms: Arms = !wild ? 0 : energy > 0.8 ? (up ? 2 : 1) : up ? 1 : 0;
       const hop = up ? (calm ? 1 : 1 + Math.round(energy * 3)) : 0;

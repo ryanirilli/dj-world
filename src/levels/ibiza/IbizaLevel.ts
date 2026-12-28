@@ -1,8 +1,9 @@
+import { approach, clamp } from '../../core/math';
 import { Deck } from '../../audio/Deck';
 import type { Track } from '../../audio/Track';
 import { LOVE_HURTS } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
-import { approach, clamp, type View } from '../../core/View';
+import { type View } from '../../core/View';
 import { C, dither, rect, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { MARGIN } from './figures';

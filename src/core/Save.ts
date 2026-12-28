@@ -11,16 +11,10 @@ interface SaveData {
 
 /** Career progress, kept in this browser. Works without storage too, just without remembering. */
 export class Save {
-  private data: SaveData = { best: {} };
+  private readonly data: SaveData;
 
-  constructor() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<SaveData> | null;
-      if (raw && typeof raw.best === 'object' && raw.best) this.data.best = raw.best;
-      if (raw?.dj) this.data.dj = readDJ(raw.dj);
-    } catch {
-      // Storage is blocked or damaged: start fresh.
-    }
+  constructor(private readonly storage: Pick<Storage, 'getItem' | 'setItem'> | null = browserStorage()) {
+    this.data = this.read();
     if (this.data.dj) setDJ(this.data.dj);
   }
 
@@ -29,12 +23,12 @@ export class Save {
   }
 
   beaten(levelId: string): boolean {
-    return levelId in this.data.best;
+    return this.best(levelId) !== undefined;
   }
 
   /** Records a win and says whether it is a new best. */
   win(levelId: string, seconds: number): boolean {
-    const old = this.data.best[levelId];
+    const old = this.best(levelId);
     if (old !== undefined && old <= seconds) return false;
     this.data.best[levelId] = seconds;
     this.write();
@@ -51,11 +45,34 @@ export class Save {
     this.write();
   }
 
+  /** Whatever is stored may be old, damaged or edited by hand, so only what makes sense is taken over. */
+  private read(): SaveData {
+    try {
+      const raw: unknown = JSON.parse(this.storage?.getItem(KEY) ?? 'null');
+      if (!isObject(raw)) return { best: {} };
+      const times = Object.entries(isObject(raw.best) ? raw.best : {}).filter(([, seconds]) => Number.isFinite(seconds));
+      return { best: Object.fromEntries(times) as Record<string, number>, ...(raw.dj ? { dj: readDJ(raw.dj) } : {}) };
+    } catch {
+      return { best: {} };
+    }
+  }
+
   private write(): void {
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.data));
+      this.storage?.setItem(KEY, JSON.stringify(this.data));
     } catch {
       // Not remembered, but it still counts for this visit.
     }
+  }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null;
+
+/** Just looking at localStorage throws in a browser that blocks it. */
+function browserStorage(): Storage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
   }
 }

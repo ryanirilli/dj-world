@@ -14,7 +14,11 @@ export class Game {
   scene: Scene | null = null;
   private last = 0;
 
-  constructor(canvas: HTMLCanvasElement) {
+  /** `home` makes the scene that every way back leads to. */
+  constructor(
+    canvas: HTMLCanvasElement,
+    private readonly home: () => Scene,
+  ) {
     this.view = new View(canvas);
     this.bindInput(canvas);
   }
@@ -25,13 +29,23 @@ export class Game {
     scene.enter?.(this);
   }
 
+  goHome(): void {
+    this.go(this.home());
+  }
+
   start(): void {
     const frame = (now: number) => {
       const dt = Math.min((now - this.last) / 1000, 0.1);
       this.last = now;
-      this.scene?.update(dt);
-      this.scene?.draw();
+      // Asked for first, so that one bad frame can't stop the game.
       requestAnimationFrame(frame);
+      try {
+        this.scene?.update(dt);
+        this.scene?.draw();
+      } catch (error) {
+        console.error(error);
+        this.view.reset();
+      }
     };
     requestAnimationFrame((now) => {
       this.last = now;

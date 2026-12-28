@@ -1,6 +1,6 @@
+import { frac, noise } from '../core/math';
 import { box, C, disc, dither, oval, rect, sprite, type G } from '../ui/pixels';
 import { once } from './people';
-import { noise } from './raster';
 import { drawSea, drawSky, type SkyOptions } from './sky';
 
 export const DECK = { w: 44, h: 22 };
@@ -59,7 +59,7 @@ function player(g: G, x: number, y: number, color: string, beat: number): void {
   oval(g, left + 22, top + 8, 5, 2, color);
   rect(g, left + 22 + Math.cos(turn) * 8 - 1, top + 7.5 + Math.sin(turn) * 3, 2, 1, C.white);
   // The screen leans towards the DJ, so all we see is its back and its light on the wheel.
-  const on = ((beat % 1) + 1) % 1 < 0.3;
+  const on = frac(beat) < 0.3;
   rect(g, left + 11, top + 9, 22, 2, dither(g, color, on ? 2 : 4));
   box(g, left + 8, top + 11, 28, 7, CASE.front, C.black);
   rect(g, left + 9, top + 11, 26, 1, color);
@@ -77,7 +77,7 @@ function mixer(g: G, x: number, y: number, w: number, fader: number, level: numb
   rect(g, x - Math.round(run / 2), top + 4, run, 1, CASE.slot);
   rect(g, x - Math.round(run / 2) + Math.round(fader * (run - 2)), top + 3, 2, 3, C.white);
   // Meters that jump with the beat.
-  const jump = 1 - (((beat % 1) + 1) % 1) * 0.5;
+  const jump = 1 - frac(beat) * 0.5;
   const lit = Math.round(level * jump * 5);
   rect(g, x - 3, top + 7, 6, 6, CASE.slot);
   for (let i = 0; i < 5; i++) {

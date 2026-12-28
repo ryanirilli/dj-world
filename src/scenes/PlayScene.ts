@@ -1,12 +1,12 @@
+import { approach } from '../core/math';
 import { blend } from '../art/raster';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
-import { approach, inside, type Rect } from '../core/View';
+import { inside, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
 import type { Level, LevelDefinition } from '../levels/Level';
 import { Menu } from '../ui/Menu';
 import { box, C, dither, paint, rect, text, wrap } from '../ui/pixels';
-import { TitleScene } from './TitleScene';
 
 const SEGMENTS = 20;
 const HOUSE = ['.....W.....', '....WWW....', '...WWWWW...', '..WWWWWWW..', '.WWWWWWWWW.', 'WWWWWWWWWWW', '..WWWWWWW..', '..WWWKWWW..', '..WWWKWWW..', '..WWWKWWW..'];
@@ -184,7 +184,7 @@ export class PlayScene implements Scene {
   }
 
   private exitToMenu(): void {
-    this.game.go(new TitleScene());
+    this.game.goHome();
   }
 
   private drawHud(hud: Rect): void {

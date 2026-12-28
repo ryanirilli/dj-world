@@ -1,5 +1,6 @@
+import { approach } from '../core/math';
 import type { Pointer } from '../core/Scene';
-import { approach, inside, type Rect, type View } from '../core/View';
+import { inside, type Rect, type View } from '../core/View';
 import { housing, keycap } from '../art/gear';
 import { blend } from '../art/raster';
 import { box, C, rect, text } from './pixels';

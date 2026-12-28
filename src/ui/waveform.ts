@@ -1,3 +1,4 @@
+import { cycle } from '../core/math';
 import type { Rect } from '../core/View';
 import { PEAKS_PER_BEAT, type Track } from '../audio/Track';
 import { rect } from './pixels';
@@ -12,14 +13,13 @@ export function drawWave(
   const base = up ? r.y + r.h : r.y;
   const beatPx = (o.pxPerSecond * 60) / o.bpm;
   const step = 2;
-  const total = track.full.length;
   const beatsPerStep = step / beatPx;
   const slices = Math.max(1, Math.round(beatsPerStep * PEAKS_PER_BEAT));
   const peak = (a: Float32Array, beat: number): number => {
     // The loudest slice under this bar, so kicks don't flicker as they scroll.
     const from = Math.floor(beat * PEAKS_PER_BEAT);
     let m = 0;
-    for (let i = 0; i < slices; i++) m = Math.max(m, a[(((from + i) % total) + total) % total]!);
+    for (let i = 0; i < slices; i++) m = Math.max(m, cycle(a, from + i));
     return m;
   };
 

@@ -1,6 +1,7 @@
+import { cycle, noise } from '../core/math';
 import { disc, oval, rect, type G } from '../ui/pixels';
 import { INK } from './people';
-import { blend, curve, fill, noise, stroke, type P } from './raster';
+import { blend, curve, fill, stroke, type P } from './raster';
 import { tone, type Tone } from './wardrobe';
 
 /**
@@ -704,7 +705,7 @@ function back(p: Pen, { top, wear, skin }: Pick<Back, 'top' | 'wear' | 'skin'>):
  */
 export function drawBack(g: G, x: number, y: number, u: number, sway: number, n: number, up = true): void {
   const s = Math.round(Math.max(-1, Math.min(1, sway)) * 5) / 5;
-  const who = BACKS[((n % BACKS.length) + BACKS.length) % BACKS.length]!;
+  const who = cycle(BACKS, n);
   figure(g, `back ${n % BACKS.length} ${s} ${up}`, x, y, u, [32, 44, 64, 106], (p) => {
     const lean = s * 3;
     if (up) armsUp(p, who.skin, who.wear === 'vest' ? null : who.top, lean);

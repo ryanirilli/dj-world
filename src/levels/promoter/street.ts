@@ -1,8 +1,9 @@
+import { clamp, noise } from '../../core/math';
 import { INK, once } from '../../art/people';
-import { blend, fill, noise, type P } from '../../art/raster';
+import { blend, fill, type P } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { plant } from '../../art/things';
-import { clamp, type View } from '../../core/View';
+import { type View } from '../../core/View';
 import { box, C, disc, oval, rect, text, textWidth, type G } from '../../ui/pixels';
 
 /** Where things are on the street, from the back to the front. */

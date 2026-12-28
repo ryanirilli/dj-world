@@ -8,12 +8,6 @@ export interface Rect {
 export const inside = (r: Rect, x: number, y: number, pad = 0): boolean =>
   x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
 
-export const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-/** Frame-rate independent easing towards a target. */
-export const approach = (v: number, target: number, rate: number, dt: number): number =>
-  lerp(v, target, 1 - Math.exp(-rate * dt));
-
 /** The picture is about as tall as an old console's, whatever the screen. */
 const LINES = 240;
 const COLUMNS = 230;
@@ -71,6 +65,11 @@ export class View {
     this.canvas.style.width = `${this.w * k}px`;
     this.canvas.style.height = `${this.h * k}px`;
     this.version++;
+  }
+
+  /** Wipes the canvas along with any clipping and shifts that a drawing which broke off left behind. */
+  reset(): void {
+    this.canvas.width = this.w;
   }
 
   /** Runs `draw` once per resize and shows the saved picture afterwards. */

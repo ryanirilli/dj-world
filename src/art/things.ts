@@ -1,7 +1,8 @@
+import { noise } from '../core/math';
 import { box, disc, oval, rect, type G } from '../ui/pixels';
 import { printName, tiny } from './lettering';
 import { INK } from './people';
-import { blend, fill, ink, noise, stroke, type P } from './raster';
+import { blend, fill, ink, stroke, type P } from './raster';
 import { drawSky } from './sky';
 
 /** The things people fill their rooms and streets with. Each stands on (x, y), the middle of its foot, unless it says otherwise. */

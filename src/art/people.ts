@@ -1,3 +1,4 @@
+import { cycle, mod } from '../core/math';
 import { dj, lookKey, type Choice, type DJ } from '../core/dj';
 import { box, C, paint, rect, sprite, type G } from '../ui/pixels';
 import { blend, curve, stroke, type P } from './raster';
@@ -426,7 +427,7 @@ function chain(g: G, cx: number, y: number): void {
 export type HeroPose = 'play' | 'left' | 'right' | 'win';
 
 /** What the hero does on beat `beat` when nothing else decides it: a bar on the wheels, a bar on the mixer. */
-export const playing = (beat: number): HeroPose => (['play', 'right', 'play', 'left'] as const)[((Math.floor(beat / 4) % 4) + 4) % 4]!;
+export const playing = (beat: number): HeroPose => cycle(['play', 'right', 'play', 'left'] as const, Math.floor(beat / 4));
 
 const STAGE = { w: 72, h: 72, cx: 36, headTop: 20 };
 /** How far the bigger head sticks out above the place it is asked for. */
@@ -539,7 +540,7 @@ export function drawWalker(g: G, x: number, y: number, o: { who: number | 'cop';
   const cop = o.who === 'cop';
   const i = cop ? 0 : (o.who as number) % PASSERS.length;
   const l = cop ? COP : PASSERS[i]!;
-  const step = o.stop ? 1 : ((Math.floor(o.step) % 4) + 4) % 4;
+  const step = o.stop ? 1 : mod(Math.floor(o.step), 4);
   const { w, h, cx, headTop } = BODY;
   const key = `walk/${cop ? 'cop' : i}/${step}/${!!o.happy}/${!!o.stop}`;
   const make = () =>

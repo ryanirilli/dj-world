@@ -1,3 +1,4 @@
+import { approach, clamp, frac, mod, offTheFloor } from '../../core/math';
 import { drawCrowd } from '../../art/crowd';
 import { drawFriend, drawHero, drawHeroArms, playing as working } from '../../art/people';
 import { Confetti, drawBooth } from '../../art/props';
@@ -10,7 +11,7 @@ import { NEON_SPIN_CYCLE } from '../../audio/tracks';
 import { peaks, tidy } from '../../audio/vocal';
 import type { Game } from '../../core/Game';
 import type { Pointer } from '../../core/Scene';
-import { approach, clamp, inside, type Rect } from '../../core/View';
+import { inside, type Rect } from '../../core/View';
 import { box, C, disc, dither, paint, rect, text, textWidth, wrap, type G } from '../../ui/pixels';
 import { TextEntry } from '../../ui/TextEntry';
 import type { Level } from '../Level';
@@ -479,7 +480,7 @@ class DropLevel implements Level {
     const { stage, panel, crowd } = this.layout(hud);
     const playing = this.mode === 'playing';
     const { part, at } = playing ? this.now() : { part: null, at: 0 };
-    const phase = ((this.beat % 1) + 1) % 1;
+    const phase = frac(this.beat);
     const cx = Math.round(w / 2);
 
     view.cached(this.backdrop, (bg) => drawFestival(bg, w, h, stage));
@@ -533,7 +534,7 @@ class DropLevel implements Level {
       // Boxes close in on the DJ, faster and hotter the nearer it gets.
       const t = at / this.build;
       const rush = at * 0.5 + t * t * this.build * 0.75;
-      tunnel(g, r, -rush, (i) => (((i % 2) + 2) % 2 ? heat(t) : C.night));
+      tunnel(g, r, -rush, (i) => (mod(i, 2) ? heat(t) : C.night));
     } else if (part === 'vocal') {
       const v = this.vocal!;
       spotlight(g, r.x + r.w / 2, stage);
@@ -631,7 +632,7 @@ class DropLevel implements Level {
     g.beginPath();
     g.rect(r.x + 1, r.y + 1, r.w - 3, r.h - 2);
     g.clip();
-    const hop = on && ((this.beat % 1) + 1) % 1 < 0.45 ? 1 : 0;
+    const hop = on && offTheFloor(this.beat) ? 1 : 0;
     drawFriend(g, r.x + (r.w - 1) / 2, r.y + Math.max(5, r.h * 0.26) - hop, FACES[i]!, 0, speaking ? 'happy' : 'calm');
     g.restore();
     if (this.keys) text(g, String(i + 1), r.x + 5, r.y + 6, C.white, { font: 'small' });

@@ -1,8 +1,9 @@
+import { clamp, frac, noise } from '../../core/math';
 import { INK } from '../../art/people';
-import { blend, fill, noise } from '../../art/raster';
+import { blend, fill } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { array, deckFront, tower, truss, wedge, wheel } from '../../art/stage';
-import { clamp, type Rect } from '../../core/View';
+import { type Rect } from '../../core/View';
 import { box, C, rect, text, textWidth, wrap, type G } from '../../ui/pixels';
 import type { Stage } from '../visuals/lasers';
 
@@ -87,7 +88,7 @@ export function tunnel(g: G, r: Rect, shift: number, color: (ring: number) => st
   const cx = r.x + r.w / 2;
   const cy = r.y + r.h / 2;
   const rings = 7;
-  const at = ((shift % 1) + 1) % 1;
+  const at = frac(shift);
   for (let i = rings - 1; i >= 0; i--) {
     const size = (i + at) / rings;
     const w = Math.round((r.w * size) / 2);

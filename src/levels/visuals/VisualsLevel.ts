@@ -1,6 +1,7 @@
+import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import { drawCrowd } from '../../art/crowd';
 import { INK, drawFriend, drawHero, drawHeroArms, playing } from '../../art/people';
-import { blend, noise } from '../../art/raster';
+import { blend } from '../../art/raster';
 import { nameInLights } from '../../art/lettering';
 import { eyeScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
 import { bar, deckFront, spot, stack, table, truss, wedge } from '../../art/stage';
@@ -11,7 +12,7 @@ import { NEON_SPIN_CYCLE } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
 import { dj } from '../../core/dj';
 import type { Pointer } from '../../core/Scene';
-import { approach, clamp, type Rect } from '../../core/View';
+import { type Rect } from '../../core/View';
 import { box, C, disc, dither, rect, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { drawBack, drawFront, lamps, LASERS, SHOT, type Shot, type Stage } from './lasers';
@@ -163,7 +164,7 @@ class VisualsLevel implements Level {
     const { stage, floor, crowd } = this.layout(hud);
     view.cached(this.backdrop, (bg) => drawClub(bg, w, h, stage));
     const cx = Math.round(w / 2);
-    const up = ((this.beat % 1) + 1) % 1 < 0.45;
+    const up = offTheFloor(this.beat);
     const heroY = stage.booth - 34 - (up ? 1 : 0);
     const r = screen(stage);
     // The name takes the top of the wall and the eye watches from under it, clear of the DJ's head.

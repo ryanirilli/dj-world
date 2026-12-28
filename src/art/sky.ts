@@ -1,5 +1,6 @@
+import { noise } from '../core/math';
 import { disc, rect, type G } from '../ui/pixels';
-import { blend, fill, noise, type P } from './raster';
+import { blend, fill, type P } from './raster';
 
 /** The sky over the whole game, from sunset (0) through dusk to night (1), with the clouds, sea and rocks that go with it. */
 

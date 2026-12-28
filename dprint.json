@@ -1,0 +1,21 @@
+{
+  "lineWidth": 130,
+  "typescript": {
+    "quoteStyle": "preferSingle",
+    "quoteProps": "asNeeded",
+    "arrowFunction.useParentheses": "force",
+    "enumDeclaration.memberSpacing": "maintain",
+    "arrayExpression.preferHanging": "always",
+    "arrayPattern.preferHanging": "always",
+    "arguments.preferHanging": "never",
+    "parameters.preferHanging": "never",
+    "nextControlFlowPosition": "sameLine",
+    "operatorPosition": "nextLine",
+    "useBraces": "maintain",
+    "singleBodyPosition": "maintain",
+    "preferSingleLine": false,
+    "spaceSurroundingProperties": true
+  },
+  "includes": ["src/**/*.ts", "test/**/*.ts", "*.ts"],
+  "plugins": ["node_modules/@dprint/typescript/plugin.wasm"]
+}

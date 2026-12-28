@@ -1,7 +1,8 @@
+import { noise } from '../core/math';
 import type { Choice } from '../core/dj';
 import { INK } from './people';
 import { knot, locks, plait, rope, type Pen } from './portraits';
-import { blend, noise, type P } from './raster';
+import { blend, type P } from './raster';
 import type { Tone } from './wardrobe';
 
 /** The DJ's hair up close: what hangs behind the head, and what frames the face. The pen is the middle of the head. */

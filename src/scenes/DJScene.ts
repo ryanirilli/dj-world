@@ -1,15 +1,16 @@
+import { clamp, noise } from '../core/math';
 import { closeBooth } from '../art/booth';
 import { keycap } from '../art/gear';
 import { drawDJ, drawWear } from '../art/closeup';
 import { INK, once } from '../art/people';
-import { blend, curve, noise, stroke, type P } from '../art/raster';
+import { blend, curve, stroke, type P } from '../art/raster';
 import { nameOver, rayScreen, tiles } from '../art/screens';
 import { drawSea, drawSky } from '../art/sky';
 import { cleanName, CREW, dj, lookKey, NAME_LENGTH, PARTS, setDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../core/dj';
 import { COLOURS, DYES, IRISES, lipOf, SKINS, TINTS, type Tone } from '../art/wardrobe';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
-import { clamp, inside, type Rect } from '../core/View';
+import { inside, type Rect } from '../core/View';
 import { box, C, disc, paint, rect, sprite, text, type G } from '../ui/pixels';
 import { TextEntry } from '../ui/TextEntry';
 
@@ -197,10 +198,11 @@ export class DJScene implements Scene {
     const side = key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
     const down = key === 'ArrowDown' ? 1 : key === 'ArrowUp' ? -1 : 0;
     if (!side && !down) return;
-    let to = row;
-    // Not every tab has colours.
-    do to = (to + down + this.rows.length) % this.rows.length; while (!this.rows[to]!.length);
+    // Rows with nothing in them are passed over, as not every tab has colours.
+    const filled = this.rows.flatMap((all, i) => (i === row || all.length ? [i] : []));
+    const to = filled[(filled.indexOf(row) + down + filled.length) % filled.length]!;
     const n = this.rows[to]!.length;
+    if (!n) return;
     this.focus = { row: to, col: side ? (col + side + n) % n : Math.min(col, n - 1) };
   }
 

@@ -1,4 +1,4 @@
-import { clamp } from '../../core/View';
+import { clamp } from '../../core/math';
 
 /** Every number that decides how the level feels. Distances are in game pixels, times in seconds. */
 export const RULES = {

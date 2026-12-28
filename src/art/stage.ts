@@ -1,6 +1,7 @@
+import { cycle, noise } from '../core/math';
 import { box, C, disc, dither, rect, type G } from '../ui/pixels';
 import { INK } from './people';
-import { blend, noise } from './raster';
+import { blend } from './raster';
 
 /** What stages are built from, indoors and out. */
 
@@ -104,7 +105,7 @@ export function table(g: G, cx: number, y: number, beat: number, colors: readonl
   const n = Math.floor(beat);
   for (let row = 0; row < 5; row++) for (let i = 0; i < 20; i++) {
     const d = Math.abs(i - 9.5) + row * 1.5;
-    const c = colors[(((Math.floor(d / 2.5) - n) % colors.length) + colors.length) % colors.length]!;
+    const c = cycle(colors, Math.floor(d / 2.5) - n);
     rect(g, cx - 60 + i * 6, y + 6 + row * 6, 4, 4, blend(c, '#1b1640', 0.15 + row * 0.13));
   }
 }

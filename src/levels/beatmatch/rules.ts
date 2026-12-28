@@ -1,6 +1,6 @@
+import { clamp } from '../../core/math';
 import { wrapBeat } from '../../audio/DeckTimeline';
 import type { DeckId } from '../../ui/DeckControl';
-import { clamp } from '../../core/View';
 
 /** Every number that decides how the level feels. */
 export const RULES = {
