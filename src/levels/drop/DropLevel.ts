@@ -122,7 +122,7 @@ class DropLevel implements Level {
     }
     if (!this.won && at >= RULES.dropToWin) {
       this.won = true;
-      audio.cheer();
+      audio.fx.cheer();
     }
   }
 
@@ -192,7 +192,7 @@ class DropLevel implements Level {
   private stretch(beats: number): void {
     const build = fitBuild(beats);
     if (build === this.build) return;
-    this.game.audio.tick(build > this.build);
+    this.game.audio.fx.tick(build > this.build);
     this.build = lastBuild = build;
   }
 

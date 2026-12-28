@@ -1,12 +1,12 @@
 import { approach } from '../core/math';
-import { blend, pixels, pts } from '../art/raster';
+import { blend, pixels } from '../art/raster';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
-import { inside, type Rect } from '../core/View';
+import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
 import type { Level, LevelDefinition } from '../levels/Level';
 import { Menu } from '../ui/Menu';
-import { box, C, dither, paint, rect, text, wrap } from '../ui/pixels';
+import { box, C, dither, heading, paint, rect, text, wrap } from '../ui/pixels';
 
 const SEGMENTS = 20;
 const HOUSE = pixels`
@@ -46,8 +46,8 @@ export class PlayScene implements Scene {
   private newBest = false;
   private overlay: Menu | null = null;
   private meter = 0;
-  private homeButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
-  private muteButton: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private homeButton = nowhere();
+  private muteButton = nowhere();
 
   constructor(
     private def: LevelDefinition,
@@ -289,8 +289,7 @@ export class PlayScene implements Scene {
     // The title stands on a strip of sunset.
     ['#7c3f96', '#c04a86', '#e8694e', '#f9a04c'].forEach((c, i) => rect(g, x + 4, y + 4 + i * 5, cw - 8, 6, c));
     rect(g, x + 4, y + 24, cw - 8, 1, '#ffe48c');
-    for (const [dx, dy] of pts`-1,0 1,0 0,-1 0,1 1,1 2,2`) text(g, title, x + cw / 2 + dx, y + 14 + dy, '#2a1240');
-    text(g, title, x + cw / 2, y + 14, C.white);
+    heading(g, title, x + cw / 2, y + 14, C.white);
     let ly = y + 34;
     for (const l of lines) {
       ly += l.gap ?? 0;

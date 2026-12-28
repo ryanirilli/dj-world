@@ -10,7 +10,7 @@ import { DISCO_LOOP, NEON_SPIN_CYCLE } from '../../audio/tracks';
 import { dj } from '../../core/dj';
 import type { Game } from '../../core/Game';
 import type { Pointer } from '../../core/Scene';
-import { inside, type Rect } from '../../core/View';
+import { inside, nowhere, type Rect } from '../../core/View';
 import { Crossfader, FADER_LABEL } from '../../ui/Crossfader';
 import { DeckControl, type DeckId, type Mode } from '../../ui/DeckControl';
 import { box, C, rect, text } from '../../ui/pixels';
@@ -59,7 +59,7 @@ class BeatmatchLevel implements Level {
   private push: Record<DeckId, number> = { a: 0, b: 0 };
   /** Seconds since each deck's BPM last changed, for the pulse of its tag. */
   private changed: Record<DeckId, number> = { a: 9, b: 9 };
-  private waves: Record<DeckId, Rect> = { a: { x: 0, y: 0, w: 0, h: 0 }, b: { x: 0, y: 0, w: 0, h: 0 } };
+  private waves: Record<DeckId, Rect> = { a: nowhere(), b: nowhere() };
 
   constructor(
     private game: Game,
@@ -96,7 +96,7 @@ class BeatmatchLevel implements Level {
     const wasWon = this.judge.won;
     this.judge.update(played, this.b.bpm - this.a.bpm, this.phase, this.fader.blended);
     if (this.judge.won && !wasWon) {
-      this.game.audio.cheer();
+      this.game.audio.fx.cheer();
       this.confetti.burst(this.game.view.w, this.game.view.h, this.game.reducedMotion.matches ? 40 : 170);
     }
     this.energy = approach(this.energy, this.judge.quality, this.judge.synced ? 2.5 : 1.6, dt);
@@ -161,7 +161,7 @@ class BeatmatchLevel implements Level {
       this.push[id] = dir;
       this.changed[id] = 0;
     }
-    this.game.audio.tick(dir > 0);
+    this.game.audio.fx.tick(dir > 0);
   }
 
   private mix(): void {

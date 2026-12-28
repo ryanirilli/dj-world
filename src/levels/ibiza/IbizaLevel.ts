@@ -6,9 +6,10 @@ import type { Game } from '../../core/Game';
 import { type View } from '../../core/View';
 import { C, dither, rect, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
-import { MARGIN } from './figures';
+import { lightAt } from './evening';
+import { MARGIN } from './layers';
 import { powerAt, RULES, Shuffle } from './rules';
-import { lightAt, SCENES } from './scenes';
+import { SCENES } from './scenes';
 
 /** How long a cannon burns, in seconds. */
 const BURN = 0.75;
@@ -92,7 +93,7 @@ class IbizaLevel implements Level {
     // A drop lands with a big cut, and then every beat of it is another.
     const beat = Math.floor(this.beat);
     if (target === 1 && this.target < 1) {
-      audio.roar(0.9);
+      audio.fx.roar(0.9);
       this.cut(1.6);
     } else if (target === 1 && beat !== this.lastBeat && (!reducedMotion.matches || beat % 4 === 0)) this.cut(0.6);
     this.lastBeat = beat;
@@ -109,7 +110,7 @@ class IbizaLevel implements Level {
       if (c.wait > 0) continue;
       c.since = 0;
       c.wait = BURN + 0.1 + Math.random() * (2.6 - this.power * 1.9);
-      if (SCENES[this.scene]!.id === 'fire') this.game.audio.whoosh();
+      if (SCENES[this.scene]!.id === 'fire') this.game.audio.fx.whoosh();
     }
   }
 

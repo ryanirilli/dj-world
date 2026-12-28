@@ -131,6 +131,12 @@ export function text(g: G, s: string, x: number, y: number, color: string, o: Te
   g.drawImage(img, left, top);
 }
 
+/** A line in a dark rim with a little shadow, to stand out on any picture. */
+export function heading(g: G, s: string, x: number, y: number, color = '#ffe48c'): void {
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1], [2, 2]] as const) text(g, s, x + dx, y + dy, '#2a1240');
+  text(g, s, x, y, color);
+}
+
 /** Breaks text into lines that fit, for narrow screens. */
 export function wrap(s: string, maxWidth: number, o: TextOptions = {}): string[] {
   const lines: string[] = [];

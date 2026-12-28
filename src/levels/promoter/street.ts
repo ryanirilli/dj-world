@@ -5,7 +5,7 @@ import { blend, fill, pts } from '../../art/raster';
 import { drawSky } from '../../art/sky';
 import { plant } from '../../art/things';
 import { type View } from '../../core/View';
-import { box, C, disc, oval, rect, text, textWidth, type G } from '../../ui/pixels';
+import { clipped, box, C, disc, oval, rect, text, textWidth, type G } from '../../ui/pixels';
 
 /** Where things are on the street, from the back to the front. */
 export interface StreetLayout {
@@ -340,47 +340,44 @@ function shopFront(g: G, s: Shop, x: number, y: number, w: number, base: number,
   const wh = 21;
   const wy = y + 17;
   box(g, wx, wy, ww, wh, club ? '#1a1440' : '#ffe6a8', INK);
-  g.save();
-  g.beginPath();
-  g.rect(wx + 1, wy + 1, ww - 2, wh - 2);
-  g.clip();
-  if (club) {
-    for (let k = 0; k * 15 < ww; k++) {
-      const px = wx + 2 + k * 15;
-      rect(g, px, wy + 2, 13, 17, '#fff4dc');
-      rect(g, px + 1, wy + 3, 11, 10, ['#f07c3e', '#2f9c98', '#e8475a'][k % 3]!);
-      disc(g, px + 6, wy + 8, 4, INK);
-      disc(g, px + 6, wy + 8, 1.4, '#ffd63d');
-      rect(g, px + 2, wy + 14, 9, 1, INK);
-      rect(g, px + 3, wy + 16, 7, 1, '#8a80a8');
+  clipped(g, { x: wx + 1, y: wy + 1, w: ww - 2, h: wh - 2 }, () => {
+    if (club) {
+      for (let k = 0; k * 15 < ww; k++) {
+        const px = wx + 2 + k * 15;
+        rect(g, px, wy + 2, 13, 17, '#fff4dc');
+        rect(g, px + 1, wy + 3, 11, 10, ['#f07c3e', '#2f9c98', '#e8475a'][k % 3]!);
+        disc(g, px + 6, wy + 8, 4, INK);
+        disc(g, px + 6, wy + 8, 1.4, '#ffd63d');
+        rect(g, px + 2, wy + 14, 9, 1, INK);
+        rect(g, px + 3, wy + 16, 7, 1, '#8a80a8');
+      }
+    } else if (s.kind === 'vinyl') {
+      rect(g, wx, wy + 11, ww, 1, '#a8603c');
+      for (let k = 0; k * 11 < ww; k++) for (const row of [0, 1]) {
+        const c = ['#e8475a', '#4238a8', '#f58fbd', '#f2b53c', '#2f9c98'][(k * 2 + row) % 5]!;
+        box(g, wx + 2 + k * 11, wy + 2 + row * 10, 9, 8, c, INK);
+        disc(g, wx + 6.5 + k * 11, wy + 6 + row * 10, 2, row ? '#fff4dc' : INK);
+      }
+    } else if (s.kind === 'pizza') {
+      rect(g, wx, wy + 14, ww, 6, '#c98058');
+      for (let k = 0; k * 15 < ww; k++) {
+        const px = wx + 9 + k * 15;
+        oval(g, px, wy + 13, 7, 2.6, '#a8503f');
+        oval(g, px, wy + 12, 6, 2, '#ffc94f');
+        for (const d of [-3, 0, 3]) rect(g, px + d, wy + 11, 1, 1, '#e8364f');
+      }
+      for (let k = 4; k < ww; k += 9) rect(g, wx + k, wy + 2, 5, 5, '#ffb84f');
+    } else {
+      rect(g, wx, wy + 14, ww, 6, '#c98058');
+      for (let k = 0; k * 11 < ww; k++) {
+        const px = wx + 4 + k * 11;
+        box(g, px, wy + 10, 6, 5, '#fff4dc', INK);
+        rect(g, px + 1, wy + 7 - (k % 2), 1, 2, '#ffffff');
+        rect(g, px + 5, wy + 11, 2, 2, INK);
+      }
+      plant(g, wx + ww - 6, wy + 20, 'fern', 16, '#e8694e');
     }
-  } else if (s.kind === 'vinyl') {
-    rect(g, wx, wy + 11, ww, 1, '#a8603c');
-    for (let k = 0; k * 11 < ww; k++) for (const row of [0, 1]) {
-      const c = ['#e8475a', '#4238a8', '#f58fbd', '#f2b53c', '#2f9c98'][(k * 2 + row) % 5]!;
-      box(g, wx + 2 + k * 11, wy + 2 + row * 10, 9, 8, c, INK);
-      disc(g, wx + 6.5 + k * 11, wy + 6 + row * 10, 2, row ? '#fff4dc' : INK);
-    }
-  } else if (s.kind === 'pizza') {
-    rect(g, wx, wy + 14, ww, 6, '#c98058');
-    for (let k = 0; k * 15 < ww; k++) {
-      const px = wx + 9 + k * 15;
-      oval(g, px, wy + 13, 7, 2.6, '#a8503f');
-      oval(g, px, wy + 12, 6, 2, '#ffc94f');
-      for (const d of [-3, 0, 3]) rect(g, px + d, wy + 11, 1, 1, '#e8364f');
-    }
-    for (let k = 4; k < ww; k += 9) rect(g, wx + k, wy + 2, 5, 5, '#ffb84f');
-  } else {
-    rect(g, wx, wy + 14, ww, 6, '#c98058');
-    for (let k = 0; k * 11 < ww; k++) {
-      const px = wx + 4 + k * 11;
-      box(g, px, wy + 10, 6, 5, '#fff4dc', INK);
-      rect(g, px + 1, wy + 7 - (k % 2), 1, 2, '#ffffff');
-      rect(g, px + 5, wy + 11, 2, 2, INK);
-    }
-    plant(g, wx + ww - 6, wy + 20, 'fern', 16, '#e8694e');
-  }
-  g.restore();
+  });
   rect(g, wx - 1, wy + wh, ww + 2, 2, trim);
 
   if (!club) {
@@ -435,7 +432,7 @@ function signal(g: G, x: number, base: number): void {
   rect(g, x - 1, base - 49, 4, 3, '#7a5a2c');
   rect(g, x - 1, base - 45, 4, 3, '#4a6a3c');
 }
-export function hydrant(g: G, x: number, base: number): void {
+function hydrant(g: G, x: number, base: number): void {
   box(g, x - 4, base - 3, 9, 3, '#c4502f', INK);
   box(g, x - 3, base - 11, 7, 9, '#f07c3e', INK);
   box(g, x - 5, base - 9, 11, 4, '#f07c3e', INK);

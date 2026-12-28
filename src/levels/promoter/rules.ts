@@ -45,7 +45,7 @@ export interface Walker {
   stopped: number;
 }
 
-export type StreetEvent = { type: 'flyer' | 'strike'; walker: Walker };
+type StreetEvent = { type: 'flyer' | 'strike'; walker: Walker };
 
 /** The street and everyone on it, without any drawing or sound. */
 export class Street {

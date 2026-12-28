@@ -47,7 +47,7 @@ function laugh(p: Pen, { color, painted, gold, open }: Lips, tongueOut = false):
   teeth(p, gold, -3.2, 6.5, 8.2, 1.6);
 }
 
-export const MOUTHS: Record<Choice<'mouth'>, Mouth> = {
+const MOUTHS: Record<Choice<'mouth'>, Mouth> = {
   grin: {
     small: pixels`
       OOOOOO

@@ -1,5 +1,5 @@
 import { noise } from '../core/math';
-import { disc, rect, type G } from '../ui/pixels';
+import { clipped, disc, rect, type G } from '../ui/pixels';
 import { blend, fill, type P } from './raster';
 
 /** The sky over the whole game, from sunset (0) through dusk to night (1), with the clouds, sea and rocks that go with it. */
@@ -9,10 +9,12 @@ const RAMPS = [
   ['#1f2262', '#33297a', '#54338c', '#823e92', '#b04f8c', '#d86c80', '#f2987a'],
   ['#0c0f36', '#121746', '#1a2059', '#252b6d', '#32367c', '#423f88', '#564b92'],
 ];
-const three = (a: string, b: string, c: string, t: number): string => (t < 0.5 ? blend(a, b, t * 2) : blend(b, c, t * 2 - 1));
+/** One colour going through three as night falls: at sunset, at dusk and in the dark. `night` runs from 0 to 1. */
+export const turn = ([sunset, dusk, dark]: readonly [string, string, string], night: number): string =>
+  night < 0.5 ? blend(sunset, dusk, night * 2) : blend(dusk, dark, night * 2 - 1);
 
 /** The colours of the sky, top to horizon. */
-export const skyRamp = (night: number): string[] => RAMPS[0]!.map((c, i) => three(c, RAMPS[1]![i]!, RAMPS[2]![i]!, night));
+const skyRamp = (night: number): string[] => RAMPS[0]!.map((c, i) => turn([c, RAMPS[1]![i]!, RAMPS[2]![i]!], night));
 
 export interface SkyOptions {
   night?: number;
@@ -36,52 +38,49 @@ export function drawSky(g: G, x: number, y: number, w: number, hy: number, o: Sk
   const { night = 0, seed = 1, clouds = 1 } = o;
   const ramp = o.ramp ?? skyRamp(night);
   const tall = hy - y;
-  g.save();
-  g.beginPath();
-  g.rect(x, y, w, tall);
-  g.clip();
-  // The warm bands are the thin ones, low down.
-  const stops = [0, 0.2, 0.38, 0.54, 0.68, 0.8, 0.91, 1];
-  ramp.forEach((c, i) => rect(g, x, y + tall * stops[i]!, w, tall * (stops[i + 1]! - stops[i]!) + 2, c));
-  // A small patch of sky, like the one in a window, stays plain.
-  if (w > 60) for (let i = 1; i < ramp.length; i++) {
-    const at = y + tall * stops[i]!;
-    const reach = tall * 0.055;
-    for (let k = 0; k < w / 15; k++) {
-      const n = seed * 31 + i * 97 + k;
-      const long = 5 + noise(n) ** 2 * w * 0.3;
-      const off = (noise(n + 0.3) - 0.5) * 2;
-      const cy = at + Math.sign(off) * off * off * reach * 2;
-      rect(g, x + noise(n + 0.6) * (w + long) - long, cy, long, noise(n + 0.8) > 0.7 && tall > 90 ? 2 : 1, off < 0 ? ramp[i]! : ramp[i - 1]!);
+  clipped(g, { x, y, w, h: tall }, () => {
+    // The warm bands are the thin ones, low down.
+    const stops = [0, 0.2, 0.38, 0.54, 0.68, 0.8, 0.91, 1];
+    ramp.forEach((c, i) => rect(g, x, y + tall * stops[i]!, w, tall * (stops[i + 1]! - stops[i]!) + 2, c));
+    // A small patch of sky, like the one in a window, stays plain.
+    if (w > 60) for (let i = 1; i < ramp.length; i++) {
+      const at = y + tall * stops[i]!;
+      const reach = tall * 0.055;
+      for (let k = 0; k < w / 15; k++) {
+        const n = seed * 31 + i * 97 + k;
+        const long = 5 + noise(n) ** 2 * w * 0.3;
+        const off = (noise(n + 0.3) - 0.5) * 2;
+        const cy = at + Math.sign(off) * off * off * reach * 2;
+        rect(g, x + noise(n + 0.6) * (w + long) - long, cy, long, noise(n + 0.8) > 0.7 && tall > 90 ? 2 : 1, off < 0 ? ramp[i]! : ramp[i - 1]!);
+      }
     }
-  }
-  if (night > 0.35) stars(g, x, y, w, tall * 0.75, (night - 0.35) / 0.65, seed);
-  if (o.sun !== undefined && (o.sunk ?? 0) < 1) drawSun(g, x + w * o.sun, hy, o.size ?? Math.min(w, tall) * 0.24, o.sunk ?? 0, ramp);
-  const moonTop = o.moonY ?? y + tall * 0.3;
-  if (o.moon !== undefined && night > 0.5) {
-    const r = moonSize(w, tall);
-    const up = Math.min(1, (night - 0.5) / 0.4);
-    drawMoon(g, x + w * o.moon, hy + r + (moonTop - hy - r) * up, r, ramp);
-  }
-  if (clouds && w > 60) {
-    const lit = o.puff?.[0] ?? three('#ffe3b0', '#ffb59c', '#6d6cb8', night);
-    const body = o.puff?.[1] ?? three('#f08f9a', '#a8568f', '#373b86', night);
-    const deep = o.puff?.[2] ?? three('#b0628f', '#6a3c80', '#262a68', night);
-    const count = Math.round((2 + w / 90) * clouds);
-    for (let i = 0; i < count; i++) {
-      const n = seed * 13 + i * 7;
-      const low = noise(n + 1);
-      const wide = (0.75 - low * 0.35) * Math.min(150, 46 + w * 0.22) * (0.6 + noise(n + 2) * 0.7);
-      const cx = x + ((i + 0.2 + noise(n) * 0.7) / count) * w;
-      const cy = y + tall * (0.14 + low * 0.62);
-      // None where the moon will come up.
-      const r = moonSize(w, tall) * 1.6;
-      if (o.moon !== undefined && Math.abs(cx - x - w * o.moon) < wide * 0.75 + r && cy > moonTop - r && cy - wide * 0.3 < moonTop + r) continue;
-      const t = low * 0.35;
-      cloud(g, cx, cy, wide, n, [blend(lit, ramp[5]!, t), blend(body, ramp[4]!, t), blend(deep, ramp[3]!, t)]);
+    if (night > 0.35) stars(g, x, y, w, tall * 0.75, (night - 0.35) / 0.65, seed);
+    if (o.sun !== undefined && (o.sunk ?? 0) < 1) drawSun(g, x + w * o.sun, hy, o.size ?? Math.min(w, tall) * 0.24, o.sunk ?? 0, ramp);
+    const moonTop = o.moonY ?? y + tall * 0.3;
+    if (o.moon !== undefined && night > 0.5) {
+      const r = moonSize(w, tall);
+      const up = Math.min(1, (night - 0.5) / 0.4);
+      drawMoon(g, x + w * o.moon, hy + r + (moonTop - hy - r) * up, r, ramp);
     }
-  }
-  g.restore();
+    if (clouds && w > 60) {
+      const lit = o.puff?.[0] ?? turn(['#ffe3b0', '#ffb59c', '#6d6cb8'], night);
+      const body = o.puff?.[1] ?? turn(['#f08f9a', '#a8568f', '#373b86'], night);
+      const deep = o.puff?.[2] ?? turn(['#b0628f', '#6a3c80', '#262a68'], night);
+      const count = Math.round((2 + w / 90) * clouds);
+      for (let i = 0; i < count; i++) {
+        const n = seed * 13 + i * 7;
+        const low = noise(n + 1);
+        const wide = (0.75 - low * 0.35) * Math.min(150, 46 + w * 0.22) * (0.6 + noise(n + 2) * 0.7);
+        const cx = x + ((i + 0.2 + noise(n) * 0.7) / count) * w;
+        const cy = y + tall * (0.14 + low * 0.62);
+        // None where the moon will come up.
+        const r = moonSize(w, tall) * 1.6;
+        if (o.moon !== undefined && Math.abs(cx - x - w * o.moon) < wide * 0.75 + r && cy > moonTop - r && cy - wide * 0.3 < moonTop + r) continue;
+        const t = low * 0.35;
+        cloud(g, cx, cy, wide, n, [blend(lit, ramp[5]!, t), blend(body, ramp[4]!, t), blend(deep, ramp[3]!, t)]);
+      }
+    }
+  });
 }
 
 const moonSize = (w: number, tall: number): number => Math.max(6, Math.min(w, tall) * 0.055);
@@ -144,16 +143,13 @@ export function cloud(g: G, x: number, y: number, wide: number, seed: number, [l
     const arch = Math.sin(t * Math.PI);
     return { x: x + (t - 0.5) * wide * 0.8, r: Math.max(3, wide * (0.07 + arch * 0.1) * (0.7 + noise(seed + i) * 0.7)), y: y - arch * wide * 0.05 * noise(seed + i + 9) };
   });
-  g.save();
-  g.beginPath();
-  g.rect(x - wide, y - wide, wide * 2, wide + 1);
-  g.clip();
-  const heap = (dx: number, dy: number, k: number, c: string) => puffs.forEach((p) => disc(g, p.x + dx, p.y + dy, p.r * k, c));
   const step = Math.max(1, Math.round(wide / 45));
-  heap(0, 0, 1, lit);
-  heap(step, step * 2, 0.98, body);
-  heap(step * 2, step * 6, 0.94, deep);
-  g.restore();
+  clipped(g, { x: x - wide, y: y - wide, w: wide * 2, h: wide + 1 }, () => {
+    const heap = (dx: number, dy: number, k: number, c: string) => puffs.forEach((p) => disc(g, p.x + dx, p.y + dy, p.r * k, c));
+    heap(0, 0, 1, lit);
+    heap(step, step * 2, 0.98, body);
+    heap(step * 2, step * 6, 0.94, deep);
+  });
   // Its flat foot, and the wisps.
   rect(g, x - wide * 0.52, y, wide * 1.04, step, body);
   rect(g, x - wide * 0.4, y + step, wide * 0.9, step, deep);
@@ -169,8 +165,8 @@ export function cloud(g: G, x: number, y: number, wide: number, seed: number, [l
 export function drawSea(g: G, x: number, hy: number, w: number, h: number, o: { night?: number; glow?: number; size?: number; seed?: number } = {}): void {
   const { night = 0, glow, seed = 3 } = o;
   const ramp = skyRamp(night);
-  const far = three('#b0628c', '#5a3f86', '#232a68', night);
-  const near = three('#34397f', '#1f2560', '#0c1238', night);
+  const far = turn(['#b0628c', '#5a3f86', '#232a68'], night);
+  const near = turn(['#34397f', '#1f2560', '#0c1238'], night);
   const bands = 7;
   for (let i = 0; i < bands; i++) {
     const t = i / (bands - 1);
@@ -186,7 +182,7 @@ export function drawSea(g: G, x: number, hy: number, w: number, h: number, o: { 
   }
   if (glow === undefined) return;
   const size = o.size ?? w * 0.12;
-  const light = three('#ffe6a6', '#ffb088', '#d8d0f4', night);
+  const light = turn(['#ffe6a6', '#ffb088', '#d8d0f4'], night);
   for (let d = 1; d < Math.min(h, size * 3.2); d += d > 24 ? 3 : 2) {
     const t = d / (size * 3.2);
     const half = size * (0.95 - t * 0.55) * (0.55 + noise(d + seed) * 0.6);
@@ -215,9 +211,9 @@ export function rock(g: G, x: number, y: number, w: number, tone: readonly [lit:
 
 /** What a rock on the horizon looks like at this hour. */
 export const rockTone = (night: number): [string, string, string] => [
-  three('#f09a86', '#a85a8c', '#4a4c92', night),
-  three('#a8587c', '#5c3a78', '#2a2c66', night),
-  three('#7a4274', '#3f2b64', '#1c1d4c', night),
+  turn(['#f09a86', '#a85a8c', '#4a4c92'], night),
+  turn(['#a8587c', '#5c3a78', '#2a2c66'], night),
+  turn(['#7a4274', '#3f2b64', '#1c1d4c'], night),
 ];
 
 /** A palm, its fronds lit from above. (x, y) is its foot. */

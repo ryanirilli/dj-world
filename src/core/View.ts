@@ -5,6 +5,9 @@ export interface Rect {
   h: number;
 }
 
+/** A place on the screen that is still to be laid out. */
+export const nowhere = (): Rect => ({ x: 0, y: 0, w: 0, h: 0 });
+
 export const inside = (r: Rect, x: number, y: number, pad = 0): boolean =>
   x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
 
@@ -22,7 +25,7 @@ export class View {
   w = 0;
   h = 0;
   k = 1;
-  safe: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  safe = nowhere();
   /** Increases on every resize, so cached artwork knows when it is stale. */
   version = 0;
   private key = '';

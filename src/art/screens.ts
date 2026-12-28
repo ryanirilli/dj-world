@@ -1,6 +1,6 @@
 import { clamp, cycle, frac, mod, noise, pulse } from '../core/math';
 import { type Rect } from '../core/View';
-import { C, rect, text, type G } from '../ui/pixels';
+import { clipped, C, rect, text, type G } from '../ui/pixels';
 import { fitName, nameInLights } from './lettering';
 import { eye } from './things';
 
@@ -22,7 +22,7 @@ export const GLOWS = {
   ice: ['#f0fff8', '#a8f4e4', '#4ad8d8', '#3a9ce0', '#4a68e0', '#5a40c4', '#402c94', '#271f66', '#161342'],
   heat: ['#fffbe0', '#ffe27a', '#ffb03c', '#ff7a2f', '#e8364f', '#a82c5c', '#6a2460', '#3a1c50', '#1c143c'],
 } as const;
-export type Glow = readonly string[];
+type Glow = readonly string[];
 
 /** Fills a screen with square cells. `at` says which colour each cell is, given its middle from the centre. */
 function mosaic(g: G, r: Rect, cell: number, at: (dx: number, dy: number, x: number, y: number) => string): void {
@@ -88,7 +88,7 @@ export function petalScreen(g: G, r: Rect, beat: number, power: number, glow: Gl
 }
 
 /** Ripples from two places that cross each other. */
-export function waveScreen(g: G, r: Rect, beat: number, power: number, glow: Glow = GLOWS.ice): void {
+function waveScreen(g: G, r: Rect, beat: number, power: number, glow: Glow = GLOWS.ice): void {
   const s = Math.min(r.w, 240) / 12;
   mosaic(g, r, cellOf(r), (dx, dy) => {
     const a = Math.hypot(dx - r.w * 0.3 * Math.cos(beat * 0.13), dy - r.h * 0.3);
@@ -164,34 +164,14 @@ export function rayScreen(g: G, r: Rect, beat: number, power: number, room: numb
   });
 }
 
-/** Bars that jump with the music, each with a cap that hangs a moment. */
-export function barScreen(g: G, r: Rect, beat: number, power: number, glow: Glow = GLOWS.ice): void {
-  rect(g, r.x, r.y, r.w, r.h, glow[8]!);
-  for (let y = 4; y < r.h; y += 8) rect(g, r.x, r.y + y, r.w, 1, glow[7]!);
-  const n = Math.floor((r.w - 3) / 7);
-  const left = r.x + (r.w - n * 7) / 2;
-  const most = Math.floor((r.h - 6) / 4);
-  for (let i = 0; i < n; i++) {
-    const wave = 0.18 + 0.16 * Math.sin(i * 1.3 + Math.floor(beat * 2) * 0.9) + 0.14 * Math.sin(i * 0.5 - Math.floor(beat * 2) * 0.6) + pulse(beat) * 0.34 * power * (0.5 + noise(i) * 0.8);
-    const up = Math.max(1, Math.round(Math.min(1, wave) * most));
-    for (let k = 0; k < up; k++) rect(g, left + i * 7, r.y + r.h - 5 - k * 4, 6, 3, pick(glow, 6 - (k / most) * 7));
-    rect(g, left + i * 7, r.y + r.h - 7 - up * 4, 6, 1, glow[1]!);
-  }
-}
-
 /** Runs through the lot, a new one every two bars. `n` moves on from one to the next. */
 export function anyScreen(g: G, r: Rect, n: number, beat: number, power: number, cy = 0.5, split = r.h < 90 && r.w > r.h * 2.4): void {
   const k = mod(n, 6);
   // On a low, wide wall the DJ would stand right in front of it, so it shows on either side instead.
   if (k !== 2 && k !== 3 && split) {
-    const w = r.w / 2;
-    for (const x of [r.x, r.x + w]) {
-      g.save();
-      g.beginPath();
-      g.rect(x, r.y, w, r.h);
-      g.clip();
-      anyScreen(g, { x, y: r.y, w, h: r.h }, n, beat, power, 0.5, false);
-      g.restore();
+    for (const side of [0, 1]) {
+      const half = { ...r, x: r.x + (side * r.w) / 2, w: r.w / 2 };
+      clipped(g, half, () => anyScreen(g, half, n, beat, power, 0.5, false));
     }
     return;
   }

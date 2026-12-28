@@ -1,5 +1,5 @@
 import { noise } from '../core/math';
-import { box, disc, oval, rect, type G } from '../ui/pixels';
+import { clipped, box, disc, oval, rect, type G } from '../ui/pixels';
 import { printName, tiny } from './lettering';
 import { INK } from './palette';
 import { blend, fill, ink, pixels, pts, stroke, type P } from './raster';
@@ -360,23 +360,20 @@ export function plank(g: G, x: number, y: number, w: number): void {
 export function nightWindow(g: G, x: number, y: number, w: number, h: number): void {
   box(g, x - 3, y - 3, w + 6, h + 6, '#c98058', INK);
   rect(g, x - 2, y - 2, w + 4, 1, '#f0b080');
-  g.save();
-  g.beginPath();
-  g.rect(x, y, w, h);
-  g.clip();
-  drawSky(g, x, y, w, y + h, { night: 0.95, moon: 0.7, moonY: y + h * 0.26, clouds: 0, seed: 5 });
-  // Two rows of towers with their lights on.
-  for (let row = 0; row < 2; row++) {
-    for (let i = 0, bx = x - 2; bx < x + w; i++) {
-      const bw = 5 + Math.floor(noise(i + row * 9) * 5);
-      const bh = h * (row ? 0.22 : 0.4) * (0.7 + noise(i + row * 20) * 0.8);
-      rect(g, bx, y + h - bh, bw, bh, row ? '#15163e' : '#2a2c6c');
-      rect(g, bx, y + h - bh, 1, bh, row ? '#262a60' : '#40448c');
-      for (let wy = y + h - bh + 2; wy < y + h; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (noise(wx * 7 + wy * 3) > 0.55) rect(g, wx, wy, 1, 1, noise(wx + wy) > 0.3 ? '#ffd07c' : '#8fe0cf');
-      bx += bw;
+  clipped(g, { x, y, w, h }, () => {
+    drawSky(g, x, y, w, y + h, { night: 0.95, moon: 0.7, moonY: y + h * 0.26, clouds: 0, seed: 5 });
+    // Two rows of towers with their lights on.
+    for (let row = 0; row < 2; row++) {
+      for (let i = 0, bx = x - 2; bx < x + w; i++) {
+        const bw = 5 + Math.floor(noise(i + row * 9) * 5);
+        const bh = h * (row ? 0.22 : 0.4) * (0.7 + noise(i + row * 20) * 0.8);
+        rect(g, bx, y + h - bh, bw, bh, row ? '#15163e' : '#2a2c6c');
+        rect(g, bx, y + h - bh, 1, bh, row ? '#262a60' : '#40448c');
+        for (let wy = y + h - bh + 2; wy < y + h; wy += 3) for (let wx = bx + 1; wx < bx + bw - 1; wx += 2) if (noise(wx * 7 + wy * 3) > 0.55) rect(g, wx, wy, 1, 1, noise(wx + wy) > 0.3 ? '#ffd07c' : '#8fe0cf');
+        bx += bw;
+      }
     }
-  }
-  g.restore();
+  });
   rect(g, x + w / 2 - 1, y, 2, h, '#c98058');
   rect(g, x, y + h * 0.45, w, 1, '#c98058');
   box(g, x - 5, y + h + 2, w + 10, 4, '#e8a878', INK);

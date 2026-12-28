@@ -9,7 +9,7 @@ import type { Pointer, Scene } from '../core/Scene';
 import { LEVELS } from '../levels';
 import { LinkArea } from '../ui/LinkArea';
 import { Menu } from '../ui/Menu';
-import { C, rect, text, textWidth, wrap } from '../ui/pixels';
+import { clipped, heading, C, rect, text, textWidth, wrap } from '../ui/pixels';
 import { CareerScene } from './CareerScene';
 import { DJScene } from './DJScene';
 import { PlayScene } from './PlayScene';
@@ -60,12 +60,7 @@ export class TitleScene implements Scene {
       sunset(bg, 0, 0, w, h, hy, { clouds: wide ? 1.1 : 0.8, seed: wide ? 21 : 4 });
     });
 
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, w, hy);
-    g.clip();
-    sunRecord(g, sunX, hy - Math.round(sunR * 0.45), sunR, t * 0.25);
-    g.restore();
+    clipped(g, { x: 0, y: 0, w, h: hy }, () => sunRecord(g, sunX, hy - Math.round(sunR * 0.45), sunR, t * 0.25));
     if (wide) rock(g, w * 0.83, hy, w * 0.2, rockTone(0));
     const width = wide ? w * 0.44 : safe.w - 12;
     // Room for the credit, clear of a phone's home bar.
@@ -115,12 +110,7 @@ export class TitleScene implements Scene {
     drawBooth(g, sunX, beach + 2, { a: beat, b: beat * 0.92, fader: 0.5 + Math.sin(t * 0.7) * 0.5 });
     drawHeroArms(g, sunX, heroY, pose);
     // The dark ground hides the rest of the DJ.
-    g.save();
-    g.beginPath();
-    g.rect(0, 0, w, h);
-    g.clip();
     rect(g, sunX - 66, beach + 2, 132, h - beach, '#130f2c');
-    g.restore();
 
     this.drawCredit(Math.round(w / 2), beach + 8);
 
@@ -135,22 +125,14 @@ export class TitleScene implements Scene {
       for (const [n, c] of [[3, '#2a1240'], [2, '#8c2a64'], [1, '#e8475a']] as const) text(g, word, cx + n * d * 0.6, y + n * d * 0.6, c, { size });
       text(g, word, cx, y, C.white, { size });
       // The lower half of the letters takes the colour of the sky.
-      g.save();
-      g.beginPath();
-      g.rect(0, y + size * 0.02, w, size);
-      g.clip();
-      text(g, word, cx, y, '#ffe48c', { size });
-      g.beginPath();
-      g.rect(0, y + size * 0.24, w, size);
-      g.clip();
-      text(g, word, cx, y, '#ffb65c', { size });
-      g.restore();
+      for (const [from, c] of [[0.02, '#ffe48c'], [0.24, '#ffb65c']] as const) {
+        clipped(g, { x: 0, y: y + size * from, w, h: size }, () => text(g, word, cx, y, c, { size }));
+      }
       y += Math.round(size * 1.12);
     }
     y -= Math.round(size * 0.3);
     for (const line of wrap('BEDROOM TO IBIZA', width)) {
-      for (const [dx, dy] of pts`-1,0 1,0 0,-1 0,1 1,1 2,2`) text(g, line, cx + dx, y + dy, '#2a1240');
-      text(g, line, cx, y, '#ffe48c');
+      heading(g, line, cx, y);
       y += 11;
     }
     const above = beach - 42 - buttons;

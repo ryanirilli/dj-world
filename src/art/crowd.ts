@@ -1,5 +1,5 @@
 import { offTheFloor } from '../core/math';
-import type { G } from '../ui/pixels';
+import { clipped, type G } from '../ui/pixels';
 import { type Arms, drawFriend } from './people';
 
 const GAP = 24;
@@ -39,38 +39,35 @@ export function drawCrowd(g: G, o: { width: number; floor: number; height: numbe
       drawFriend(g, width / 2 + (i - (n - 1) / 2) * GAP + (row % 2 ? GAP / 2 : 0), y - hop + (id % 3), id, arms, 'back');
     }
   };
-  g.save();
-  g.beginPath();
-  g.rect(0, 0, width, floor);
-  g.clip();
-  for (let r = 0; r < rows; r++) {
-    const y = floor - 24 - (rows - 1 - r) * 24;
-    if (!light) {
-      row(g, r, y);
-      continue;
+  clipped(g, { x: 0, y: 0, w: width, h: floor }, () => {
+    for (let r = 0; r < rows; r++) {
+      const y = floor - 24 - (rows - 1 - r) * 24;
+      if (!light) {
+        row(g, r, y);
+        continue;
+      }
+      // Each row is drawn apart, so the shade falls on the people and not on what is behind them.
+      const tall = 96;
+      const top = y - 48;
+      paper = page(paper, Math.ceil(width), tall);
+      edge = page(edge, paper.width, tall);
+      const p = paper.getContext('2d')!;
+      p.clearRect(0, 0, paper.width, tall);
+      row(p, r, 48);
+      p.globalCompositeOperation = 'source-atop';
+      p.globalAlpha = light.dark[0] + (light.dark[1] - light.dark[0]) * (rows > 1 ? r / (rows - 1) : 0.5);
+      p.fillStyle = light.shade;
+      p.fillRect(0, 0, paper.width, tall);
+      p.globalAlpha = 1;
+      p.globalCompositeOperation = 'source-over';
+      const e = edge.getContext('2d')!;
+      e.globalCompositeOperation = 'copy';
+      e.drawImage(paper, 0, 0);
+      e.globalCompositeOperation = 'source-in';
+      e.fillStyle = light.rim;
+      e.fillRect(0, 0, paper.width, tall);
+      g.drawImage(edge, 0, top - 1);
+      g.drawImage(paper, 0, top);
     }
-    // Each row is drawn apart, so the shade falls on the people and not on what is behind them.
-    const tall = 96;
-    const top = y - 48;
-    paper = page(paper, Math.ceil(width), tall);
-    edge = page(edge, paper.width, tall);
-    const p = paper.getContext('2d')!;
-    p.clearRect(0, 0, paper.width, tall);
-    row(p, r, 48);
-    p.globalCompositeOperation = 'source-atop';
-    p.globalAlpha = light.dark[0] + (light.dark[1] - light.dark[0]) * (rows > 1 ? r / (rows - 1) : 0.5);
-    p.fillStyle = light.shade;
-    p.fillRect(0, 0, paper.width, tall);
-    p.globalAlpha = 1;
-    p.globalCompositeOperation = 'source-over';
-    const e = edge.getContext('2d')!;
-    e.globalCompositeOperation = 'copy';
-    e.drawImage(paper, 0, 0);
-    e.globalCompositeOperation = 'source-in';
-    e.fillStyle = light.rim;
-    e.fillRect(0, 0, paper.width, tall);
-    g.drawImage(edge, 0, top - 1);
-    g.drawImage(paper, 0, top);
-  }
-  g.restore();
+  });
 }

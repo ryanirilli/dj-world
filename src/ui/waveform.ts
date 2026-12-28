@@ -1,7 +1,7 @@
 import { cycle } from '../core/math';
 import type { Rect } from '../core/View';
 import { PEAKS_PER_BEAT, type Track } from '../audio/Track';
-import { rect } from './pixels';
+import { clipped, rect } from './pixels';
 
 /** Draws one deck's waveform growing up or down from a centre line, with the present at `playX`. */
 export function drawWave(
@@ -26,23 +26,20 @@ export function drawWave(
   // Bars are tied to the music rather than the screen, so they glide instead of shimmering.
   const first = Math.floor((o.beat - (o.playX - r.x) / beatPx) / beatsPerStep);
   const count = Math.ceil(r.w / step) + 2;
-  g.save();
-  g.beginPath();
-  g.rect(r.x, r.y, r.w, r.h);
-  g.clip();
-  const bar = (x: number, h: number, w: number, color: string) => rect(g, x, up ? base - h : base, w, h, color);
-  for (let i = 0; i < count; i++) {
-    const beat = (first + i) * beatsPerStep;
-    const x = Math.round(o.playX + (beat - o.beat) * beatPx);
-    bar(x, Math.max(1, Math.round(peak(track.full, beat) * r.h * 0.75)), step, o.dark);
-    bar(x, Math.max(1, Math.round(peak(track.low, beat) ** 1.6 * r.h * 0.85)), step, o.color);
-  }
-  for (let b = Math.ceil(o.beat - (o.playX - r.x) / beatPx); ; b++) {
-    const x = Math.round(o.playX + (b - o.beat) * beatPx);
-    if (x > r.x + r.w) break;
-    const len = Math.round(r.h - 3);
-    bar(x, len, 1, o.beatColor);
-    rect(g, x - 1, up ? base - len - 2 : base + len - 1, 3, 3, o.beatColor);
-  }
-  g.restore();
+  clipped(g, r, () => {
+    const bar = (x: number, h: number, w: number, color: string) => rect(g, x, up ? base - h : base, w, h, color);
+    for (let i = 0; i < count; i++) {
+      const beat = (first + i) * beatsPerStep;
+      const x = Math.round(o.playX + (beat - o.beat) * beatPx);
+      bar(x, Math.max(1, Math.round(peak(track.full, beat) * r.h * 0.75)), step, o.dark);
+      bar(x, Math.max(1, Math.round(peak(track.low, beat) ** 1.6 * r.h * 0.85)), step, o.color);
+    }
+    for (let b = Math.ceil(o.beat - (o.playX - r.x) / beatPx); ; b++) {
+      const x = Math.round(o.playX + (b - o.beat) * beatPx);
+      if (x > r.x + r.w) break;
+      const len = Math.round(r.h - 3);
+      bar(x, len, 1, o.beatColor);
+      rect(g, x - 1, up ? base - len - 2 : base + len - 1, 3, 3, o.beatColor);
+    }
+  });
 }

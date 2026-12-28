@@ -5,7 +5,7 @@ export const RULES = {
 
 /** How hard "Love Hurts" is partying, for each run of 32 beats: breakdowns, build-ups and drops. */
 const SECTIONS = [0.3, 0.6, 0.6, 1, 1, 0.35, 0.4, 0.7, 1, 0.8, 1, 0.35, 1, 0.4];
-export const SECTION = 32;
+const SECTION = 32;
 
 /** From 0 in a breakdown to 1 in a drop. The last four beats before a drop climb towards it. */
 export function powerAt(beat: number): number {

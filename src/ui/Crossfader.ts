@@ -1,6 +1,6 @@
 import { clamp } from '../core/math';
 import type { Pointer } from '../core/Scene';
-import { inside, type Rect, type View } from '../core/View';
+import { inside, nowhere, type Rect, type View } from '../core/View';
 import { box, C, rect, text } from './pixels';
 
 const KEY_SPEED = 0.9;
@@ -10,7 +10,7 @@ export const FADER_LABEL = 8;
 /** The mixer's crossfader: 0 is deck A only, 1 is deck B only. */
 export class Crossfader {
   value = 0;
-  private rect: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private rect = nowhere();
   private dragId: number | null = null;
   private grab = 0;
   private keys = { left: false, right: false };

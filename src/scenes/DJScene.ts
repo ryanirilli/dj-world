@@ -10,8 +10,8 @@ import { drawSea, drawSky } from '../art/sky';
 import { cleanName, CREW, dj, lookKey, NAME_LENGTH, PARTS, setDJ, shuffle, toggle, WEARS, type DJ, type Part } from '../core/dj';
 import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
-import { inside, type Rect } from '../core/View';
-import { box, C, disc, paint, rect, sprite, text, type G } from '../ui/pixels';
+import { inside, nowhere, type Rect } from '../core/View';
+import { clipped, box, C, disc, paint, rect, sprite, text, type G } from '../ui/pixels';
 import { TextEntry } from '../ui/TextEntry';
 
 /** What a tile shows of the DJ: how many units wide and high, and where its middle is, measured from the shoulders. */
@@ -59,8 +59,8 @@ export class DJScene implements Scene {
   private entry = new TextEntry();
   private typedAt = -1;
   private gone = false;
-  private stage: Rect = { x: 0, y: 0, w: 0, h: 0 };
-  private back: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private stage = nowhere();
+  private back = nowhere();
   /** Everything to press, row by row. */
   private rows: Rect[][] = [[], [], [], [], [], []];
   private tab = 0;
@@ -130,20 +130,20 @@ export class DJScene implements Scene {
   private press({ row, col }: Spot): void {
     const { audio } = this.game;
     if (row === TAB) {
-      if (col !== this.tab) audio.tick(false);
+      if (col !== this.tab) audio.fx.tick(false);
       this.tab = col;
     } else if (row === UPPER || row === LOWER) {
       const i = col + (row === LOWER ? this.rows[UPPER]!.length : 0);
       const option = this.options()[i];
       if (option && option.on && TABS[this.tab]!.id !== 'extras') return;
-      audio.tick(!option?.on);
+      audio.fx.tick(!option?.on);
       // After the ready-made DJs comes the dice.
       this.change(option?.next ?? shuffle(dj));
     } else if (row === DYE) {
       const part = TABS[this.tab]!.dye!;
       const next = PARTS[part][col]!;
       if (dj[part] === next) return;
-      audio.tick(true);
+      audio.fx.tick(true);
       this.change({ ...dj, [part]: next });
     } else if (row === GO) {
       this.game.save.keepDJ(dj);
@@ -277,12 +277,7 @@ export class DJScene implements Scene {
     this.rows[TAB]!.forEach((r, i) => {
       const on = i === this.tab;
       const [mx, my] = keycap(g, r, on ? '#e0409a' : '#39347c', this.is(this.pressed, TAB, i), on ? C.gold : C.black);
-      g.save();
-      g.beginPath();
-      g.rect(r.x + 1, r.y - 2, r.w - 2, r.h + 4);
-      g.clip();
-      tabIcon(g, TABS[i]!.id, mx, my, on);
-      g.restore();
+      clipped(g, { x: r.x + 1, y: r.y - 2, w: r.w - 2, h: r.h + 4 }, () => tabIcon(g, TABS[i]!.id, mx, my, on));
     });
     const options = this.options();
     const tiles = [...this.rows[UPPER]!, ...this.rows[LOWER]!];
@@ -325,36 +320,33 @@ export class DJScene implements Scene {
     box(g, r.x, r.y, r.w, r.h, '#544f8a', INK);
     rect(g, r.x + 2, r.y + 1, r.w - 4, 1, '#c9c2ec');
     const p = { x: r.x + 3, y: r.y + 3, w: r.w - 6, h: r.h - 6 };
-    g.save();
-    g.beginPath();
-    g.rect(p.x, p.y, p.w, p.h);
-    g.clip();
-    // Without a name there is more room for the DJ.
-    const u = Math.min(p.h / (dj.name ? 126 : 104), p.w / 92);
-    const cx = Math.round(p.x + p.w / 2);
-    const foot = p.y + p.h;
-    const desk = Math.round(foot - 17 * u);
-    const room = desk - 77 * u - p.y;
-    rayScreen(g, p, beat, 0.7, room);
-    tiles(g, p);
-    nameOver(g, p, dj.name, beat, room);
-    rect(g, p.x, desk + 6 * u, p.w, foot, '#2c2658');
-    rect(g, p.x, desk + 6 * u, p.w, 1, '#8d88b8');
-    const f = beat - Math.floor(beat);
-    const pulse = beat ? (1 - f) ** 2 : 0;
-    const t = this.hop / HOP;
-    const jump = t < 1 && beat ? Math.sin(t * Math.PI) * 7 * u : 0;
-    const right = Math.floor(beat / 8) % 2 > 0;
-    drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, { raised: right ? 'right' : 'left', pump: Math.round(pulse * 2), open: Math.round(pulse), reach: 38 });
-    closeBooth(g, cx, desk, foot, u, beat, right ? -1 : 1);
-    // Every change is met with a burst of sparks.
-    if (t < 1 && beat) for (let i = 0; i < 18; i++) {
-      const a = noise(i) * Math.PI * 2;
-      const d = (24 + noise(i + 30) * 34) * u * (0.55 + t * 0.6);
-      const size = t < 0.5 ? 3 : 2;
-      rect(g, cx + Math.cos(a) * d, desk - 48 * u + Math.sin(a) * d * 0.8, size, size, [C.gold, C.pink, C.b, C.white][i % 4]!);
-    }
-    g.restore();
+    clipped(g, p, () => {
+      // Without a name there is more room for the DJ.
+      const u = Math.min(p.h / (dj.name ? 126 : 104), p.w / 92);
+      const cx = Math.round(p.x + p.w / 2);
+      const foot = p.y + p.h;
+      const desk = Math.round(foot - 17 * u);
+      const room = desk - 77 * u - p.y;
+      rayScreen(g, p, beat, 0.7, room);
+      tiles(g, p);
+      nameOver(g, p, dj.name, beat, room);
+      rect(g, p.x, desk + 6 * u, p.w, foot, '#2c2658');
+      rect(g, p.x, desk + 6 * u, p.w, 1, '#8d88b8');
+      const f = beat - Math.floor(beat);
+      const pulse = beat ? (1 - f) ** 2 : 0;
+      const t = this.hop / HOP;
+      const jump = t < 1 && beat ? Math.sin(t * Math.PI) * 7 * u : 0;
+      const right = Math.floor(beat / 8) % 2 > 0;
+      drawDJ(g, cx, desk - Math.round(41 * u) + Math.round(pulse * 2.4 * u - jump), u, { raised: right ? 'right' : 'left', pump: Math.round(pulse * 2), open: Math.round(pulse), reach: 38 });
+      closeBooth(g, cx, desk, foot, u, beat, right ? -1 : 1);
+      // Every change is met with a burst of sparks.
+      if (t < 1 && beat) for (let i = 0; i < 18; i++) {
+        const a = noise(i) * Math.PI * 2;
+        const d = (24 + noise(i + 30) * 34) * u * (0.55 + t * 0.6);
+        const size = t < 0.5 ? 3 : 2;
+        rect(g, cx + Math.cos(a) * d, desk - 48 * u + Math.sin(a) * d * 0.8, size, size, [C.gold, C.pink, C.b, C.white][i % 4]!);
+      }
+    });
   }
 
   private drawName(g: G, r: Rect): void {
@@ -372,13 +364,10 @@ export class DJScene implements Scene {
     const img = once(`tile/${only}/${lookKey(look)}/${r.w}/${r.h}/${shot.y}/${chosen}`, () =>
       sprite(r.w, r.h, (s) => {
         box(s, 0, 0, r.w, r.h, chosen ? blend(paper, '#ffffff', 0.3) : blend(paper, '#2a2658', 0.45), chosen ? C.gold : INK);
-        s.save();
-        s.beginPath();
-        s.rect(1, 1, r.w - 2, r.h - 2);
-        s.clip();
-        const u = Math.min(r.w / shot.w, r.h / shot.h);
-        drawDJ(s, Math.round(r.w / 2), Math.round(r.h / 2 - shot.y * u), u, { raised: 'none', pump: 0, open: 0, reach: 38 }, look, only);
-        s.restore();
+        clipped(s, { x: 1, y: 1, w: r.w - 2, h: r.h - 2 }, () => {
+          const u = Math.min(r.w / shot.w, r.h / shot.h);
+          drawDJ(s, Math.round(r.w / 2), Math.round(r.h / 2 - shot.y * u), u, { raised: 'none', pump: 0, open: 0, reach: 38 }, look, only);
+        });
       }, null),
     );
     if (!chosen) box(g, r.x, y + 1, r.w, r.h, '#0c0a20');

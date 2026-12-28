@@ -6,7 +6,7 @@ import type { Track } from '../../audio/Track';
 import { DISCO_LOOP } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
 import type { Pointer } from '../../core/Scene';
-import { inside, type Rect } from '../../core/View';
+import { inside, nowhere, type Rect } from '../../core/View';
 import { keycap } from '../../art/gear';
 import { box, C, rect, text, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
@@ -44,8 +44,8 @@ class PromoterLevel implements Level {
   private lastTick = 10;
   private ended = false;
   private l: StreetLayout = { top: 0, wall: 0, pitch: 0, kerb: 0, bottom: 0 };
-  private up: Rect = { x: 0, y: 0, w: 0, h: 0 };
-  private down: Rect = { x: 0, y: 0, w: 0, h: 0 };
+  private up = nowhere();
+  private down = nowhere();
   /** Fingers get buttons. With a mouse or keys, the lanes themselves and the arrow keys do. */
   private touch = matchMedia('(any-pointer: coarse)').matches;
   /** Which button is being held, so it can be drawn pushed in. */
@@ -83,10 +83,10 @@ class PromoterLevel implements Level {
     for (const e of this.street.update(dt)) {
       this.bits.push({ kind: e.type === 'flyer' ? 'note' : 'strike', walker: e.walker, age: 0 });
       if (e.type === 'flyer') {
-        audio.handout(this.progress);
+        audio.fx.handout(this.progress);
         this.side = e.walker.x < 0 ? -1 : 1;
         this.poseLeft = 0.35;
-      } else audio.whistle();
+      } else audio.fx.whistle();
     }
     this.poseLeft -= dt;
     for (const b of this.bits) b.age += dt;
@@ -94,16 +94,16 @@ class PromoterLevel implements Level {
     this.confetti.update(dt, view.h);
 
     const left = Math.ceil(this.street.secondsLeft);
-    if (left <= 5 && left < this.lastTick && !this.street.over) audio.tick(left % 2 === 0);
+    if (left <= 5 && left < this.lastTick && !this.street.over) audio.fx.tick(left % 2 === 0);
     this.lastTick = left;
     if (this.street.over && !this.ended) {
       this.ended = true;
       if (this.won) {
-        audio.cheer();
+        audio.fx.cheer();
         this.confetti.burst(view.w, view.h, reducedMotion.matches ? 40 : 170);
       } else {
         this.music.gain.gain.setTargetAtTime(0.12, audio.ctx.currentTime, 0.15);
-        audio.womp();
+        audio.fx.womp();
       }
     }
   }

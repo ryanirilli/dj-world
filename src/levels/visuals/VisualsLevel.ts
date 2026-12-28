@@ -15,7 +15,7 @@ import type { Game } from '../../core/Game';
 import { dj } from '../../core/dj';
 import type { Pointer } from '../../core/Scene';
 import { type Rect } from '../../core/View';
-import { box, C, disc, dither, rect, type G } from '../../ui/pixels';
+import { clipped, box, C, disc, dither, rect, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { Taps } from './rules';
 
@@ -107,7 +107,7 @@ class VisualsLevel implements Level {
     const { audio, view, reducedMotion } = this.game;
     this.lookAt(x, y);
     if (!this.taps.tap(this.music.beatAt(audio.heardTime()))) {
-      audio.miss();
+      audio.fx.miss();
       this.sparks.push({ x, y, color: null, age: 0 });
       return;
     }
@@ -115,15 +115,15 @@ class VisualsLevel implements Level {
     // The more hyped the crowd, the more lasers a tap sets off.
     for (let i = 0; i <= step; i++) this.shoot((n + i) % LASERS.length, n);
     const laser = n % LASERS.length;
-    audio.zap(laser, audio.ctx.currentTime, 0.5);
+    audio.fx.zap(laser, audio.ctx.currentTime, 0.5);
     this.sparks.push({ x, y, color: LASERS[laser]!.color, age: 0 });
     const calm = reducedMotion.matches;
     if (this.won) {
-      audio.cheer();
+      audio.fx.cheer();
       this.confetti.burst(view.w, view.h, calm ? 40 : 170);
     } else if (step > this.reached) {
       this.reached = step;
-      audio.roar(0.4 + step * 0.2);
+      audio.fx.roar(0.4 + step * 0.2);
       this.confetti.burst(view.w, view.h, calm ? 15 : 30 + step * 20);
     }
   }
@@ -194,19 +194,16 @@ class VisualsLevel implements Level {
   private drawScreen(g: G, r: Rect, eyeY: number, room: number, sign: number): void {
     const last = this.shots[this.shots.length - 1];
     const glow = last ? [GLOWS.acid, GLOWS.candy, GLOWS.ice, GLOWS.heat][last.laser]! : [GLOWS.fire, GLOWS.candy][Math.floor(this.beat / 16) & 1]!;
-    g.save();
-    g.beginPath();
-    g.rect(r.x, r.y, r.w, r.h);
-    g.clip();
-    // Once the crowd is won over, the wall is all theirs.
-    const party = sign > 0 && this.won;
-    const paint = Math.floor(this.beat / 4);
-    if (party) rayScreen(g, r, this.beat, 1, room, paint);
-    else eyeScreen(g, r, this.beat, last ? 1 : 0.35 + this.energy * 0.4, glow, (eyeY - r.y) / r.h, 0, this.gaze, sign ? (room - sign) * 0.5 : undefined);
-    tiles(g, r);
-    if (party) nameOver(g, r, dj.name, this.beat, room, paint);
-    else nameInLights(g, dj.name, r.x + r.w / 2, r.y + 1 + sign / 2, r.w - 6, sign, this.beat, last ? last.laser : 0);
-    g.restore();
+    clipped(g, r, () => {
+      // Once the crowd is won over, the wall is all theirs.
+      const party = sign > 0 && this.won;
+      const paint = Math.floor(this.beat / 4);
+      if (party) rayScreen(g, r, this.beat, 1, room, paint);
+      else eyeScreen(g, r, this.beat, last ? 1 : 0.35 + this.energy * 0.4, glow, (eyeY - r.y) / r.h, 0, this.gaze, sign ? (room - sign) * 0.5 : undefined);
+      tiles(g, r);
+      if (party) nameOver(g, r, dj.name, this.beat, room, paint);
+      else nameInLights(g, dj.name, r.x + r.w / 2, r.y + 1 + sign / 2, r.w - 6, sign, this.beat, last ? last.laser : 0);
+    });
   }
 
   private drawLamps(g: G, s: Stage): void {
