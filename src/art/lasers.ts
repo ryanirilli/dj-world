@@ -1,5 +1,6 @@
-import type { Rect } from '../../core/View';
-import { C, type G } from '../../ui/pixels';
+import type { Rect } from '../core/View';
+import { C, type G } from '../ui/pixels';
+import type { Stage } from './stage';
 
 /** Colour of each laser: its glow, and a lighter core. */
 export const LASERS: { color: string; core: string; dark: string }[] = [
@@ -17,15 +18,6 @@ export interface Shot {
   /** Counts every shot in the song, so the beams move on from one to the next. */
   step: number;
   age: number;
-}
-
-/** The stage: beams come from the truss above, the floor below and the booth in the middle. */
-export interface Stage {
-  area: Rect;
-  /** Where the DJ stands. */
-  booth: number;
-  /** Height of the lamps on the truss. */
-  truss: number;
 }
 
 /** A hard-edged line: a bright core with a glow either side, thinning to dots as it dies. */
@@ -50,7 +42,7 @@ export function beam(g: G, x0: number, y0: number, x1: number, y1: number, laser
 }
 
 /** Behind the DJ: the fan and the tunnel. */
-export function drawBack(g: G, s: Stage, shot: Shot): void {
+export function lasersBehind(g: G, s: Stage, shot: Shot): void {
   const { area } = s;
   const cx = Math.round(area.x + area.w / 2);
   const reach = area.w + area.h;
@@ -77,7 +69,7 @@ export function drawBack(g: G, s: Stage, shot: Shot): void {
 }
 
 /** In front of the DJ: the crossing beams and the curtain. */
-export function drawFront(g: G, s: Stage, shot: Shot): void {
+export function lasersInFront(g: G, s: Stage, shot: Shot): void {
   const { area, truss } = s;
   if (shot.laser === 1) {
     // Two lamps in the corners that sweep across each other.

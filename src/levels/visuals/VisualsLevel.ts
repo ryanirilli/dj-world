@@ -5,7 +5,8 @@ import { drawFriend, drawHero, drawHeroArms, playing } from '../../art/people';
 import { blend } from '../../art/raster';
 import { nameInLights } from '../../art/lettering';
 import { eyeScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
-import { bar, deckFront, spot, stack, table, truss, wedge } from '../../art/stage';
+import { lamps, LASERS, lasersBehind, lasersInFront, SHOT, type Shot } from '../../art/lasers';
+import { bar, deckFront, spot, stack, table, truss, wedge, type Stage } from '../../art/stage';
 import { Confetti, drawBooth } from '../../art/props';
 import { Deck } from '../../audio/Deck';
 import type { Track } from '../../audio/Track';
@@ -16,7 +17,6 @@ import type { Pointer } from '../../core/Scene';
 import { type Rect } from '../../core/View';
 import { box, C, disc, dither, rect, type G } from '../../ui/pixels';
 import type { Level } from '../Level';
-import { drawBack, drawFront, lamps, LASERS, SHOT, type Shot, type Stage } from './lasers';
 import { Taps } from './rules';
 
 export async function loadVisuals(game: Game): Promise<Level> {
@@ -174,7 +174,7 @@ class VisualsLevel implements Level {
     const eyeY = sign ? Math.round(r.y + sign + (room - sign) / 2) : Math.round((stage.truss + stage.booth - 34) / 2) - 2;
     this.eye = { x: cx, y: eyeY };
     this.drawScreen(g, r, eyeY, room, sign);
-    for (const s of this.shots) drawBack(g, stage, s);
+    for (const s of this.shots) lasersBehind(g, stage, s);
     const pose = this.won ? 'win' : playing(this.beat);
     drawHero(g, cx, heroY, pose, this.taps.step > 0 ? 'happy' : 'calm');
     drawBooth(g, cx, stage.booth, { a: this.beat, b: this.beat, level: 0.5 + this.energy / 2 });
@@ -183,7 +183,7 @@ class VisualsLevel implements Level {
     const color = last ? LASERS[last.laser]!.color : null;
     table(g, cx, stage.booth, this.beat, color ? [color, C.white, color, '#2a206c'] : ['#e04aa8', '#a83cc0', '#6a34c0', '#442a9c']);
 
-    for (const s of this.shots) drawFront(g, stage, s);
+    for (const s of this.shots) lasersInFront(g, stage, s);
     this.drawLamps(g, stage);
     drawCrowd(g, { width: w, floor, height: crowd, beat: this.beat, energy: this.energy, calm: reducedMotion.matches, light: { shade: '#140f3c', dark: [0.3, 0.62], rim: color ?? '#b04a9c' } });
     for (const s of this.sparks) drawSpark(g, s);

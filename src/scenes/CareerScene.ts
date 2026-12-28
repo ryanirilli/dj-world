@@ -8,7 +8,7 @@ import type { Game } from '../core/Game';
 import type { Pointer, Scene } from '../core/Scene';
 import { inside, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
-import { heat } from '../levels/drop/stage';
+import { heat } from '../art/palette';
 import { drawStreet } from '../levels/promoter/street';
 import { box, C, disc, dither, paint, rect, text, wrap, type G } from '../ui/pixels';
 import { PlayScene } from './PlayScene';

@@ -1,12 +1,10 @@
 import { cycle } from '../core/math';
 import { dj } from '../core/dj';
 import { box, C, oval, rect, type G } from '../ui/pixels';
-import { INK, SKINS } from './palette';
+import { INK, NEON, SKINS } from './palette';
 import { blend } from './raster';
 
 /** The DJ's booth up close, from the crowd's side. */
-
-const NEON = [C.pink, C.b, C.gold, C.green, C.a, C.sky];
 
 /** A CD player seen from the crowd's side, `w` wide, with its light on the DJ's side. (x, y) is the middle of its top. */
 function gear(g: G, x: number, y: number, w: number, tall: number, color: string, on: boolean): void {

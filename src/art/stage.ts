@@ -1,9 +1,19 @@
 import { cycle, noise } from '../core/math';
+import type { Rect } from '../core/View';
 import { box, C, disc, dither, rect, type G } from '../ui/pixels';
 import { INK } from './palette';
-import { blend } from './raster';
+import { blend, fill } from './raster';
 
 /** What stages are built from, indoors and out. */
+
+/** Where things are on a stage: beams come from the truss above, the floor below and the booth in the middle. */
+export interface Stage {
+  area: Rect;
+  /** Where the DJ stands. */
+  booth: number;
+  /** Height of the lamps on the truss. */
+  truss: number;
+}
 
 /** A roof truss along the top, drawn as steel tubes with light on them. */
 export function truss(g: G, x: number, y: number, w: number): void {
@@ -170,3 +180,24 @@ export function wheel(g: G, x: number, y: number, r: number, beat: number, still
   disc(g, x, y, 3, '#ffe9a0');
 }
 
+/** Jets of fire along the front of the stage. `power` runs from 1 down to 0 after each beat. */
+export function flames(g: G, s: Stage, power: number, tall: number): void {
+  if (power <= 0.05) return;
+  const n = s.area.w > 300 ? 6 : 4;
+  const tick = Math.floor(power * 9);
+  for (let i = 0; i < n; i++) {
+    const x = Math.round(s.area.x + ((i + 0.5) * s.area.w) / n);
+    if (Math.abs(x - s.area.w / 2) < 34) continue;
+    // Tongues of different heights, hottest in the middle, that jump as they burn.
+    for (const [k, c] of [[1, C.red], [0.76, C.a], [0.52, C.gold], [0.26, C.white]] as const) {
+      for (let t = -2; t <= 2; t++) {
+        const h = tall * power * k * (1 - Math.abs(t) * 0.2) * (0.72 + noise(i * 9 + t + tick * 3) * 0.32);
+        const tx = x + t * 3.4 * k;
+        const lean = (noise(i + t + tick) - 0.5) * 7;
+        fill(g, [[tx - 3.6 * k - 1, s.booth], [tx - 4.4 * k, s.booth - h * 0.36], [tx + lean, s.booth - h], [tx + 4.4 * k, s.booth - h * 0.3], [tx + 3.6 * k + 1, s.booth]], c);
+      }
+    }
+    for (let k = 0; k < 4; k++) rect(g, x + (noise(k + tick * 5 + i) - 0.5) * 22, s.booth - tall * power * (0.6 + noise(k + tick) * 0.6), 2, 2, k % 2 ? C.gold : C.a);
+    box(g, x - 5, s.booth - 3, 10, 5, '#544f8a', INK);
+  }
+}

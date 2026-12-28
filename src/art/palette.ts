@@ -1,9 +1,17 @@
 import type { Choice } from '../core/dj';
+import { C } from '../ui/pixels';
 import { blend } from './raster';
 
 /** The colours people are made of, for the small sprites and the close-ups alike, and the ink round everything. */
 
 export const INK = '#17122b';
+
+/** Lamps, screens and sparks. */
+export const NEON = [C.pink, C.b, C.gold, C.green, C.a, C.sky];
+
+const HEAT = [C.blue, C.sky, C.green, C.gold, C.a, C.red];
+/** The colours that something climbs through as `t` goes from 0 to 1. */
+export const heat = (t: number): string => HEAT[Math.min(HEAT.length - 1, Math.floor(t * HEAT.length))]!;
 
 export type Tone = readonly [light: string, base: string, dark: string];
 export const tone = (base: string, dark = blend(base, '#3a1450', 0.34), light = blend(base, '#fff2d8', 0.4)): Tone => [light, base, dark];

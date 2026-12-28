@@ -34,6 +34,16 @@ export function rect(g: G, x: number, y: number, w: number, h: number, color: st
   g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
 }
 
+/** Keeps whatever `draw` does inside a rectangle. */
+export function clipped(g: G, r: { x: number; y: number; w: number; h: number }, draw: () => void): void {
+  g.save();
+  g.beginPath();
+  g.rect(r.x, r.y, r.w, r.h);
+  g.clip();
+  draw();
+  g.restore();
+}
+
 /** A panel with its corner pixels knocked off, and an outline if asked for. */
 export function box(g: G, x: number, y: number, w: number, h: number, fill: string, edge?: string): void {
   [x, y, w, h] = [x, y, w, h].map(Math.round) as [number, number, number, number];

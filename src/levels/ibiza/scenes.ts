@@ -1,17 +1,16 @@
 import { clamp, frac, mod, noise, offTheFloor, pulse } from '../../core/math';
 import { closeBooth } from '../../art/booth';
 import { drawCrowd } from '../../art/crowd';
-import { INK } from '../../art/palette';
+import { INK, NEON } from '../../art/palette';
 import { drawBack, drawDJ, drawDJBack, drawFriend, drawHero, drawHeroArms, drawPair, drawTears, FRIENDS, playing } from '../../art/people';
 import { blend, fill } from '../../art/raster';
 import { anyScreen, gridScreen, GLOWS, nameOver, rayScreen, tiles } from '../../art/screens';
-import { array, deckFront, spot, table, tower, truss, wedge } from '../../art/stage';
+import { beam, lamps, LASERS, SHOT, type Shot } from '../../art/lasers';
+import { array, deckFront, flames, spot, table, tower, truss, wedge, type Stage } from '../../art/stage';
 import { drawBooth } from '../../art/props';
 import { drawPalm, drawSea, drawSky, rock, rockTone } from '../../art/sky';
 import { dj } from '../../core/dj';
 import { box, C, disc, dither, oval, rect, text, textWidth, type G } from '../../ui/pixels';
-import { flames } from '../drop/stage';
-import { beam, lamps, LASERS, SHOT, type Shot, type Stage } from '../visuals/lasers';
 import { faded, MARGIN } from './figures';
 
 /** What a scene can draw with. */
@@ -45,7 +44,6 @@ export interface Scene {
   draw(s: Show): void;
 }
 
-const NEON = [C.pink, C.b, C.gold, C.green, C.a, C.sky];
 
 const mix = (a: string, b: string, t: number): string => {
   const part = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16);
