@@ -13,13 +13,13 @@ export const RULES = {
   /** The level is won once the beat has been back for this long. */
   dropToWin: 1,
   /** The marker crosses the line from end to end in this time as the crescendo begins, and at its peak. */
-  sweep: { slow: 4, fast: 1 },
+  sweep: { slow: 4, fast: 1.5 },
   /** The target shows this long before the crescendo peaks. */
-  opens: 2,
+  opens: 3,
   /** The crescendo hangs at its peak for this long. Without a tap by then, it falls flat. */
-  hold: 2.5,
+  hold: 3.75,
   /** How far from the middle of the line the target reaches, and its heart, as a part of the way to the end. */
-  target: 0.2,
+  target: 0.23,
   heart: 0.06,
   /** This close to the middle is as good as it gets. */
   bullseye: 0.02,
