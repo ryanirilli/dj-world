@@ -17,7 +17,7 @@ import type { Pointer } from '../../core/Scene';
 import type { Rect } from '../../core/View';
 import { box, C, clipped, disc, dither, type G, rect } from '../../ui/pixels';
 import type { Level } from '../Level';
-import { isOn, RULES, type Target, Targets } from './rules';
+import { isOn, type Target, Targets } from './rules';
 import { drawTarget } from './target';
 
 export async function loadVisuals(game: Game): Promise<Level> {
@@ -231,7 +231,7 @@ class VisualsLevel implements Level {
     // Nothing gets in front of what there is to tap. The next one goes on top.
     for (const t of [...this.targets.live].reverse()) {
       const since = this.beat - t.beat;
-      drawTarget(g, ...this.spotOf(t), this.field.r, clamp(1 + since / RULES.lead, 0, 1), since, isOn(t, this.beat));
+      drawTarget(g, ...this.spotOf(t), this.field.r, clamp(1 + since / t.lead, 0, 1), since, isOn(t, this.beat));
     }
     for (const s of this.sparks) drawSpark(g, s);
   }

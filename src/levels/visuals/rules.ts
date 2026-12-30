@@ -6,9 +6,9 @@ export const RULES = {
   hits: 16,
   /** How far from its beat a hit is still on it. A target is gone after that. */
   early: 0.33,
-  late: 0.4,
-  /** A target shows up this long before its beat. */
-  lead: 2.5,
+  late: 0.3,
+  /** A target shows up this long before its beat: less with every step the crowd goes up. */
+  leads: [2.25, 1.75, 1.5],
   /** From one target to the next. */
   gap: 2,
   /** Taps where a target was are let go for this long, as they were meant for it. */
@@ -22,6 +22,8 @@ export const RULES = {
 /** Something to tap on its beat. It sits at `x` and `y`, from 0 to 1, in the room there is for targets. */
 export interface Target {
   beat: number;
+  /** How long before its beat it showed up. */
+  lead: number;
   x: number;
   y: number;
 }
@@ -50,8 +52,9 @@ export class Targets {
   /** Brings up targets in time for their beats, and hands back the ones that went by without a hit. */
   update(at: number, room: Room): Target[] {
     if (this.won) return [];
-    while (at >= this.next - RULES.lead) {
-      this.last = { beat: this.next, ...this.place(room) };
+    const lead = RULES.leads[this.step]!;
+    while (at >= this.next - lead) {
+      this.last = { beat: this.next, lead, ...this.place(room) };
       this.live.push(this.last);
       this.next += RULES.gap;
     }

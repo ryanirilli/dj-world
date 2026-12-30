@@ -3,6 +3,7 @@ import { RULES, Targets } from '../src/levels/visuals/rules';
 
 const ROOM = { w: 9, h: 16 };
 const FIRST = 4;
+const LEAD = RULES.leads[0]!;
 const on = () => true;
 const off = () => false;
 
@@ -18,14 +19,26 @@ function play(targets: Targets, late: number, done: () => boolean): void {
 describe('Targets', () => {
   it('shows a target ahead of its beat', () => {
     const targets = new Targets(FIRST);
-    targets.update(FIRST - RULES.lead - 0.1, ROOM);
+    targets.update(FIRST - LEAD - 0.1, ROOM);
     expect(targets.live).toHaveLength(0);
-    targets.update(FIRST - RULES.lead, ROOM);
+    targets.update(FIRST - LEAD, ROOM);
     expect(targets.live.map((t) => t.beat)).toEqual([FIRST]);
   });
 
+  it('shows them for a shorter time as the crowd gets going', () => {
+    const leads = [0, ...RULES.steps].map((hits) => {
+      const targets = new Targets(FIRST);
+      targets.hits = hits;
+      let at = 0;
+      while (!targets.live.length) targets.update(at += 0.01, ROOM);
+      return FIRST - at;
+    });
+    leads.forEach((lead, i) => expect(lead).toBeCloseTo(RULES.leads[i]!, 1));
+    expect(leads).toEqual([...leads].sort((a, b) => b - a));
+  });
+
   it('is hit by any tap on it for as long as it is there', () => {
-    for (let late = -RULES.lead; late <= RULES.late; late += 0.05) {
+    for (let late = -LEAD; late <= RULES.late; late += 0.05) {
       const targets = new Targets(FIRST);
       targets.update(FIRST + late, ROOM);
       const onBeat = late >= -RULES.early;
