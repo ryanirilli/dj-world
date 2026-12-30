@@ -2,20 +2,17 @@ import { clamp } from '../../core/math';
 
 /** Every number that decides how the level feels. Times are in beats. */
 export const RULES = {
-  /** Targets hit on the beat it takes to win. A miss takes one away again. */
+  /** Targets it takes to win. One that gets away takes a hit with it. */
   hits: 16,
-  /**
-   * How far from its beat a target can still be hit. Being late is forgiven a bit more, as a touch
-   * takes a moment to arrive.
-   */
+  /** How far from its beat a hit is still on it. A target is gone after that. */
   early: 0.33,
   late: 0.4,
   /** A target shows up this long before its beat. */
-  lead: 3,
+  lead: 2.5,
   /** From one target to the next. */
-  gap: 3,
-  /** A stray tap this long before the next beat is let go, like the second of a double tap. */
-  stray: 1.2,
+  gap: 2,
+  /** Taps where a target was are let go for this long, as they were meant for it. */
+  echo: 1,
   /** How far one target is from the next, in radiuses: clear of it, but never all the way across the screen. */
   apart: { least: 3, most: 8 },
   /** Hits at which the crowd steps up. Every step adds a laser to each hit. */
@@ -35,17 +32,22 @@ interface Room {
   h: number;
 }
 
+/** What a tap did. An echo is a tap where a target just was: neither good nor bad. */
+export type Tap = 'on beat' | 'hit' | 'miss' | 'echo';
+
 /** The targets and the count of hits, without any drawing or sound. */
 export class Targets {
   hits = 0;
   /** What there is to tap now, the next one first. */
   live: Target[] = [];
   private last: Target | null = null;
+  /** Targets that were hit or got away, and when. */
+  private past: { target: Target; at: number }[] = [];
 
   /** The first target is for the beat `next`. */
   constructor(private next: number, private random: () => number = Math.random) {}
 
-  /** Brings up targets in time for their beats, and hands back the ones that went by without a tap. */
+  /** Brings up targets in time for their beats, and hands back the ones that went by without a hit. */
   update(at: number, room: Room): Target[] {
     if (this.won) return [];
     while (at >= this.next - RULES.lead) {
@@ -54,30 +56,29 @@ export class Targets {
       this.next += RULES.gap;
     }
     const gone = this.live.filter((t) => at > t.beat + RULES.late);
-    this.live = this.live.filter((t) => !gone.includes(t));
-    gone.forEach(() => this.miss());
+    gone.forEach((t) => this.lose(t, at));
     return gone;
   }
 
-  /**
-   * A tap, that counts for the next target whether it lands on it or not. One tap is all a target gets, so
-   * hammering away gets nowhere.
-   */
-  tap(at: number, touches: (t: Target) => boolean): boolean {
-    const [next] = this.live;
-    if (!next || at < next.beat - RULES.stray) return false;
-    this.live.shift();
-    if (!touches(next) || !isOn(next, at)) {
-      this.miss();
-      return false;
-    }
+  /** A tap. On a target it always counts, and on its beat it counts as such. */
+  tap(at: number, touches: (t: Target) => boolean): Tap {
+    const hit = this.live.find(touches);
+    if (!hit) return this.past.some((p) => at < p.at + RULES.echo && touches(p.target)) ? 'echo' : 'miss';
+    this.retire(hit, at);
     this.hits++;
     if (this.won) this.live = [];
-    return true;
+    return isOn(hit, at) ? 'on beat' : 'hit';
   }
 
-  private miss(): void {
+  /** A target got away. */
+  lose(target: Target, at: number): void {
+    this.retire(target, at);
     this.hits = Math.max(0, this.hits - 1);
+  }
+
+  private retire(target: Target, at: number): void {
+    this.live = this.live.filter((t) => t !== target);
+    this.past = [...this.past.slice(-3), { target, at }];
   }
 
   /** Somewhere new: clear of the last target, and within reach of it. */
@@ -111,5 +112,5 @@ export class Targets {
   }
 }
 
-/** Whether a tap at this moment would hit the target. */
+/** Whether this moment is on the beat of the target. */
 export const isOn = ({ beat }: Target, at: number): boolean => at >= beat - RULES.early && at <= beat + RULES.late;

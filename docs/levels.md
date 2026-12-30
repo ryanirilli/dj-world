@@ -36,13 +36,14 @@ Its numbers are in `src/levels/promoter/rules.ts`.
 
 ## 3. Visuals
 
-Blue targets show up all over the stage. A ring runs out from the middle of each one and meets its rim on the beat: tap the
-target right then to fire a laser and hype the crowd. Being off the beat or off the target, or letting it go by, gets a red X
-and takes a hit away. The meter is full at 16. As the crowd gets going, each hit sets off more lasers. The great eye looks at the last tap.
+Blue targets show up all over the stage. Tap one before it goes to fire a laser and hype the crowd: 16 hits fill the meter, and
+one that gets away takes a hit with it. A ring runs out from the middle of each target and meets its rim on the beat, and a tap
+right then fires an extra laser. A tap on nothing gets a red X and costs nothing. As the crowd gets going, each hit sets
+off more lasers. The great eye looks at the last tap.
 
 | | Touch or mouse | Keyboard |
 |---|---|---|
-| Hit a target | Tap it | Space or Enter |
+| Hit a target | Tap it | Space or Enter, on the beat |
 
 How many hits it takes, how far off the beat still counts and how fast targets come are in `src/levels/visuals/rules.ts`.
 

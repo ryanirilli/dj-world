@@ -43,9 +43,9 @@ const MISS = 0.45;
 const REACH = 1.7;
 
 /**
- * Level 3. Blue targets show up all over the stage, each with a ring that runs out to its rim on the beat. A tap
- * on the target right then fires lasers and hypes the crowd, and enough of them win. Any other tap, or none,
- * gets a red X and takes a hit away. The eye on the wall opens on every beat, and looks at the last tap.
+ * Level 3. Blue targets show up all over the stage. A tap on one fires lasers and hypes the crowd, and enough of them
+ * win. A ring runs out from the middle of each to its rim on the beat, and a tap right then fires an extra laser. A
+ * target that gets away takes a hit with it. The eye on the wall opens on every beat, and looks at the last tap.
  */
 class VisualsLevel implements Level {
   private music: Deck;
@@ -120,10 +120,13 @@ class VisualsLevel implements Level {
       const [tx, ty] = this.spotOf(t);
       return Math.hypot(x - tx, y - ty) <= this.field.r * REACH;
     };
-    if (!this.targets.tap(this.music.beatAt(audio.heardTime()), touches)) return this.missed(x, y);
+    const tap = this.targets.tap(this.music.beatAt(audio.heardTime()), touches);
+    if (tap === 'echo') return;
+    if (tap === 'miss') return this.missed(x, y);
     const { step, hits: n } = this.targets;
-    // The more hyped the crowd, the more lasers a tap sets off.
-    for (let i = 0; i <= step; i++) this.shoot((n + i) % LASERS.length, n);
+    // The more hyped the crowd, the more lasers a tap sets off, and one more on the beat.
+    const lasers = 1 + step + (tap === 'on beat' ? 1 : 0);
+    for (let i = 0; i < lasers; i++) this.shoot((n + i) % LASERS.length, n);
     const laser = n % LASERS.length;
     audio.fx.zap(laser, audio.ctx.currentTime, 0.5);
     this.sparks.push({ x, y, color: LASERS[laser]!.color, age: 0 });
@@ -163,9 +166,12 @@ class VisualsLevel implements Level {
 
   keyDown(key: string, repeat: boolean): void {
     if (repeat || (key !== ' ' && key !== 'Enter')) return;
-    // Keys take care of the when, not the where.
+    // Keys need no aim, so with them it is all about the beat.
     const [next] = this.targets.live;
-    if (next) this.tap(...this.spotOf(next));
+    if (!next) return;
+    if (isOn(next, this.beat)) return this.tap(...this.spotOf(next));
+    this.targets.lose(next, this.beat);
+    this.missed(...this.spotOf(next));
   }
 
   dispose(): void {
