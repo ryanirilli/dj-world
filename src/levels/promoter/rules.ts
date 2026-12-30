@@ -8,9 +8,9 @@ export const RULES = {
   strikes: 3,
   /**
    * Seconds a win may take to be mid, low key fire and dope af. Every strike costs a step on top. Someone who never
-   * puts a foot wrong takes 32 to 40, depending on who walks by.
+   * puts a foot wrong takes 38 to 45, depending on who walks by.
    */
-  bars: [53, 47, 41] as Bars,
+  bars: [56, 51, 46] as Bars,
   lanes: 3,
   /** How long one step up or down a lane takes. */
   hop: 0.13,
@@ -20,17 +20,17 @@ export const RULES = {
   /** After a strike the DJ is dazed: no flyers go out, and no second strike either. */
   dazed: 1.1,
   /** Pause between one person setting off and the next. */
-  peopleEvery: [1.1, 2.3] as [number, number],
+  peopleEvery: [1.4, 2.7] as [number, number],
   /** The same for cops, at the start of the minute and at the end. */
-  copsEvery: { start: [3.8, 5.8] as [number, number], end: [2.4, 3.6] as [number, number] },
+  copsEvery: { start: [2.6, 3.8] as [number, number], end: [1.5, 2.2] as [number, number] },
   /** Walking speed on a phone. Wider streets are walked faster, so the wait feels the same. */
-  strollers: [24, 38] as [number, number],
-  hurriers: [46, 70] as [number, number],
-  cops: [30, 48] as [number, number],
+  strollers: [30, 46] as [number, number],
+  hurriers: [56, 84] as [number, number],
+  cops: [40, 66] as [number, number],
   /** Two people never reach the DJ in the same lane closer together than this. */
   gap: 0.7,
   /** Cops never reach the DJ closer together than this, so there is always a safe lane. */
-  copGap: 1.3,
+  copGap: 1.1,
 };
 
 /** How far off screen people start and vanish. */
