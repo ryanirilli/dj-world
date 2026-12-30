@@ -32,10 +32,9 @@ describe('timeline', () => {
 });
 
 describe('marker', () => {
-  it('is in the middle as the crescendo peaks, and at an end when the target opens', () => {
+  it('is in the middle as the crescendo peaks, however long it is', () => {
     for (let build = RULES.buildMin; build <= RULES.buildMax; build += RULES.buildStep) {
       expect(markerAt(build, build)).toBeCloseTo(0);
-      expect(Math.abs(markerAt(build - RULES.opens, build))).toBeCloseTo(1);
       expect(isOpen(build - RULES.opens - 0.01, build)).toBe(false);
       expect(isOpen(build, build)).toBe(true);
     }
@@ -44,7 +43,7 @@ describe('marker', () => {
   it('goes back and forth without ever leaving the line or jumping', () => {
     for (let beat = 0; beat < 20; beat += 0.05) {
       expect(Math.abs(markerAt(beat, 8))).toBeLessThanOrEqual(1);
-      expect(Math.abs(markerAt(beat + 0.05, 8) - markerAt(beat, 8))).toBeLessThan((2 / RULES.sweep) * 0.05 + 1e-6);
+      expect(Math.abs(markerAt(beat + 0.05, 8) - markerAt(beat, 8))).toBeLessThan((2 / RULES.sweep.fast) * 0.05 + 1e-6);
     }
   });
 
@@ -53,14 +52,28 @@ describe('marker', () => {
     for (let beat = 8 - RULES.opens; beat < 8 + RULES.hold; beat += 0.01) {
       if (Math.sign(markerAt(beat, 8)) !== Math.sign(markerAt(beat + 0.01, 8))) passes++;
     }
-    expect(passes).toBe(3);
+    expect(passes).toBe(4);
+  });
+
+  it('only ever gets faster on the way up, from its slowest to its fastest', () => {
+    for (let build = RULES.buildMin; build <= RULES.buildMax; build += RULES.buildStep) {
+      const speeds: number[] = [];
+      for (let beat = 0; beat < build; beat += 0.01) {
+        const [a, b, c] = [0, 0.001, 0.002].map((d) => markerAt(beat + d, build)) as [number, number, number];
+        // Leaves out the moments when it turns around.
+        if (Math.abs(b - a - (c - b)) < 1e-5) speeds.push(Math.abs(c - a) / 0.002);
+      }
+      speeds.slice(1).forEach((s, i) => expect(s).toBeGreaterThan(speeds[i]! - 1e-6));
+      expect(speeds[0]).toBeCloseTo(2 / RULES.sweep.slow, 1);
+      expect(speeds.at(-1)).toBeCloseTo(2 / RULES.sweep.fast, 1);
+    }
   });
 
   it('judges both sides of the target alike', () => {
     for (const side of [-1, 1]) {
       expect(judge(side * 0.02)).toBe('perfect');
-      expect(judge(side * 0.1)).toBe('good');
-      expect(judge(side * 0.2)).toBe('miss');
+      expect(judge(side * 0.15)).toBe('good');
+      expect(judge(side * 0.3)).toBe('miss');
     }
   });
 });

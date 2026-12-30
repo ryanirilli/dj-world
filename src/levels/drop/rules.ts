@@ -12,17 +12,17 @@ export const RULES = {
   vocalMax: 8,
   /** The level is won once the beat has been back for this long. */
   dropToWin: 1,
-  /** The marker crosses the line from end to end in this time, so it is in the middle on every other beat. */
-  sweep: 2,
-  /** The target shows this long before the crescendo peaks, while the marker is at an end of the line. */
-  opens: 3,
+  /** The marker crosses the line from end to end in this time as the crescendo begins, and at its peak. */
+  sweep: { slow: 4, fast: 1 },
+  /** The target shows this long before the crescendo peaks. */
+  opens: 2,
   /** The crescendo hangs at its peak for this long. Without a tap by then, it falls flat. */
-  hold: 3,
+  hold: 2.5,
   /** How far from the middle of the line the target reaches, and its heart, as a part of the way to the end. */
-  target: 0.14,
-  heart: 0.035,
+  target: 0.2,
+  heart: 0.06,
   /** This close to the middle is as good as it gets. */
-  bullseye: 0.012,
+  bullseye: 0.02,
   /** Points for a bullseye, and for the very edge of the target. */
   points: { best: 1000, least: 100 },
   /** A tap is made this much before it arrives. */
@@ -60,9 +60,17 @@ export function roll(beats: number, hold = 0): { beat: number; t: number }[] {
   return hits;
 }
 
-/** Where the marker is `beat` beats in, from -1 to 1. It is in the middle, at 0, when the crescendo peaks. */
+/**
+ * Where the marker is `beat` beats in, from -1 to 1. It speeds up steadily with the crescendo, is in the middle,
+ * at 0, when that peaks, and keeps going at full speed from there.
+ */
 export function markerAt(beat: number, build: number): number {
-  const at = mod((beat - build) / RULES.sweep + 0.5, 2);
+  const slow = 1 / RULES.sweep.slow;
+  const fast = 1 / RULES.sweep.fast;
+  // Beats until the peak, or since, and how many times the marker crosses the line in them.
+  const left = beat - build;
+  const speed = left < 0 ? fast + ((fast - slow) * left) / (2 * build) : fast;
+  const at = mod(left * speed + 0.5, 2);
   return (at < 1 ? at : 2 - at) * 2 - 1;
 }
 

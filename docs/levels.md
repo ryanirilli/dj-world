@@ -50,7 +50,7 @@ How many hits it takes and how far off the beat still counts are in `src/levels/
 
 Put a drop together on a timeline: a crescendo of 4 to 32 beats, a vocal of up to 8 beats, and the
 song's beat coming back. Type any line for the vocal and pick one of eight voices to say it, chill, pumped or hyped. Playing
-it starts the crescendo, and a marker swings back and forth over a line in time with the music. As the crescendo peaks, the
+it starts the crescendo, and a marker swings back and forth over a line, faster and faster. As the crescendo peaks, the
 vocal shows up in the middle of the line. Tap while the marker is on it, and the vocal plays and the beat drops. Any other tap,
 or none, and it falls flat: try again as often as you like. The closer to the middle, the more
 points, up to 1000 for a bullseye. The best score is kept.

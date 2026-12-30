@@ -9,7 +9,8 @@ import { TitleScene } from '../src/scenes/TitleScene';
 import { type Browser, openBrowser } from './support/browser';
 
 const BUILD = RULES.buildStart;
-const FRAME = 1 / 60;
+/** Short, to catch the marker right where a test wants it. */
+const FRAME = 1 / 240;
 
 /** The parts of the level that say how it is going. */
 interface Inside extends Level {
@@ -43,7 +44,7 @@ const now = () => level.sound.now;
 const press = () => game.scene!.keyDown!(' ', false);
 /** Lets the show go on until `ready`. */
 const until = (ready: () => boolean) => {
-  for (let i = 0; i < 3000 && !ready(); i++) browser.run(FRAME, FRAME);
+  for (let i = 0; i < 12000 && !ready(); i++) browser.run(FRAME, FRAME);
   expect(ready()).toBe(true);
 };
 const marker = () => Math.abs(markerAt(now().at - RULES.delay, BUILD));
