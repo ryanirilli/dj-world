@@ -8,6 +8,7 @@ import type { Game } from '../../core/Game';
 import { clamp, lerp, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import { inside, nowhere, type Rect } from '../../core/View';
+import { drawClock } from '../../ui/clock';
 import { box, C, type G, rect, text } from '../../ui/pixels';
 import type { Level } from '../Level';
 import { RULES, Street, type Walker } from './rules';
@@ -254,13 +255,9 @@ class PromoterLevel implements Level {
   private drawClock(g: G, w: number, top: number): void {
     const { street } = this;
     const { safe } = this.game.view;
-    const left = Math.ceil(street.secondsLeft);
-    const hurry = left <= 10 && !street.over;
-    const flash = hurry && Math.floor(this.time * 4) % 2 === 0;
     // A low street has no sky to hang the clock in, so it moves off the club's sign.
     const cx = this.l.wall - top < 72 ? safe.x + 77 : Math.round(w / 2);
-    box(g, cx - 21, top + 3, 42, 23, C.black, hurry ? C.red : C.white);
-    text(g, String(left), cx + 1, top + 15, flash ? C.white : hurry ? C.red : C.gold, { size: 16 });
+    drawClock(g, cx, top + 3, street.secondsLeft, !street.over);
     for (let i = 0; i < RULES.strikes; i++) {
       const on = i < street.strikes;
       const x = safe.x + 4 + i * 16;

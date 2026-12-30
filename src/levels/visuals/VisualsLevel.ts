@@ -15,9 +15,10 @@ import type { Game } from '../../core/Game';
 import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
 import type { Rect } from '../../core/View';
+import { CLOCK, drawClock } from '../../ui/clock';
 import { box, C, clipped, disc, dither, type G, rect } from '../../ui/pixels';
 import type { Level } from '../Level';
-import { isOn, type Target, Targets } from './rules';
+import { isOn, RULES, type Target, Targets } from './rules';
 import { drawTarget } from './target';
 
 export async function loadVisuals(game: Game): Promise<Level> {
@@ -45,11 +46,12 @@ const REACH = 1.7;
 /**
  * Level 3. Blue targets show up all over the stage. A tap on one fires lasers and hypes the crowd, and enough of them
  * win. A ring runs out from the middle of each to its rim on the beat, and a tap right then fires an extra laser. A
- * target that gets away takes a hit with it. The eye on the wall opens on every beat, and looks at the last tap.
+ * target that gets away takes a hit with it, and it all has to be done before the clock runs out. The eye on the wall opens on every beat, and looks at the last tap.
  */
 class VisualsLevel implements Level {
   private music: Deck;
   private targets = new Targets(START + READY);
+  private left = RULES.seconds;
   /** Where targets can be, by their middles, and how big they are. */
   private field = { x: 0, y: 0, w: 1, h: 1, r: 1 };
   /** Where the eye looks, from -1 to 1 each way, and where it is turning to: the last tap. */
@@ -80,6 +82,10 @@ class VisualsLevel implements Level {
     return this.targets.won;
   }
 
+  get lost(): { title: string; detail: string } | null {
+    return this.left > 0 || this.won ? null : { title: "TIME'S UP!", detail: `${this.targets.hits} OF ${RULES.hits} HITS` };
+  }
+
   get result(): string {
     return 'CROWD WENT WILD';
   }
@@ -95,8 +101,9 @@ class VisualsLevel implements Level {
     this.shots = this.shots.filter((s) => s.age < SHOT);
     this.sparks = this.sparks.filter((s) => s.age < (s.color ? SPARK : MISS));
     this.confetti.update(dt, view.h);
+    if (!this.won && !this.lost) this.countDown(dt);
     const { w, h, r } = this.field;
-    for (const t of this.targets.update(this.beat, { w: w / r, h: h / r })) this.missed(...this.spotOf(t));
+    if (!this.lost) { for (const t of this.targets.update(this.beat, { w: w / r, h: h / r })) this.missed(...this.spotOf(t)); }
     this.gaze.x = approach(this.gaze.x, this.aim.x, 18, dt);
     this.gaze.y = approach(this.gaze.y, this.aim.y, 18, dt);
     this.energy = approach(this.energy, 0.08 + this.progress * 0.92, 5, dt);
@@ -107,13 +114,25 @@ class VisualsLevel implements Level {
     }
   }
 
+  private countDown(dt: number): void {
+    const { audio } = this.game;
+    const before = Math.ceil(this.left);
+    this.left = Math.max(0, this.left - dt);
+    const now = Math.ceil(this.left);
+    if (this.lost) {
+      this.targets.live = [];
+      this.music.gain.gain.setTargetAtTime(0.12, audio.ctx.currentTime, 0.15);
+      audio.fx.womp();
+    } else if (now < before && now <= 5) audio.fx.tick(now % 2 === 0);
+  }
+
   private shoot(laser: number, step: number): void {
     this.shots = this.shots.filter((s) => s.laser !== laser);
     this.shots.push({ laser, step, age: 0 });
   }
 
   private tap(x: number, y: number): void {
-    if (this.won) return;
+    if (this.won || this.lost) return;
     const { audio, view, reducedMotion } = this.game;
     this.lookAt(x, y);
     const touches = (t: Target) => {
@@ -202,14 +221,18 @@ class VisualsLevel implements Level {
     const heroY = stage.booth - 34 - (up ? 1 : 0);
     const r = screen(stage);
     // The name takes the top of the wall and the eye watches from under it, clear of the DJ's head.
-    const room = heroClear(stage) - r.y;
+    // The clock hangs over the wall, or beside it where there is space.
+    const beside = r.x > CLOCK.w + 12;
+    const clock = beside ? 0 : CLOCK.h - 4;
+    const wall = heroClear(stage) - r.y;
+    const room = wall - clock;
     const sign = dj.name ? Math.round(clamp(room * 0.36, 12, 46)) : 0;
-    const eyeY = sign ? Math.round(r.y + sign + (room - sign) / 2) : Math.round((stage.truss + stage.booth - 34) / 2) - 2;
+    const eyeY = sign ? Math.round(r.y + clock + sign + (room - sign) / 2) : Math.round((stage.truss + clock + stage.booth - 34) / 2) - 2;
     this.eye = { x: cx, y: eyeY };
-    this.drawScreen(g, r, eyeY, room, sign);
+    this.drawScreen(g, r, eyeY, { wall, room, sign, top: r.y + clock });
     for (const s of this.shots) lasersBehind(g, stage, s);
     const pose = this.won ? 'win' : playing(this.beat);
-    drawHero(g, cx, heroY, pose, this.targets.step > 0 ? 'happy' : 'calm');
+    drawHero(g, cx, heroY, pose, this.lost ? 'sad' : this.targets.step > 0 ? 'happy' : 'calm');
     drawBooth(g, cx, stage.booth, { a: this.beat, b: this.beat, level: 0.5 + this.energy / 2 });
     drawHeroArms(g, cx, heroY, pose);
     const last = this.shots[this.shots.length - 1];
@@ -218,6 +241,7 @@ class VisualsLevel implements Level {
 
     for (const s of this.shots) lasersInFront(g, stage, s);
     this.drawLamps(g, stage);
+    if (!this.won) drawClock(g, beside ? Math.round(r.x / 2) : cx, stage.truss + 9, this.left, !this.lost);
     drawCrowd(g, {
       width: w,
       floor,
@@ -237,18 +261,18 @@ class VisualsLevel implements Level {
   }
 
   /** The video wall: an eye that opens wide on every beat and takes the colours of the last laser. */
-  private drawScreen(g: G, r: Rect, eyeY: number, room: number, sign: number): void {
+  private drawScreen(g: G, r: Rect, eyeY: number, { wall, room, sign, top }: { wall: number; room: number; sign: number; top: number }): void {
     const last = this.shots[this.shots.length - 1];
     const glow = last ? [GLOWS.acid, GLOWS.candy, GLOWS.ice, GLOWS.heat][last.laser]! : [GLOWS.fire, GLOWS.candy][Math.floor(this.beat / 16) & 1]!;
     clipped(g, r, () => {
       // Once the crowd is won over, the wall is all theirs.
       const party = sign > 0 && this.won;
       const paint = Math.floor(this.beat / 4);
-      if (party) rayScreen(g, r, this.beat, 1, room, paint);
+      if (party) rayScreen(g, r, this.beat, 1, wall, paint);
       else eyeScreen(g, r, this.beat, last ? 1 : 0.35 + this.energy * 0.4, glow, (eyeY - r.y) / r.h, 0, this.gaze, sign ? (room - sign) * 0.5 : undefined);
       tiles(g, r);
-      if (party) nameOver(g, r, dj.name, this.beat, room, paint);
-      else nameInLights(g, dj.name, r.x + r.w / 2, r.y + 1 + sign / 2, r.w - 6, sign, this.beat, last ? last.laser : 0);
+      if (party) nameOver(g, r, dj.name, this.beat, wall, paint);
+      else nameInLights(g, dj.name, r.x + r.w / 2, top + 1 + sign / 2, r.w - 6, sign, this.beat, last ? last.laser : 0);
     });
   }
 

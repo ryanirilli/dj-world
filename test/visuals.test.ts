@@ -109,12 +109,16 @@ describe('Targets', () => {
       return targets.won;
     });
     const all = [...seen];
+    let pairs = 0;
     for (const [i, b] of all.slice(1).entries()) {
       const a = all[i]!;
-      expect(b.beat - a.beat).toBe(RULES.gap);
+      const quick = b.beat - a.beat === RULES.quick;
+      if (quick) pairs++;
+      else expect(b.beat - a.beat).toBe(RULES.gap);
       const far = Math.hypot((b.x - a.x) * ROOM.w, (b.y - a.y) * ROOM.h);
       expect(far).toBeGreaterThan(RULES.apart.least - 0.5);
-      expect(far).toBeLessThan(RULES.apart.most + 0.5);
+      expect(far).toBeLessThan((quick ? RULES.apart.quick : RULES.apart.most) + 0.5);
     }
+    expect(pairs).toBeGreaterThan(2);
   });
 });
