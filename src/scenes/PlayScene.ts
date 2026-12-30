@@ -88,7 +88,7 @@ export class PlayScene implements Scene {
       this.elapsed += dt;
       return;
     }
-    if (won && this.sinceEnd === 0) this.newBest = this.game.save.win(this.def.id, this.elapsed);
+    if (won && this.sinceEnd === 0) this.newBest = this.record(this.level);
     this.sinceEnd += dt;
     if (this.overlay || (!this.level.over && this.sinceEnd < (won ? (this.def.encore ?? WIN_DELAY) : LOSE_DELAY))) return;
     const next = won ? LEVELS[LEVELS.indexOf(this.def) + 1] : undefined;
@@ -116,11 +116,26 @@ export class PlayScene implements Scene {
     else if (this.paused) this.drawCard('PAUSED', []);
     else if (this.overlay && this.level.lost) this.drawCard(this.level.lost.title, [{ text: this.level.lost.detail }]);
     else if (this.overlay) {
-      const best = this.game.save.best(this.def.id);
-      const { result } = this.level;
-      const time = [{ text: `TIME ${this.elapsed.toFixed(1)}` }, { text: this.newBest ? 'NEW BEST!' : `BEST ${best?.toFixed(1)}` }];
-      this.drawCard(this.def.winTitle ?? 'NICE!', result ? [{ text: result }] : time);
+      this.drawCard(this.def.winTitle ?? 'NICE!', this.outcome(this.level));
     }
+  }
+
+  /** Keeps the win, and says whether it is the best one yet. */
+  private record({ score }: Level): boolean {
+    const { save } = this.game;
+    const faster = save.win(this.def.id, this.elapsed);
+    return score === undefined ? faster : save.score(this.def.id, score);
+  }
+
+  /** What the win screen says: how it went, and the best it ever went. */
+  private outcome({ result, score }: Level): Line[] {
+    if (result) return [{ text: result }];
+    const { save } = this.game;
+    const { id } = this.def;
+    const [now, best] = score === undefined
+      ? [`TIME ${this.elapsed.toFixed(1)}`, save.best(id)?.toFixed(1)]
+      : [`SCORE ${score}`, save.highScore(id)];
+    return [{ text: now }, this.newBest ? { text: 'NEW BEST!', color: C.gold } : { text: `BEST ${best}` }];
   }
 
   pointerDown(p: Pointer): void {

@@ -51,13 +51,15 @@ const marker = () => Math.abs(markerAt(now().at - RULES.delay, BUILD));
 describe('perfect the drop', () => {
   it('drops the beat after a tap on the target', () => {
     press();
-    until(() => now().at > BUILD - 0.5 && marker() < 0.05);
+    until(() => now().at > BUILD - 0.5 && marker() < 0.02);
     press();
     until(() => now().part === 'vocal');
     expect(level.won).toBe(false);
     until(() => level.won);
     expect(now().part).toBe('drop');
-    expect(level.result).toContain('PERFECT');
+    expect(level.score).toBeGreaterThan(900);
+    browser.run(1, FRAME);
+    expect(game.save.highScore('drop')).toBe(level.score);
   });
 
   it('falls flat after a tap beside it, and can be tried again', () => {

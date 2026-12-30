@@ -92,7 +92,7 @@ export class CareerScene implements Scene {
     const r = this.cards[i]!;
     const open = !!def.load;
     const cover = COVERS[i % COVERS.length]!;
-    const best = def.untimed ? undefined : save.best(def.id);
+    const best = save.highScore(def.id) ?? (def.untimed ? undefined : save.best(def.id)?.toFixed(1));
 
     if (open && this.focus === i) box(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, Math.floor(this.time * 2.5) % 2 ? C.gold : C.white);
     box(g, r.x + 1, r.y + 2, r.w, r.h, '#0c0a20');
@@ -123,8 +123,8 @@ export class CareerScene implements Scene {
     const max = row ? r.w - art - peek - 8 : r.w - 6;
     const name = wrap(def.name.toUpperCase(), max);
     const lines = name.map((s) => ({ s, color: open ? C.white : C.grey, font: 'big' as const }));
-    // The best time appears once there is one. Locked levels just show the lock.
-    const extra = best !== undefined ? [{ s: `BEST ${best.toFixed(1)}`, color: C.gold, font: 'small' as const }] : [];
+    // The best time or score appears once there is one. Locked levels just show the lock.
+    const extra = best !== undefined ? [{ s: `BEST ${best}`, color: C.gold, font: 'small' as const }] : [];
     const all = [...lines, ...extra];
     const mid = row ? r.y + r.h / 2 : r.y + art + (r.h - art) * 0.62;
     all.forEach((l, k) => {

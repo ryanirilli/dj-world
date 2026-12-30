@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { peaks, tidy } from '../src/audio/vocal';
-import { fitBuild, fitVocal, isOpen, judge, markerAt, partAt, roll, RULES } from '../src/levels/drop/rules';
+import { fitBuild, fitVocal, isOpen, judge, markerAt, partAt, roll, RULES, scoreOf } from '../src/levels/drop/rules';
 
 const RATE = 8000;
 /** Silence, then a tone, then silence again. */
@@ -53,14 +53,26 @@ describe('marker', () => {
     for (let beat = 8 - RULES.opens; beat < 8 + RULES.hold; beat += 0.01) {
       if (Math.sign(markerAt(beat, 8)) !== Math.sign(markerAt(beat + 0.01, 8))) passes++;
     }
-    expect(passes).toBeGreaterThanOrEqual(3);
+    expect(passes).toBe(3);
   });
 
   it('judges both sides of the target alike', () => {
     for (const side of [-1, 1]) {
-      expect(judge(side * 0.05)).toBe('perfect');
-      expect(judge(side * 0.2)).toBe('good');
-      expect(judge(side * 0.4)).toBe('miss');
+      expect(judge(side * 0.02)).toBe('perfect');
+      expect(judge(side * 0.1)).toBe('good');
+      expect(judge(side * 0.2)).toBe('miss');
+    }
+  });
+});
+
+describe('score', () => {
+  it('is full in the middle, falls all the way to the edge, and is the same on both sides', () => {
+    expect(scoreOf(0)).toBe(1000);
+    expect(scoreOf(RULES.target)).toBe(100);
+    for (let off = 0; off < RULES.target; off += 0.005) {
+      expect(scoreOf(off + 0.005)).toBeLessThanOrEqual(scoreOf(off));
+      expect(scoreOf(-off)).toBe(scoreOf(off));
+      expect(scoreOf(off) % 10).toBe(0);
     }
   });
 });

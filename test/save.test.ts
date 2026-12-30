@@ -28,6 +28,26 @@ describe('progress', () => {
   });
 });
 
+describe('high scores', () => {
+  it('keeps the highest, apart from the times', () => {
+    const disk = storage();
+    const save = new Save(disk);
+    expect(save.score('drop', 400)).toBe(true);
+    expect(save.score('drop', 300)).toBe(false);
+    expect(save.score('drop', 900)).toBe(true);
+    save.win('drop', 12);
+    const later = new Save(disk);
+    expect(later.highScore('drop')).toBe(900);
+    expect(later.best('drop')).toBe(12);
+  });
+  it('starts empty for someone who played before there were any', () => {
+    const save = new Save(storage('{"best":{"drop":31}}'));
+    expect(save.beaten('drop')).toBe(true);
+    expect(save.highScore('drop')).toBeUndefined();
+    expect(save.score('drop', 100)).toBe(true);
+  });
+});
+
 describe("the player's DJ", () => {
   it('is still there on the next visit, and in the game', () => {
     const disk = storage();

@@ -3,7 +3,6 @@ import { heat } from '../../art/palette';
 import { drawFriend } from '../../art/people';
 import { blend, pixels } from '../../art/raster';
 import type { Mood } from '../../audio/energy';
-import { clamp } from '../../core/math';
 import type { Rect } from '../../core/View';
 import { box, C, clipped, dither, type G, paint, rect, text, textWidth, wrap } from '../../ui/pixels';
 import { MOODS, ROOM, xOf } from './layout';
@@ -38,8 +37,6 @@ interface Timeline {
   vocal: Vocal | null;
   /** From 0 to 1, how far the voices are with a new vocal, or null when there is none on its way. */
   loading: number | null;
-  /** The beat that is playing, or null while the crescendo can be changed. */
-  beat: number | null;
   /** A finger is on the handle. */
   held: boolean;
   /** Pixels the handle is off its place, to be noticed. */
@@ -58,12 +55,7 @@ export function drawTimeline(g: G, r: Rect, t: Timeline): void {
   drawCrescendo(g, r, cut);
   drawVocal(g, { x: cut + 2, y: r.y + 1, w: drop - cut - 3, h: r.h - 2 }, t);
   for (let b = t.build + t.gap; b < ROOM; b++) drawKick(g, r, xOf(r, b));
-  if (t.beat === null) drawHandle(g, r, cut + t.nudge, t.held);
-  else {
-    const x = clamp(xOf(r, t.beat), r.x, r.x + r.w - 1);
-    rect(g, x - 1, r.y - 3, 3, r.h + 6, C.black);
-    rect(g, x, r.y - 3, 1, r.h + 6, C.white);
-  }
+  drawHandle(g, r, cut + t.nudge, t.held);
 }
 
 /** Bars that grow and heat up until the cut. */

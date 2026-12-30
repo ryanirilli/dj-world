@@ -1,7 +1,8 @@
 import { heat } from '../../art/palette';
 import { blend } from '../../art/raster';
+import { clamp, noise, pulse } from '../../core/math';
 import type { Rect } from '../../core/View';
-import { box, C, dither, type G, rect } from '../../ui/pixels';
+import { box, C, clipped, dither, type G, rect, text, textWidth } from '../../ui/pixels';
 import type { Vocal } from './line';
 import { drawWave, FRAME, GLASS } from './panel';
 import { RULES, type Timing } from './rules';
@@ -71,4 +72,28 @@ function drawMarker(g: G, r: Rect, x: number, { landed, since }: Swing): void {
     // Two rings of light run out from where it landed.
     for (const s of [-1, 1]) for (const k of [0, 9]) rect(g, x + s * (6 + k + since * 40), r.y, 2, r.h, k ? dither(g, C.gold) : C.gold);
   }
+}
+
+/** Beats the points take to add up. */
+const COUNT = 2;
+
+/** The points, `at` beats into the drop. They add up to a new height, with the beat jumping on both sides. */
+export function drawScore(g: G, r: Rect, points: number, at: number, calm: boolean): void {
+  box(g, r.x - 3, r.y - 3, r.w + 6, r.h + 6, FRAME, C.black);
+  box(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, GLASS, C.black);
+  const shown = String(calm ? points : Math.round((points * clamp(at / COUNT, 0, 1)) / 10) * 10);
+  const size = [32, 24, 16, 8].find((s) => s < r.h - 6 && textWidth('1000', { size: s }) < r.w * 0.6) ?? 8;
+  const cx = r.x + Math.floor(r.w / 2);
+  const cy = Math.round(r.y + r.h / 2);
+  const clear = textWidth('1000', { size }) / 2 + 6;
+  clipped(g, r, () => {
+    const beat = Math.floor(at);
+    for (let i = 0, d = clear; d < r.w / 2; i++, d += 5) {
+      const h = Math.round((r.h - 6) * (0.15 + 0.75 * noise(i + beat * 7) * (calm ? 0.5 : pulse(at))));
+      const color = heat(h / r.h);
+      for (const x of [cx + d, cx - d - 4]) rect(g, x, r.y + r.h - 2 - h, 4, h, color);
+    }
+    const done = at >= COUNT || calm;
+    text(g, shown, cx, cy, done && beat % 2 === 0 ? C.white : C.gold, { size, shadow: '#8c2a64' });
+  });
 }

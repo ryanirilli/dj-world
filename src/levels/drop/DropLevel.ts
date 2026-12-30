@@ -19,9 +19,9 @@ import { drawFestival, wheelAt } from './festival';
 import { beatAt, type Control, controlAt, type Layout, layout, MOODS, rectOf } from './layout';
 import { drawConsole, drawMood, drawNotice, drawPlay, drawStop, drawTap, drawTimeline, drawVoice, drawWords, MOOD_COLORS } from './panel';
 import { type Now, Playback } from './Playback';
-import { fitBuild, isOpen, judge, markerAt, RULES, type Timing } from './rules';
+import { fitBuild, isOpen, judge, markerAt, RULES, scoreOf, type Timing } from './rules';
 import { Studio } from './Studio';
-import { drawSwing } from './swing';
+import { drawScore, drawSwing } from './swing';
 import { drawWall, type Programme } from './wall';
 
 /** What the player made last, for the next time. */
@@ -76,8 +76,8 @@ class DropLevel implements Level {
     studio.warmUp();
   }
 
-  get result(): string {
-    return this.landed?.timing === 'perfect' ? 'PERFECT TIMING!' : 'RIGHT ON TIME';
+  get score(): number {
+    return this.landed ? scoreOf(this.landed.marker) : 0;
   }
 
   get progress(): number {
@@ -386,23 +386,22 @@ class DropLevel implements Level {
     const down = (c: Control) => this.pressed?.control === c;
     // The handle moves a little at first, to be noticed.
     const nudge = !this.drag && this.time < 6 && !this.game.reducedMotion.matches ? Math.round(Math.sin(this.time * 5)) : 0;
-    const gap = vocal?.beats ?? RULES.vocalStep * 2;
-    if (vocal && (part === 'build' || part === 'vocal' || part === 'flop')) {
+    if (part === 'drop') drawScore(g, timeline, this.score, at, this.game.reducedMotion.matches);
+    else if (vocal && part !== 'party') {
       drawSwing(g, timeline, {
         marker: this.landed?.marker ?? markerAt(at, this.build),
         landed: this.landed?.timing ?? null,
         open: part !== 'build' || isOpen(at, this.build),
         climbed: part === 'build' ? this.climbed : 1,
         vocal,
-        said: part === 'vocal' ? at / gap : 0,
+        said: part === 'vocal' ? at / vocal.beats : 0,
         since: part === 'build' ? 0 : at,
       });
     } else drawTimeline(g, timeline, {
         build: this.build,
-        gap,
+        gap: vocal?.beats ?? RULES.vocalStep * 2,
         vocal,
         loading: recording ? studio.loaded : null,
-        beat: performing ? this.build + gap + at : null,
         held: !!this.drag,
         nudge,
         blink: Math.floor(this.time * 4) % 2 > 0,

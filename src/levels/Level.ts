@@ -13,6 +13,8 @@ export interface Level {
   readonly lost?: { title: string; detail: string } | null;
   /** What the win screen says in place of the time, for a level that isn't a race. */
   readonly result?: string;
+  /** Points for a win, in a level that is played for a high score. They take the place of the time. */
+  readonly score?: number;
   /** Fills the goal meter, from 0 to 1. */
   readonly progress: number;
   /** True when the player has seen enough, so the win screen needn't wait. */

@@ -1,4 +1,4 @@
-import { mod } from '../../core/math';
+import { clamp, lerp, mod } from '../../core/math';
 
 /** Every number that decides how the level feels. Lengths are in beats. */
 export const RULES = {
@@ -17,10 +17,14 @@ export const RULES = {
   /** The target shows this long before the crescendo peaks, while the marker is at an end of the line. */
   opens: 3,
   /** The crescendo hangs at its peak for this long. Without a tap by then, it falls flat. */
-  hold: 5,
+  hold: 3,
   /** How far from the middle of the line the target reaches, and its heart, as a part of the way to the end. */
-  target: 0.27,
-  heart: 0.1,
+  target: 0.14,
+  heart: 0.035,
+  /** This close to the middle is as good as it gets. */
+  bullseye: 0.012,
+  /** Points for a bullseye, and for the very edge of the target. */
+  points: { best: 1000, least: 100 },
   /** A tap is made this much before it arrives. */
   delay: 0.05,
   /** How long everyone stares at a drop that fell flat. */
@@ -70,6 +74,13 @@ export type Timing = 'perfect' | 'good' | 'miss';
 export function judge(marker: number): Timing {
   const off = Math.abs(marker);
   return off <= RULES.heart ? 'perfect' : off <= RULES.target ? 'good' : 'miss';
+}
+
+/** Points for a hit, in tens: more the closer to the middle it was. */
+export function scoreOf(marker: number): number {
+  const { target, bullseye, points } = RULES;
+  const off = clamp((Math.abs(marker) - bullseye) / (target - bullseye), 0, 1);
+  return Math.round(lerp(points.best, points.least, off) / 10) * 10;
 }
 
 export type Part = 'build' | 'vocal' | 'drop';
