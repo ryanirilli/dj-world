@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { peaks, tidy } from '../src/audio/vocal';
-import { fitBuild, fitVocal, isOpen, judge, markerAt, partAt, roll, RULES, scoreOf } from '../src/levels/drop/rules';
+import { fitBuild, fitVocal, HEART, isOpen, judge, markerAt, MISS, partAt, PERFECT, RATINGS, roll, RULES, TARGET } from '../src/levels/drop/rules';
 
 const RATE = 8000;
 /** Silence, then a tone, then silence again. */
@@ -68,25 +68,20 @@ describe('marker', () => {
       expect(speeds.at(-1)).toBeCloseTo(2 / RULES.sweep.fast, 1);
     }
   });
-
-  it('judges both sides of the target alike', () => {
-    for (const side of [-1, 1]) {
-      expect(judge(side * 0.02)).toBe('perfect');
-      expect(judge(side * 0.15)).toBe('good');
-      expect(judge(side * 0.3)).toBe('miss');
-    }
-  });
 });
 
-describe('score', () => {
-  it('is full in the middle, falls all the way to the edge, and is the same on both sides', () => {
-    expect(scoreOf(0)).toBe(1000);
-    expect(scoreOf(RULES.target)).toBe(100);
-    for (let off = 0; off < RULES.target; off += 0.005) {
-      expect(scoreOf(off + 0.005)).toBeLessThanOrEqual(scoreOf(off));
-      expect(scoreOf(-off)).toBe(scoreOf(off));
-      expect(scoreOf(off) % 10).toBe(0);
+describe('ratings', () => {
+  it('has every one of them, from the best in the heart to a miss off the target', () => {
+    const seen = new Set<string>();
+    for (let off = 0; off < 1; off += 0.005) {
+      expect(judge(off + 0.005)).toBeLessThanOrEqual(judge(off));
+      expect(judge(-off)).toBe(judge(off));
+      seen.add(RATINGS[judge(off)]!);
     }
+    expect([...seen]).toEqual(['dope af', 'low key fire', 'mid', 'kinda alright', 'chopped']);
+    expect(judge(HEART)).toBe(PERFECT);
+    expect(judge(TARGET)).toBeGreaterThan(MISS);
+    expect(judge(TARGET + 0.001)).toBe(MISS);
   });
 });
 

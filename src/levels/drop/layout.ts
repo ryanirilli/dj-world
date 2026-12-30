@@ -27,7 +27,6 @@ export interface Layout {
  */
 export function layout(view: View, hud: Rect, performing = false): Layout {
   const { w, safe } = view;
-  const top = hud.y + hud.h;
   const width = Math.min(safe.w - 14, 360);
   const x = Math.round(safe.x + (safe.w - width) / 2);
 
@@ -53,9 +52,11 @@ export function layout(view: View, hud: Rect, performing = false): Layout {
   const th = Math.round(clamp(safe.h * 0.14, view.css(44), view.css(78)));
   const timeline = { x, y: fy - 8 - th, w: width, h: th };
   const panel = timeline.y - 8;
+  // The stage starts under the buttons at the top, or between them where height is short.
+  const top = beside ? safe.y : hud.y + hud.h;
   const crowd = Math.round(clamp((panel - top) * 0.3, panel - top < 74 ? 12 : 24, 88));
   return {
-    stage: { area: { x: 0, y: top, w, h: panel - top }, booth: panel - crowd + 6, truss: top + 6 },
+    stage: { area: { x: 0, y: 0, w, h: panel }, booth: panel - crowd + 6, truss: top + 6 },
     panel,
     crowd,
     timeline,

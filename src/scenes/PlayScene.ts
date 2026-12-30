@@ -82,8 +82,8 @@ export class PlayScene implements Scene {
   update(dt: number): void {
     if (!this.level || this.paused || this.waiting) return;
     this.level.update(dt);
-    this.meter = approach(this.meter, this.level.progress, this.level.progress < this.meter ? 7 : 20, dt);
-    const { won, lost } = this.level;
+    const { won, lost, progress = 0 } = this.level;
+    this.meter = approach(this.meter, progress, progress < this.meter ? 7 : 20, dt);
     if (!won && !lost) {
       this.elapsed += dt;
       return;
@@ -116,26 +116,31 @@ export class PlayScene implements Scene {
     else if (this.paused) this.drawCard('PAUSED', []);
     else if (this.overlay && this.level.lost) this.drawCard(this.level.lost.title, [{ text: this.level.lost.detail }]);
     else if (this.overlay) {
-      this.drawCard(this.def.winTitle ?? 'NICE!', this.outcome(this.level));
+      this.drawCard(this.rated(this.level.rating) ?? this.def.winTitle ?? 'NICE!', this.outcome(this.level));
     }
   }
 
   /** Keeps the win, and says whether it is the best one yet. */
-  private record({ score }: Level): boolean {
+  private record({ rating }: Level): boolean {
     const { save } = this.game;
     const faster = save.win(this.def.id, this.elapsed);
-    return score === undefined ? faster : save.score(this.def.id, score);
+    return rating === undefined ? faster : save.rate(this.def.id, rating);
+  }
+
+  private rated(rating: number | undefined): string | undefined {
+    return rating === undefined ? undefined : this.def.ratings?.[rating]?.toUpperCase();
   }
 
   /** What the win screen says: how it went, and the best it ever went. */
-  private outcome({ result, score }: Level): Line[] {
+  private outcome({ result, rating }: Level): Line[] {
     if (result) return [{ text: result }];
     const { save } = this.game;
     const { id } = this.def;
-    const [now, best] = score === undefined
-      ? [`TIME ${this.elapsed.toFixed(1)}`, save.best(id)?.toFixed(1)]
-      : [`SCORE ${score}`, save.highScore(id)];
-    return [{ text: now }, this.newBest ? { text: 'NEW BEST!', color: C.gold } : { text: `BEST ${best}` }];
+    const news = { text: 'NEW BEST!', color: C.gold };
+    if (rating === undefined) return [{ text: `TIME ${this.elapsed.toFixed(1)}` }, this.newBest ? news : { text: `BEST ${save.best(id)?.toFixed(1)}` }];
+    // The rating itself is the headline.
+    const best = save.rating(id);
+    return this.newBest ? [news] : best === rating ? [] : [{ text: `BEST: ${this.rated(best)}` }];
   }
 
   pointerDown(p: Pointer): void {

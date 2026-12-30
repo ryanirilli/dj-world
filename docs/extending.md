@@ -7,7 +7,8 @@
    An `intro` there gives it a pop-up that says what to do.
 
 The play screen handles loading, the intro, the goal meter, pausing, winning, losing (set `lost`) and saving best times, so a
-level holds only its own rules and picture. Set `free` for a level with no goal: the meter goes away. Shared parts to build from:
+level holds only its own rules and picture. Set `free` for a level with nothing to fill up: the meter goes away. A level
+with `ratings` is judged by how good the win was instead of the time. Shared parts to build from:
 
 | For | Look in |
 |---|---|

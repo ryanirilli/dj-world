@@ -52,7 +52,6 @@ export async function loadIbiza(game: Game): Promise<Level> {
  */
 class IbizaLevel implements Level {
   readonly won = false;
-  readonly progress = 0;
   private music: Deck;
   private shuffle = new Shuffle(SCENES.length, 0);
   private scene = 0;

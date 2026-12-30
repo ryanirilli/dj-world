@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Game } from '../src/core/Game';
 import type { Scene } from '../src/core/Scene';
 import { LEVELS } from '../src/levels';
-import { markerAt, RULES } from '../src/levels/drop/rules';
+import { markerAt, MISS, PERFECT, RULES } from '../src/levels/drop/rules';
 import type { Level } from '../src/levels/Level';
 import { PlayScene } from '../src/scenes/PlayScene';
 import { TitleScene } from '../src/scenes/TitleScene';
@@ -58,9 +58,9 @@ describe('perfect the drop', () => {
     expect(level.won).toBe(false);
     until(() => level.won);
     expect(now().part).toBe('drop');
-    expect(level.score).toBeGreaterThan(900);
+    expect(level.rating).toBe(PERFECT);
     browser.run(1, FRAME);
-    expect(game.save.highScore('drop')).toBe(level.score);
+    expect(game.save.rating('drop')).toBe(PERFECT);
   });
 
   it('falls flat after a tap beside it, and can be tried again', () => {
@@ -68,6 +68,7 @@ describe('perfect the drop', () => {
     until(() => now().at > BUILD && marker() > 0.5);
     press();
     expect(now().part).toBe('flop');
+    expect(level.rating).toBe(MISS);
     until(() => now().part === 'party');
     expect(level.won).toBe(false);
     press();

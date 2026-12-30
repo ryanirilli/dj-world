@@ -13,10 +13,10 @@ export interface Level {
   readonly lost?: { title: string; detail: string } | null;
   /** What the win screen says in place of the time, for a level that isn't a race. */
   readonly result?: string;
-  /** Points for a win, in a level that is played for a high score. They take the place of the time. */
-  readonly score?: number;
-  /** Fills the goal meter, from 0 to 1. */
-  readonly progress: number;
+  /** How good the win was, as a place in the `ratings` of the definition. It takes the place of the time. */
+  readonly rating?: number;
+  /** Fills the goal meter, from 0 to 1. Leave it out in a level without one. */
+  readonly progress?: number;
   /** True when the player has seen enough, so the win screen needn't wait. */
   readonly over?: boolean;
   update(dt: number): void;
@@ -42,7 +42,9 @@ export interface LevelDefinition {
   winTitle?: string;
   /** Not a race: no best time is shown. */
   untimed?: boolean;
-  /** Nothing to win or lose, so there is no goal meter and the picture fills the screen. */
+  /** What a win can be called, from worst to best, in a level that rates it. */
+  ratings?: readonly string[];
+  /** Nothing to fill up on the way to the goal, so there is no meter and the picture fills the screen. */
   free?: boolean;
   /** How many lamps the goal meter has, for a level that counts to its goal. */
   segments?: number;

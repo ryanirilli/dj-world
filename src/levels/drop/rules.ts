@@ -1,4 +1,4 @@
-import { clamp, lerp, mod } from '../../core/math';
+import { mod } from '../../core/math';
 
 /** Every number that decides how the level feels. Lengths are in beats. */
 export const RULES = {
@@ -18,13 +18,8 @@ export const RULES = {
   opens: 3,
   /** The crescendo hangs at its peak for this long. Without a tap by then, it falls flat. */
   hold: 3.75,
-  /** How far from the middle of the line the target reaches, and its heart, as a part of the way to the end. */
-  target: 0.23,
-  heart: 0.06,
-  /** This close to the middle is as good as it gets. */
-  bullseye: 0.02,
-  /** Points for a bullseye, and for the very edge of the target. */
-  points: { best: 1000, least: 100 },
+  /** How far from the middle of the line a tap may be for each rating after the first, as a part of the way to the end. */
+  reach: [0.23, 0.17, 0.115, 0.06],
   /** A tap is made this much before it arrives. */
   delay: 0.05,
   /** How long everyone stares at a drop that fell flat. */
@@ -77,19 +72,17 @@ export function markerAt(beat: number, build: number): number {
 /** Whether there is something to aim at yet. */
 export const isOpen = (beat: number, build: number): boolean => beat >= build - RULES.opens;
 
-/** What a tap is worth when it lands on the marker at `marker`. */
-export type Timing = 'perfect' | 'good' | 'miss';
-export function judge(marker: number): Timing {
-  const off = Math.abs(marker);
-  return off <= RULES.heart ? 'perfect' : off <= RULES.target ? 'good' : 'miss';
-}
+/** What the crowd makes of a drop, from a miss to the very heart of the target. */
+export const RATINGS = ['chopped', 'kinda alright', 'mid', 'low key fire', 'dope af'] as const;
+export const MISS = 0;
+export const PERFECT = RATINGS.length - 1;
 
-/** Points for a hit, in tens: more the closer to the middle it was. */
-export function scoreOf(marker: number): number {
-  const { target, bullseye, points } = RULES;
-  const off = clamp((Math.abs(marker) - bullseye) / (target - bullseye), 0, 1);
-  return Math.round(lerp(points.best, points.least, off) / 10) * 10;
-}
+/** The target takes in every rating but a miss. Only the best one is in its heart. */
+export const TARGET = RULES.reach[0]!;
+export const HEART = RULES.reach[PERFECT - 1]!;
+
+/** The rating, as a place in `RATINGS`, for a tap with the marker at `marker`. */
+export const judge = (marker: number): number => RULES.reach.filter((r) => Math.abs(marker) <= r).length;
 
 export type Part = 'build' | 'vocal' | 'drop';
 

@@ -19,9 +19,9 @@ import { drawFestival, wheelAt } from './festival';
 import { beatAt, type Control, controlAt, type Layout, layout, MOODS, rectOf } from './layout';
 import { drawConsole, drawMood, drawNotice, drawPlay, drawStop, drawTap, drawTimeline, drawVoice, drawWords, MOOD_COLORS } from './panel';
 import { type Now, Playback } from './Playback';
-import { fitBuild, isOpen, judge, markerAt, RULES, scoreOf, type Timing } from './rules';
+import { fitBuild, isOpen, judge, markerAt, MISS, PERFECT, RULES } from './rules';
 import { Studio } from './Studio';
-import { drawScore, drawSwing } from './swing';
+import { drawRating, drawSwing } from './swing';
 import { drawWall, type Programme } from './wall';
 
 /** What the player made last, for the next time. */
@@ -56,8 +56,8 @@ class DropLevel implements Level {
   /** The finger on the timeline, and how far it is from the crescendo's edge in beats. */
   private drag: { id: number; offset: number } | null = null;
   private pressed: { id: number; control: Control } | null = null;
-  /** Where the marker was when the player tapped, and what that was worth. */
-  private landed: { marker: number; timing: Timing } | null = null;
+  /** Where the marker was when the player tapped, and how good that was. */
+  private landed: { marker: number; rating: number } | null = null;
   private shots: Shot[] = [];
   private lastBeat = -1;
   private confetti = new Confetti();
@@ -76,14 +76,8 @@ class DropLevel implements Level {
     studio.warmUp();
   }
 
-  get score(): number {
-    return this.landed ? scoreOf(this.landed.marker) : 0;
-  }
-
-  get progress(): number {
-    if (this.won) return 1;
-    const { part } = this.sound.now;
-    return { party: 0, flop: 0, build: 0.7 * this.climbed, vocal: 0.8, drop: 1 }[part];
+  get rating(): number {
+    return this.landed?.rating ?? MISS;
   }
 
   /** The crescendo and the words can be changed. */
@@ -124,7 +118,7 @@ class DropLevel implements Level {
     const { view, audio, reducedMotion } = this.game;
     const n = Math.floor(at);
     if (n !== this.lastBeat) {
-      if (n === 0) this.confetti.burst(view.w, view.h, (reducedMotion.matches ? 40 : 80 + this.build * 5) * (this.landed?.timing === 'perfect' ? 2 : 1));
+      if (n === 0) this.confetti.burst(view.w, view.h, (reducedMotion.matches ? 40 : 80 + this.build * 5) * (this.rating === PERFECT ? 2 : 1));
       this.lastBeat = n;
       this.shots = [{ laser: n % 4, step: n, age: 0 }, { laser: (n + 2) % 4, step: n, age: 0 }];
     }
@@ -154,14 +148,14 @@ class DropLevel implements Level {
     // Nothing to aim at yet.
     if (!isOpen(beat, build)) return this.game.audio.fx.miss();
     const marker = markerAt(beat, build);
-    const timing = judge(marker);
-    if (timing === 'miss') return this.flop(marker);
-    this.landed = { marker, timing };
+    const rating = judge(marker);
+    if (rating === MISS) return this.flop(marker);
+    this.landed = { marker, rating };
     sound.release(studio.vocal);
   }
 
   private flop(marker: number): void {
-    this.landed = { marker, timing: 'miss' };
+    this.landed = { marker, rating: MISS };
     this.sound.flop();
     this.game.audio.fx.womp();
   }
@@ -386,11 +380,12 @@ class DropLevel implements Level {
     const down = (c: Control) => this.pressed?.control === c;
     // The handle moves a little at first, to be noticed.
     const nudge = !this.drag && this.time < 6 && !this.game.reducedMotion.matches ? Math.round(Math.sin(this.time * 5)) : 0;
-    if (part === 'drop') drawScore(g, timeline, this.score, at, this.game.reducedMotion.matches);
+    // After a miss, there is a moment to see how far off it was.
+    if (part === 'drop' || (part === 'flop' && at > 1.5)) drawRating(g, timeline, this.rating, at, this.game.reducedMotion.matches);
     else if (vocal && part !== 'party') {
       drawSwing(g, timeline, {
         marker: this.landed?.marker ?? markerAt(at, this.build),
-        landed: this.landed?.timing ?? null,
+        landed: this.landed?.rating ?? null,
         open: part !== 'build' || isOpen(at, this.build),
         climbed: part === 'build' ? this.climbed : 1,
         vocal,

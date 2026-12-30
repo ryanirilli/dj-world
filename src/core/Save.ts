@@ -5,8 +5,8 @@ const KEY = 'dj-world:v1';
 interface SaveData {
   /** Level id to best time in seconds. A level in here has been beaten. */
   best: Record<string, number>;
-  /** Level id to high score, for the levels that give points. */
-  scores: Record<string, number>;
+  /** Level id to best rating, for the levels that rate a win. */
+  ratings: Record<string, number>;
   /** The player's own DJ, once they have made one. */
   dj?: DJ;
 }
@@ -37,15 +37,15 @@ export class Save {
     return true;
   }
 
-  highScore(levelId: string): number | undefined {
-    return this.data.scores[levelId];
+  rating(levelId: string): number | undefined {
+    return this.data.ratings[levelId];
   }
 
-  /** Records a score and says whether it is a new best. */
-  score(levelId: string, points: number): boolean {
-    const old = this.highScore(levelId);
-    if (old !== undefined && old >= points) return false;
-    this.data.scores[levelId] = points;
+  /** Records a rating and says whether it is a new best. */
+  rate(levelId: string, rating: number): boolean {
+    const old = this.rating(levelId);
+    if (old !== undefined && old >= rating) return false;
+    this.data.ratings[levelId] = rating;
     this.write();
     return true;
   }
@@ -64,10 +64,10 @@ export class Save {
   private read(): SaveData {
     try {
       const raw: unknown = JSON.parse(this.storage?.getItem(KEY) ?? 'null');
-      if (!isObject(raw)) return { best: {}, scores: {} };
-      return { best: numbers(raw.best), scores: numbers(raw.scores), ...(raw.dj ? { dj: readDJ(raw.dj) } : {}) };
+      if (!isObject(raw)) return { best: {}, ratings: {} };
+      return { best: numbers(raw.best), ratings: numbers(raw.ratings), ...(raw.dj ? { dj: readDJ(raw.dj) } : {}) };
     } catch {
-      return { best: {}, scores: {} };
+      return { best: {}, ratings: {} };
     }
   }
 

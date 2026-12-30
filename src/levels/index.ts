@@ -1,5 +1,6 @@
 import { loadBeatmatch } from './beatmatch/BeatmatchLevel';
 import { loadDrop } from './drop/DropLevel';
+import { RATINGS } from './drop/rules';
 import { loadIbiza } from './ibiza/IbizaLevel';
 import type { LevelDefinition } from './Level';
 import { loadPromoter } from './promoter/PromoterLevel';
@@ -40,8 +41,9 @@ export const LEVELS: LevelDefinition[] = [
       'Type a\u00a0vocal and pick\u00a0a\u00a0voice',
       'Tap when the line hits your\u00a0vocal to\u00a0drop the\u00a0beat',
     ],
-    winTitle: 'WHAT A DROP!',
+    ratings: RATINGS,
     untimed: true,
+    free: true,
     encore: 7.5,
     load: loadDrop,
   },
