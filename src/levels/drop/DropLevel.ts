@@ -17,10 +17,11 @@ import { TextEntry } from '../../ui/TextEntry';
 import type { Level } from '../Level';
 import { drawFestival, wheelAt } from './festival';
 import { beatAt, type Control, controlAt, type Layout, layout, MOODS, rectOf } from './layout';
-import { drawConsole, drawMood, drawNotice, drawPlay, drawTimeline, drawVoice, drawWords, MOOD_COLORS } from './panel';
-import { Playback } from './Playback';
-import { fitBuild, type Part, partAt, RULES } from './rules';
+import { drawConsole, drawMood, drawNotice, drawPlay, drawStop, drawTap, drawTimeline, drawVoice, drawWords, MOOD_COLORS } from './panel';
+import { type Now, Playback } from './Playback';
+import { fitBuild, isOpen, judge, markerAt, RULES, type Timing } from './rules';
 import { Studio } from './Studio';
+import { drawSwing } from './swing';
 import { drawWall, type Programme } from './wall';
 
 /** What the player made last, for the next time. */
@@ -31,16 +32,12 @@ export async function loadDrop(game: Game): Promise<Level> {
   return new DropLevel(game, await game.audio.track(NEON_SPIN_CYCLE));
 }
 
-/** The part that is playing and how many beats into it we are. */
-interface Now {
-  part: Part | 'party';
-  at: number;
-}
-
 /**
- * Level 4. The player stretches a crescendo on a timeline, types a vocal, and hits play: the
- * crescendo climbs, everything stops for the vocal, and the beat drops. The Studio makes the vocal and
- * Playback plays it all; this holds what the player does and what the stage makes of it.
+ * Level 4. The player stretches a crescendo on a timeline, types a vocal, and hits play. While the
+ * crescendo climbs, a marker swings back and forth over a line. As it peaks, the vocal shows up in the
+ * middle of that line: a tap when the marker is on it sets the vocal off, and then the beat drops. Any
+ * other tap, or none, and it all falls flat. The Studio makes the vocal and Playback plays it all; this
+ * holds what the player does and what the stage makes of it.
  */
 class DropLevel implements Level {
   won = false;
@@ -59,6 +56,8 @@ class DropLevel implements Level {
   /** The finger on the timeline, and how far it is from the crescendo's edge in beats. */
   private drag: { id: number; offset: number } | null = null;
   private pressed: { id: number; control: Control } | null = null;
+  /** Where the marker was when the player tapped, and what that was worth. */
+  private landed: { marker: number; timing: Timing } | null = null;
   private shots: Shot[] = [];
   private lastBeat = -1;
   private confetti = new Confetti();
@@ -78,23 +77,30 @@ class DropLevel implements Level {
   }
 
   get result(): string {
-    return `${this.build} BEAT BUILD-UP`;
+    return this.landed?.timing === 'perfect' ? 'PERFECT TIMING!' : 'RIGHT ON TIME';
   }
 
   get progress(): number {
     if (this.won) return 1;
-    const { part, at } = this.now();
-    if (part === 'party') return studio.vocal ? 0.1 : 0;
-    return part === 'build' ? 0.1 + (0.6 * at) / this.build : part === 'vocal' ? 0.75 : 1;
+    const { part } = this.sound.now;
+    return { party: 0, flop: 0, build: 0.7 * this.climbed, vocal: 0.8, drop: 1 }[part];
   }
 
   /** The crescendo and the words can be changed. */
   private get editing(): boolean {
-    return !this.sound.performing && !this.won;
+    return this.sound.now.part === 'party' && !this.won;
   }
 
-  private now(): Now {
-    return this.sound.performing ? partAt(this.sound.beat, this.build, studio.vocal?.beats ?? 0) : { part: 'party', at: 0 };
+  /** There is something to stop. */
+  private get performing(): boolean {
+    const { part } = this.sound.now;
+    return part !== 'party' && part !== 'flop';
+  }
+
+  /** From 0 to 1, how far up the crescendo is. */
+  private get climbed(): number {
+    const { part, at } = this.sound.now;
+    return part === 'build' ? Math.min(1, at / this.build) : 0;
   }
 
   update(dt: number): void {
@@ -105,10 +111,12 @@ class DropLevel implements Level {
     for (const s of this.shots) s.age += dt;
     this.shots = this.shots.filter((s) => s.age < SHOT);
     this.confetti.update(dt, view.h);
-    const { part, at } = this.now();
+    const { part, at } = this.sound.now;
     if (part === 'drop') this.party(at);
-    const energy = { party: 0.15, build: 0.2 + (0.65 * at) / this.build, vocal: 0.3, drop: 1 }[part];
-    this.energy = approach(this.energy, energy, part === 'drop' ? 12 : 3, dt);
+    if (part === 'build' && at > this.build + RULES.hold) this.flop(markerAt(at, this.build));
+    if (part === 'flop' && at > RULES.flop) this.sound.rest();
+    const energy = { party: 0.15, build: 0.2 + 0.65 * this.climbed, vocal: 0.3, drop: 1, flop: 0 }[part];
+    this.energy = approach(this.energy, energy, part === 'drop' || part === 'flop' ? 12 : 3, dt);
   }
 
   /** The beat is back, for `at` beats now: lasers on every one of them, and confetti on the first. */
@@ -116,7 +124,7 @@ class DropLevel implements Level {
     const { view, audio, reducedMotion } = this.game;
     const n = Math.floor(at);
     if (n !== this.lastBeat) {
-      if (n === 0) this.confetti.burst(view.w, view.h, reducedMotion.matches ? 40 : 80 + this.build * 5);
+      if (n === 0) this.confetti.burst(view.w, view.h, (reducedMotion.matches ? 40 : 80 + this.build * 5) * (this.landed?.timing === 'perfect' ? 2 : 1));
       this.lastBeat = n;
       this.shots = [{ laser: n % 4, step: n, age: 0 }, { laser: (n + 2) % 4, step: n, age: 0 }];
     }
@@ -134,7 +142,34 @@ class DropLevel implements Level {
     // The voices didn't load last time, so this is another try.
     if (!studio.vocal) return void this.record(true);
     this.lastBeat = -1;
-    this.sound.perform(studio.vocal, this.build);
+    this.landed = null;
+    this.sound.climb(this.build);
+  }
+
+  /** The one that counts: now, or not. */
+  private tap(): void {
+    const { sound, build } = this;
+    if (!sound.waiting || !studio.vocal) return;
+    const beat = sound.now.at - RULES.delay;
+    // Nothing to aim at yet.
+    if (!isOpen(beat, build)) return this.game.audio.fx.miss();
+    const marker = markerAt(beat, build);
+    const timing = judge(marker);
+    if (timing === 'miss') return this.flop(marker);
+    this.landed = { marker, timing };
+    sound.release(studio.vocal);
+  }
+
+  private flop(marker: number): void {
+    this.landed = { marker, timing: 'miss' };
+    this.sound.flop();
+    this.game.audio.fx.womp();
+  }
+
+  /** Plays, unless something is playing. A tap that came just too late doesn't start it all over. */
+  private again(): void {
+    const { part, at } = this.sound.now;
+    if (!this.won && (part === 'party' || (part === 'flop' && at > 1))) this.play();
   }
 
   private stop(): void {
@@ -198,11 +233,10 @@ class DropLevel implements Level {
 
   private press(control: Control): void {
     if (typeof control === 'number') this.pickVoice(control);
-    else if (control === 'play') {
-      // Stop works to the very end, also once the drop has been won.
-      if (this.sound.performing) this.stop();
-      else if (!this.won) this.play();
-    } else if (control !== 'words') this.pickMood(control);
+    else if (control === 'play') this.again();
+    // Stop works to the very end, also once the drop has been won.
+    else if (control === 'stop') this.stop();
+    else if (control !== 'words') this.pickMood(control);
     // Touching the words is also how to finish typing them. Otherwise, the click that follows would take
     // the keyboard away again, so wait for it.
     else if (this.editing && this.time - this.typedAt >= 0.5) window.addEventListener('click', () => this.write(), { once: true });
@@ -215,11 +249,13 @@ class DropLevel implements Level {
     if (!this.places) return;
     const { timeline } = this.places;
     const control = controlAt(this.places, p.x, p.y);
+    // A tap anywhere will do, the moment it lands.
+    if (this.sound.waiting && control !== 'stop') return this.tap();
     if (control !== undefined) {
       this.pressed = { id: p.id, control };
       return;
     }
-    if (this.sound.performing || !inside(timeline, p.x, p.y, 6)) return;
+    if (!this.editing || !inside(timeline, p.x, p.y, 6)) return;
     const at = beatAt(timeline, p.x);
     // Near the edge of the crescendo a finger keeps its distance from it. Anywhere else the edge jumps to
     // the finger, but not from the vocal, which is there to be heard.
@@ -244,13 +280,16 @@ class DropLevel implements Level {
 
   keyDown(key: string, repeat: boolean): void {
     const step = key === 'ArrowRight' ? RULES.buildStep : key === 'ArrowLeft' ? -RULES.buildStep : 0;
-    if (step && !this.sound.performing) this.stretch(this.build + step);
+    if (step && this.editing) this.stretch(this.build + step);
     else if (repeat) return;
-    else if (key >= '1' && key <= String(VOICES.length)) this.press(Number(key) - 1);
+    else if (key === ' ' || key === 'Enter') {
+      if (this.sound.waiting) this.tap();
+      else if (this.won) this.stop();
+      else this.again();
+    } else if (key >= '1' && key <= String(VOICES.length)) this.press(Number(key) - 1);
     else if (key === 'e' || key === 'E') this.press(MOODS[(MOODS.indexOf(studio.mood) + 1) % MOODS.length]!);
     // Not until this key press is over, or the letter would land in the field.
     else if ((key === 't' || key === 'T') && this.editing) setTimeout(() => this.write());
-    else if (key === ' ' || key === 'Enter') this.press('play');
   }
 
   release(): void {
@@ -269,7 +308,7 @@ class DropLevel implements Level {
   draw(hud: Rect): void {
     const { view } = this.game;
     const { g, w, h } = view;
-    const places = (this.places = layout(view, hud));
+    const places = (this.places = layout(view, hud, this.performing));
     const { stage, panel } = places;
     view.cached(this.backdrop, (bg) => drawFestival(bg, w, h, stage));
     this.drawStage(g, places);
@@ -283,13 +322,13 @@ class DropLevel implements Level {
     const { view, reducedMotion } = this.game;
     const { w, h } = view;
     const calm = reducedMotion.matches;
-    const now = this.now();
+    const { now } = this.sound;
     const { part, at } = now;
     const { beat } = this.sound;
     const phase = frac(beat);
     const cx = Math.round(w / 2);
     // Everyone holds still for the vocal.
-    const still = part === 'vocal';
+    const still = part === 'vocal' || part === 'flop';
     const far = wheelAt(stage);
     if (far) wheel(g, far.x, far.y, far.r, calm ? 0 : beat, false);
     clipped(g, { x: 0, y: stage.area.y, w, h: h - stage.area.y }, () => {
@@ -300,11 +339,11 @@ class DropLevel implements Level {
 
       const heroY = stage.booth - 34 - (!still && offTheFloor(beat) ? 1 : 0);
       const pose = part === 'drop' ? 'win' : still ? 'play' : playing(beat);
-      const glow = { party: '#8468c0', build: heat(at / this.build), vocal: C.pink, drop: C.gold }[part];
-      drawHero(g, cx, heroY, pose, studio.vocal || part !== 'party' ? 'happy' : 'calm');
+      const glow = { party: '#8468c0', build: heat(this.climbed), vocal: C.pink, drop: C.gold, flop: '#3a3570' }[part];
+      drawHero(g, cx, heroY, pose, part === 'flop' ? 'sad' : studio.vocal ? 'happy' : 'calm');
       // The players stop for the vocal, and the meters show the crescendo.
       const turning = still ? 0 : beat;
-      drawBooth(g, cx, stage.booth, { a: turning, b: turning, level: { party: 0.4, build: 0.3 + (0.7 * at) / this.build, vocal: 0.2, drop: 1 }[part] });
+      drawBooth(g, cx, stage.booth, { a: turning, b: turning, level: { party: 0.4, build: 0.3 + 0.7 * this.climbed, vocal: 0.2, drop: 1, flop: 0 }[part] });
       drawHeroArms(g, cx, heroY, pose);
       table(g, cx, stage.booth, turning, [glow, '#fff0f6', glow, '#4a2a80']);
       if (part === 'drop') flames(g, stage, 1 - phase, Math.min(60, (stage.booth - stage.area.y) * 0.45));
@@ -326,6 +365,7 @@ class DropLevel implements Level {
   private programme({ part, at }: Now): Programme {
     if (part === 'build') return { show: 'build', at, build: this.build };
     if (part === 'drop') return { show: 'drop', at };
+    if (part === 'flop') return { show: 'flop' };
     const { vocal } = studio;
     const { beat, previewed } = this.sound;
     const words = (seconds: number): Programme => ({
@@ -335,34 +375,53 @@ class DropLevel implements Level {
       color: MOOD_COLORS[studio.mood],
       spotlight: part === 'vocal',
     });
-    if (part === 'vocal') return words((at * 60) / this.track.bpm + vocal!.lead);
+    if (part === 'vocal') return words((at * 60) / this.track.bpm);
     return vocal && previewed < vocal.buffer.duration + 0.4 ? words(previewed) : { show: 'party', beat };
   }
 
   private drawPanel(g: G, { timeline, voices, buttons }: Layout): void {
     const { vocal, recording } = studio;
-    const { beat, performing, previewed } = this.sound;
+    const { beat, previewed, now: { part, at } } = this.sound;
+    const { performing } = this;
     const down = (c: Control) => this.pressed?.control === c;
     // The handle moves a little at first, to be noticed.
     const nudge = !this.drag && this.time < 6 && !this.game.reducedMotion.matches ? Math.round(Math.sin(this.time * 5)) : 0;
-    drawTimeline(g, timeline, {
-      build: this.build,
-      gap: vocal?.beats ?? RULES.vocalStep * 2,
-      vocal,
-      loading: recording ? studio.loaded : null,
-      beat: performing ? beat : null,
-      held: !!this.drag,
-      nudge,
-      blink: Math.floor(this.time * 4) % 2 > 0,
-    });
+    const gap = vocal?.beats ?? RULES.vocalStep * 2;
+    if (vocal && (part === 'build' || part === 'vocal' || part === 'flop')) {
+      drawSwing(g, timeline, {
+        marker: this.landed?.marker ?? markerAt(at, this.build),
+        landed: this.landed?.timing ?? null,
+        open: part !== 'build' || isOpen(at, this.build),
+        climbed: part === 'build' ? this.climbed : 1,
+        vocal,
+        said: part === 'vocal' ? at / gap : 0,
+        since: part === 'build' ? 0 : at,
+      });
+    } else drawTimeline(g, timeline, {
+        build: this.build,
+        gap,
+        vocal,
+        loading: recording ? studio.loaded : null,
+        beat: performing ? this.build + gap + at : null,
+        held: !!this.drag,
+        nudge,
+        blink: Math.floor(this.time * 4) % 2 > 0,
+      });
     voices.forEach((r, i) => {
       const on = i === studio.voice;
       drawVoice(g, r, i, { on, speaking: on && previewed < (vocal?.buffer.duration ?? 0), hop: on && offTheFloor(beat) ? 1 : 0, key: this.keys });
     });
     for (const m of MOODS) drawMood(g, buttons[m], m, m === studio.mood, down(m));
+    if (performing) {
+      // Nothing here can be changed for now, so it goes dark.
+      const top = voices[0]!.y - 1;
+      rect(g, timeline.x - 1, top, timeline.w + 3, buttons.play.y - top - 2, dither(g, '#2e2a5c'));
+      drawStop(g, buttons.stop, down('stop'));
+    }
     drawWords(g, buttons.words, studio.words, this.editing, down('words'));
-    const usable = performing || (!this.won && !recording);
-    const pulse = usable && !performing && Math.floor(this.time * 2.5) % 2 === 0;
-    drawPlay(g, buttons.play, { playing: performing, usable, lit: pulse || this.eager, down: down('play') });
+    if (performing) return drawTap(g, buttons.play, part === 'build' && isOpen(at, this.build) && !this.landed, part !== 'drop' && !!this.landed);
+    const usable = !this.won && !recording;
+    const pulse = usable && Math.floor(this.time * 2.5) % 2 === 0;
+    drawPlay(g, buttons.play, { usable, lit: pulse || this.eager, down: down('play') });
   }
 }

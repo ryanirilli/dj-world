@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { peaks, tidy } from '../src/audio/vocal';
-import { fitBuild, fitVocal, partAt, roll, RULES } from '../src/levels/drop/rules';
+import { fitBuild, fitVocal, isOpen, judge, markerAt, partAt, roll, RULES } from '../src/levels/drop/rules';
 
 const RATE = 8000;
 /** Silence, then a tone, then silence again. */
@@ -31,7 +31,47 @@ describe('timeline', () => {
   });
 });
 
+describe('marker', () => {
+  it('is in the middle as the crescendo peaks, and at an end when the target opens', () => {
+    for (let build = RULES.buildMin; build <= RULES.buildMax; build += RULES.buildStep) {
+      expect(markerAt(build, build)).toBeCloseTo(0);
+      expect(Math.abs(markerAt(build - RULES.opens, build))).toBeCloseTo(1);
+      expect(isOpen(build - RULES.opens - 0.01, build)).toBe(false);
+      expect(isOpen(build, build)).toBe(true);
+    }
+  });
+
+  it('goes back and forth without ever leaving the line or jumping', () => {
+    for (let beat = 0; beat < 20; beat += 0.05) {
+      expect(Math.abs(markerAt(beat, 8))).toBeLessThanOrEqual(1);
+      expect(Math.abs(markerAt(beat + 0.05, 8) - markerAt(beat, 8))).toBeLessThan((2 / RULES.sweep) * 0.05 + 1e-6);
+    }
+  });
+
+  it('comes past the target a few times before the crescendo gives up', () => {
+    let passes = 0;
+    for (let beat = 8 - RULES.opens; beat < 8 + RULES.hold; beat += 0.01) {
+      if (Math.sign(markerAt(beat, 8)) !== Math.sign(markerAt(beat + 0.01, 8))) passes++;
+    }
+    expect(passes).toBeGreaterThanOrEqual(3);
+  });
+
+  it('judges both sides of the target alike', () => {
+    for (const side of [-1, 1]) {
+      expect(judge(side * 0.05)).toBe('perfect');
+      expect(judge(side * 0.2)).toBe('good');
+      expect(judge(side * 0.4)).toBe('miss');
+    }
+  });
+});
+
 describe('roll', () => {
+  it('keeps going at full speed for as long as it is held', () => {
+    const held = roll(8, 4).filter((h) => h.beat >= 8);
+    expect(held).toHaveLength(32);
+    expect(held.every((h) => h.t === 1)).toBe(true);
+  });
+
   it('only ever speeds up, stays inside the crescendo and starts on its first beat', () => {
     for (let beats = RULES.buildMin; beats <= RULES.buildMax; beats += RULES.buildStep) {
       const hits = roll(beats);

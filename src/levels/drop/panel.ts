@@ -13,10 +13,10 @@ import type { Vocal } from './line';
 
 export const MOOD_COLORS: Record<Mood, string> = { chill: C.b, pumped: C.gold, hyped: C.red };
 /** Dark glass, for whatever is shown rather than pressed. */
-const GLASS = '#13102e';
-const FRAME = '#6d68a4';
+export const GLASS = '#13102e';
+export const FRAME = '#6d68a4';
 /** A button that is off. */
-const OFF = '#3a3570';
+export const OFF = '#3a3570';
 
 /** Brushed panels, a lit edge and screws. */
 export function drawConsole(g: G, w: number, h: number, y: number): void {
@@ -77,20 +77,23 @@ function drawCrescendo(g: G, r: Rect, cut: number): void {
   }
 }
 
+/** The wave of a vocal in the space `r`. The part of it that was `said`, from 0 to 1, takes the second colour. */
+export function drawWave(g: G, r: Rect, vocal: Vocal, color: string, said = 0, loud = color): void {
+  const mid = Math.round(r.y + r.h / 2);
+  const n = Math.floor((r.w - 3) / 2);
+  for (let i = 0; i < n; i++) {
+    const h = Math.max(1, Math.round((vocal.peaks[Math.floor((i * vocal.peaks.length) / n)]! * (r.h - 8)) / 2));
+    rect(g, r.x + 2 + i * 2, mid - h, 1, h * 2, i / n < said ? loud : color);
+  }
+}
+
 /** The sound of the vocal, or a gap that fills up while the voices load. */
 function drawVocal(g: G, r: Rect, { vocal, loading, blink }: Timeline): void {
   box(g, r.x, r.y, r.w, r.h, C.black, loading === null ? C.pink : C.steel);
   if (loading !== null) {
     const h = Math.round((r.h - 2) * loading);
     rect(g, r.x + 1, r.y + r.h - 1 - h, r.w - 2, h, dither(g, C.pink, blink ? 2 : 4));
-  } else if (vocal) {
-    const mid = Math.round(r.y + r.h / 2);
-    const n = Math.floor((r.w - 3) / 2);
-    for (let i = 0; i < n; i++) {
-      const h = Math.max(1, Math.round((vocal.peaks[Math.floor((i * vocal.peaks.length) / n)]! * (r.h - 8)) / 2));
-      rect(g, r.x + 2 + i * 2, mid - h, 1, h * 2, C.pink);
-    }
-  }
+  } else if (vocal) drawWave(g, r, vocal, C.pink);
 }
 
 /** One beat of the drop. */
@@ -189,8 +192,8 @@ export function drawWords(g: G, r: Rect, words: string, live: boolean, down: boo
   const mid = Math.round(y + r.h / 2);
   box(g, r.x - 1, r.y - 1, r.w + 2, r.h + 2, FRAME, C.black);
   box(g, r.x, y, r.w, r.h - 1, GLASS, live ? C.pink : C.steel);
-  paint(g, PENCIL, r.x + r.w - 14, mid - 5, { W: live ? C.pink : C.steel, K: C.night });
-  const max = r.w - 24;
+  if (live) paint(g, PENCIL, r.x + r.w - 14, mid - 5, { W: C.pink, K: C.night });
+  const max = r.w - (live ? 24 : 10);
   const size = { font: 'small' as const };
   const lines = wrap(words.toUpperCase(), max, size).slice(0, 2);
   const top = Math.round(y + r.h / 2 - (lines.length - 1) * 5);
@@ -204,7 +207,6 @@ function fit(s: string, max: number, o: { font: 'small' }): string {
 }
 
 interface PlayButton {
-  playing: boolean;
   /** False while there is nothing to play. */
   usable: boolean;
   /** Its edge lights up. */
@@ -212,13 +214,32 @@ interface PlayButton {
   down: boolean;
 }
 
-export function drawPlay(g: G, r: Rect, { playing, usable, lit, down }: PlayButton): void {
+/** Half the size of the sign on a button: as big as suits it, up to 16 pixels tall. */
+const signOf = (r: Rect): number => Math.min(8, Math.floor((r.h - 3) / 2) - 3);
+
+export function drawPlay(g: G, r: Rect, { usable, lit, down }: PlayButton): void {
   const [x, y] = keycap(g, r, usable ? C.green : OFF, down, lit ? C.white : C.black);
-  const ink = usable ? C.white : C.steel;
-  // As big as suits the button, up to 16 pixels tall.
-  const half = Math.min(8, Math.floor((r.h - 3) / 2) - 3);
-  if (playing) box(g, x - half + 2, y - half + 2, half * 2 - 4, half * 2 - 4, ink);
-  else for (let i = 0; i < half * 1.25; i++) rect(g, x - half / 2 + i, y - half + Math.round(i * 0.8), 1, (half - Math.round(i * 0.8)) * 2, ink);
+  const half = signOf(r);
+  for (let i = 0; i < half * 1.25; i++) {
+    const inset = Math.round(i * 0.8);
+    rect(g, x - half / 2 + i, y - half + inset, 1, (half - inset) * 2, usable ? C.white : C.steel);
+  }
+}
+
+export function drawStop(g: G, r: Rect, down: boolean): void {
+  const [x, y] = keycap(g, r, C.red, down, C.black);
+  const half = signOf(r) - 2;
+  box(g, x - half, y - half, half * 2, half * 2, C.white);
+}
+
+/** Takes the place of play while the crescendo waits for the vocal. It wears the same sound wave as the target. */
+export function drawTap(g: G, r: Rect, live: boolean, down: boolean): void {
+  const [x, y] = keycap(g, r, live || down ? C.pink : OFF, down, live ? C.white : C.black);
+  const half = signOf(r);
+  [0.4, 0.8, 0.5, 1, 0.6, 0.9, 0.4].forEach((tall, i) => {
+    const h = Math.max(1, Math.round(half * tall));
+    rect(g, x - 10 + i * 3, y - h, 2, h * 2, live || down ? C.white : C.steel);
+  });
 }
 
 /** A line of news over the crowd, `width` wide at most and standing on `floor`. */

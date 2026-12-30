@@ -11,7 +11,7 @@ Build your own DJ, then play five levels:
 1. **Bedroom DJ:** beatmatch two records
 2. **Promoter:** hand out flyers and dodge the cops
 3. **Visuals:** fire lasers on the beat
-4. **Perfect the Drop:** stretch the build-up, type a vocal, drop the beat
+4. **Perfect the Drop:** stretch the build-up, type a vocal, and time it to drop the beat
 5. **Headline Ibiza:** no goal, just soak it in
 
 ## Getting started

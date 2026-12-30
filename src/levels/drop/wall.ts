@@ -19,19 +19,22 @@ export type Programme =
   /** `said` is how much of the words has been heard, from 0 to 1. */
   | { show: 'words'; words: string; said: number; color: string; spotlight: boolean }
   | { show: 'build'; at: number; build: number }
-  | { show: 'drop'; at: number };
+  | { show: 'drop'; at: number }
+  /** Nothing: the plug was pulled. */
+  | { show: 'flop' };
 
 export function drawWall(g: G, stage: Stage, on: Programme): void {
   const r = wallOf(stage);
   clipped(g, r, () => {
     if (on.show === 'party') gridScreen(g, r, on.beat * 0.5, GLOWS.candy, 0.4);
+    else if (on.show === 'flop') rect(g, r.x, r.y, r.w, r.h, C.night);
     else if (on.show === 'words') {
       if (on.spotlight) spotlight(g, r.x + r.w / 2, stage);
       lyrics(g, r, on.words, on.said, on.color);
     } else if (on.show === 'build') {
       // Boxes close in on the DJ, faster and hotter the nearer it gets.
-      const t = on.at / on.build;
-      const rush = on.at * 0.5 + t * t * on.build * 0.75;
+      const t = Math.min(1, on.at / on.build);
+      const rush = on.at * 0.5 + t * t * on.build * 0.75 + Math.max(0, on.at - on.build) * 1.5;
       tunnel(g, r, -rush, (i) => (mod(i, 2) ? heat(t) : C.night));
     } // A new picture every bar, each one bigger than the last.
     else anyScreen(g, r, Math.floor(on.at / 4), on.at, 1, 0.42);

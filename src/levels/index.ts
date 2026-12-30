@@ -35,7 +35,11 @@ export const LEVELS: LevelDefinition[] = [
   {
     id: 'drop',
     name: 'Perfect the Drop',
-    intro: ['Drag to stretch the\u00a0build-up', 'Type a\u00a0vocal and pick\u00a0a\u00a0voice', 'Hit play and drop\u00a0the\u00a0beat'],
+    intro: [
+      'Drag to stretch the\u00a0build-up',
+      'Type a\u00a0vocal and pick\u00a0a\u00a0voice',
+      'Tap when the line hits your\u00a0vocal to\u00a0drop the\u00a0beat',
+    ],
     winTitle: 'WHAT A DROP!',
     untimed: true,
     encore: 7.5,

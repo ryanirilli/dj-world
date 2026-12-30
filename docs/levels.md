@@ -50,7 +50,9 @@ How many hits it takes and how far off the beat still counts are in `src/levels/
 
 Put a drop together on a timeline: a crescendo of 4 to 32 beats, a vocal of up to 8 beats, and the
 song's beat coming back. Type any line for the vocal and pick one of eight voices to say it, chill, pumped or hyped. Playing
-it to the drop wins; there is no way to lose.
+it starts the crescendo, and a marker swings back and forth over a line in time with the music. As the crescendo peaks, the
+vocal shows up in the middle of the line. Tap while the marker is on it, and the vocal plays and the beat drops. Any other tap,
+or none, and it falls flat: try again as often as you like. The bright heart of the target is a perfect drop.
 
 | | Touch or mouse | Keyboard |
 |---|---|---|
@@ -59,7 +61,9 @@ it to the drop wins; there is no way to lose.
 | Pick a voice | Touch a face | 1 to 8 |
 | Chill, pumped or hyped | Touch the mood | E |
 | Hear the vocal again | Touch it on the timeline | |
-| Play or stop | The play button | Space |
+| Play | The play button | Space |
+| Set off the vocal | Anywhere | Space or Enter |
+| Stop | The red button | |
 
 The voices are made on the player's device by [Kitten TTS 2 Nano](https://huggingface.co/KittenML/kitten-tts-2-nano)
 (Apache 2.0), so nothing typed is sent anywhere. The model and what runs it are about 35 MB, which
@@ -73,7 +77,7 @@ How fast each mood talks is `pace` in `energy.ts`. If the ready-made recordings 
 them has to be measured again.
 
 In `src/levels/drop/`, `Studio.ts` makes the vocal, `mix.ts` and `Playback.ts` put the sound together and play it, and
-`panel.ts`, `wall.ts` and `festival.ts` draw the console, the video wall and the crowd. The numbers are in `rules.ts`.
+`panel.ts`, `swing.ts`, `wall.ts` and `festival.ts` draw the console, the video wall and the crowd. The numbers are in `rules.ts`.
 
 ## 5. Ibiza
 
