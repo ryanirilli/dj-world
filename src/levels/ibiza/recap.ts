@@ -1,6 +1,5 @@
 import { nameInLights } from '../../art/lettering';
 import { Confetti, record } from '../../art/props';
-import { dj } from '../../core/dj';
 import { clamp } from '../../core/math';
 import type { Rect, View } from '../../core/View';
 import { box, C, clipped, dither, type G, rect, text, textWidth, wrap } from '../../ui/pixels';
@@ -27,12 +26,14 @@ export class Recap {
       const i = Math.floor((beat - AT.from) / AT.each);
       const result = this.results[i];
       if (result) drawResult(view, i, result, (beat - AT.from) % AT.each, calm);
-    } else if (beat >= AT.ready && beat < AT.count) drawSign(view, ['BEDROOM TO IBIZA'], CARD, beat);
-    else if (beat >= AT.count && beat < AT.drop) drawSign(view, [String(Math.ceil(AT.drop - beat))], CARD, beat);
+    } else if (beat >= AT.ready && beat < AT.count) drawSign(view, 'BEDROOM TO IBIZA', beat);
+    else if (beat >= AT.count && beat < AT.drop) drawSign(view, String(Math.ceil(AT.drop - beat)), beat);
     else if (beat >= AT.drop && beat < AT.cheers) {
       if (!this.burst) this.confetti.burst(view.w, view.h, calm ? 40 : 170);
       this.burst = true;
-      drawSign(view, ['CONGRATS', dj.name, 'HEADLINER'].filter(Boolean), CARD + 14, beat);
+      // One word, as wide as the screen has room for.
+      const wide = Math.min(view.safe.w - 4, 320);
+      drawSign(view, 'HEADLINER', beat, wide, wide < 300 ? 44 : 60);
     }
     // Falls to the time of the music.
     this.confetti.update(clamp((beat - this.last) * 0.45, 0, 0.1), view.h);
@@ -45,8 +46,7 @@ export class Recap {
 const CARD = 66;
 
 /** An empty card along the bottom of the screen, clear of the faces in the show. `down` is how far it has slid away. */
-function drawCard({ g, h, safe }: View, ch: number, down = 0): Rect {
-  const cw = Math.min(safe.w - 4, 230);
+function drawCard({ g, h, safe }: View, down = 0, cw = Math.min(safe.w - 4, 230), ch = CARD): Rect {
   const x = Math.round(safe.x + (safe.w - cw) / 2);
   const y = Math.round(safe.y + safe.h - ch - 8 + down * (h - safe.y - safe.h + ch + 12));
   rect(g, x + 2, y + 3, cw, ch, dither(g, C.black));
@@ -55,14 +55,13 @@ function drawCard({ g, h, safe }: View, ch: number, down = 0): Rect {
   return { x, y, w: cw, h: ch };
 }
 
-/** Words in lights on a strip of sunset, each as big as its row allows. */
-function drawSign(view: View, rows: string[], ch: number, beat: number): void {
+/** Words in lights on a strip of sunset, as big as they fit. */
+function drawSign(view: View, words: string, beat: number, cw?: number, ch?: number): void {
   const { g } = view;
-  const r = drawCard(view, ch);
+  const r = drawCard(view, 0, cw, ch);
   const band = (r.h - 6) / SUNSET.length;
   SUNSET.forEach((c, i) => rect(g, r.x + 3, Math.round(r.y + 3 + i * band), r.w - 6, Math.ceil(band), c));
-  const tall = (r.h - 8) / rows.length;
-  rows.forEach((words, i) => nameInLights(g, words, r.x + r.w / 2, r.y + 4 + tall * (i + 0.5), r.w - 10, tall, beat, 0));
+  nameInLights(g, words, r.x + r.w / 2, r.y + r.h / 2, r.w - 10, r.h - 8, beat, 0);
 }
 const SUNSET = ['#4a2a80', '#7c3f96', '#a8407c', '#c04a86'];
 
@@ -70,7 +69,7 @@ const SUNSET = ['#4a2a80', '#7c3f96', '#a8407c', '#c04a86'];
 function drawResult(view: View, i: number, { name, value, unit, feat }: Result, at: number, calm: boolean): void {
   const { g } = view;
   const there = calm ? 1 : clamp(Math.min(at, AT.each - at) / SLIDE, 0, 1);
-  const { x, y, w, h } = drawCard(view, CARD, (1 - there) ** 2);
+  const { x, y, w, h } = drawCard(view, (1 - there) ** 2);
   const size = h - 10;
   // The record comes out of the sleeve once the card is there.
   const out = Math.round(clamp(at - SLIDE, 0, 1) * 8);

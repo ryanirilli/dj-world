@@ -5,9 +5,10 @@ import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
 import type { Level, LevelDefinition } from '../levels/Level';
-import { inShort, resultOf } from '../levels/results';
+import { type Result, resultsOf } from '../levels/results';
 import { Menu } from '../ui/Menu';
-import { box, C, dither, heading, paint, rect, text, textWidth, wrap } from '../ui/pixels';
+import { box, C, dither, heading, paint, rect, text, wrap } from '../ui/pixels';
+import { drawResultRow } from '../ui/resultRow';
 import { shareSet } from './share';
 
 const SEGMENTS = 20;
@@ -28,9 +29,9 @@ const WIN_DELAY = 2.2;
 const LOSE_DELAY = 1.4;
 
 interface Line {
-  text: string;
-  /** Something to go with it, at the other end of the line. The colour is for this, then. */
-  value?: string;
+  text?: string;
+  /** A level and how it went, in place of the text. */
+  result?: Result;
   color?: string;
   /** Extra space above. */
   gap?: number;
@@ -132,7 +133,7 @@ export class PlayScene implements Scene {
   private finale(): Menu {
     const { save, audio } = this.game;
     audio.fx.cheer();
-    const results = LEVELS.map((l) => resultOf(l, save));
+    const results = resultsOf(LEVELS, save);
     const share = { label: 'SHARE MY SET', action: () => void send().then((copied) => copied && (share.label = 'LINK COPIED!')), primary: true };
     const send = shareSet(results);
     return new Menu([
@@ -161,11 +162,7 @@ export class PlayScene implements Scene {
 
   /** Every level and its best, one to a line. */
   private summary(): Line[] {
-    return LEVELS.map((l, i) => {
-      const result = resultOf(l, this.game.save);
-      const done = !!l.finale || !!result.value;
-      return { text: result.name, value: inShort(result, !!l.finale), color: done ? C.gold : C.grey, gap: i ? 0 : 2 };
-    });
+    return resultsOf(LEVELS, this.game.save).map((result, i) => ({ result, gap: i ? 0 : 2 }));
   }
 
   /** What the win screen says: how it went, and the best it ever went. */
@@ -351,12 +348,8 @@ export class PlayScene implements Scene {
     let ly = y + 34;
     for (const l of lines) {
       ly += l.gap ?? 0;
-      if (l.value) {
-        // On a very small screen a long name loses its last word.
-        const room = cw - 23 - textWidth(l.value, { font: 'small' });
-        text(g, wrap(l.text, room, { font: 'small' })[0]!, x + 9, ly, C.white, { font: 'small', align: 'left' });
-        text(g, l.value, x + cw - 8, ly, l.color ?? C.white, { font: 'small', align: 'right' });
-      } else text(g, l.text, x + cw / 2, ly, l.color ?? C.white);
+      if (l.result) drawResultRow(g, l.result, x + 9, x + cw - 8, ly);
+      else text(g, l.text ?? '', x + cw / 2, ly, l.color ?? C.white);
       ly += 12;
     }
     this.overlay!.draw(view, x + cw / 2, y + ch - 9 - buttons, cw - 16);

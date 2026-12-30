@@ -6,7 +6,7 @@ import { approach, clamp } from '../../core/math';
 import type { View } from '../../core/View';
 import { C, dither, type G, rect } from '../../ui/pixels';
 import type { Level, LevelDefinition } from '../Level';
-import { type Result, resultOf } from '../results';
+import { type Result, resultsOf } from '../results';
 import { lightAt } from './evening';
 import { MARGIN } from './layers';
 import { Recap } from './recap';
@@ -45,8 +45,7 @@ class Layer {
 }
 
 export async function loadIbiza(game: Game, career: readonly LevelDefinition[]): Promise<Level> {
-  const results = career.filter((l) => !l.finale).map((l) => resultOf(l, game.save));
-  return new IbizaLevel(game, await game.audio.track(LOVE_HURTS), results);
+  return new IbizaLevel(game, await game.audio.track(LOVE_HURTS), resultsOf(career, game.save));
 }
 
 /**

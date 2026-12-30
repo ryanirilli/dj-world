@@ -5,7 +5,7 @@ import type { Scene } from '../src/core/Scene';
 import { LEVELS } from '../src/levels';
 import { RULES } from '../src/levels/ibiza/rules';
 import type { Level } from '../src/levels/Level';
-import { inShort, resultOf } from '../src/levels/results';
+import { resultsOf } from '../src/levels/results';
 import { PlayScene } from '../src/scenes/PlayScene';
 import { TitleScene } from '../src/scenes/TitleScene';
 import { openBrowser } from './support/browser';
@@ -13,16 +13,16 @@ import { openBrowser } from './support/browser';
 const { recap } = RULES;
 
 describe('the results of a career', () => {
-  const list = (save: Save) => LEVELS.map((l) => inShort(resultOf(l, save), !!l.finale));
+  const list = (save: Save) => resultsOf(LEVELS, save).map((r) => r.value ?? r.done);
 
   it('are the best times and the best rating', () => {
     const save = new Save(null);
-    expect(list(save)).toEqual(['NOT YET', 'NOT YET', 'NOT YET', 'NOT YET', 'HEADLINED']);
+    expect(list(save)).toEqual([false, false, false, false, true]);
     save.win('bedroom', 24.31);
     save.win('promoter', 41.68);
     save.win('visuals-2', 14);
     save.rate('drop', 3);
-    expect(list(save)).toEqual(['24.3 SEC', '41.7 SEC', '14.0 SEC', 'LOW KEY FIRE', 'HEADLINED']);
+    expect(list(save)).toEqual(['24.3', '41.7', '14.0', 'LOW KEY FIRE', true]);
   });
 
   it('all come by before the drop', () => {

@@ -2,8 +2,9 @@ import { nameInLights } from '../art/lettering';
 import { drawDJ } from '../art/people';
 import { GLOWS, rayScreen } from '../art/screens';
 import { dj } from '../core/dj';
-import { inShort, type Result } from '../levels/results';
+import type { Result } from '../levels/results';
 import { box, C, type G, rect, text } from '../ui/pixels';
+import { drawResultRow } from '../ui/resultRow';
 
 const SITE = 'djworld.xyz';
 const LINK = `https://${SITE}`;
@@ -70,10 +71,8 @@ function drawPoster(g: G, results: Result[]): void {
   box(g, 4, desk - 4, w - 8, results.length * 14 + 10, '#2a2658', C.white);
   results.forEach((result, i) => {
     const y = desk + 9 + i * 14;
-    const last = i === results.length - 1;
     if (i % 2 === 0) rect(g, 6, y - 7, w - 12, 14, '#332e6a');
-    text(g, result.name, 12, y, C.white, { font: 'small', align: 'left' });
-    text(g, inShort(result, last), w - 11, y, result.value || last ? C.gold : C.grey, { font: 'small', align: 'right' });
+    drawResultRow(g, result, 12, w - 11, y);
   });
   text(g, SITE.toUpperCase(), cx, h - 7, GLOWS.fire[2]!, {});
 }

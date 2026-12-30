@@ -62,7 +62,7 @@ export const LEVELS: LevelDefinition[] = [
     untimed: true,
     free: true,
     finale: true,
-    winTitle: 'CONGRATS HEADLINER',
+    winTitle: 'HEADLINER',
     encore: 0,
     load: loadIbiza,
   },
