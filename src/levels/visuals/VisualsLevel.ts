@@ -221,13 +221,13 @@ class VisualsLevel implements Level {
       calm: reducedMotion.matches,
       light: { shade: '#140f3c', dark: [0.3, 0.62], rim: color ?? '#b04a9c' },
     });
-    // The next one goes on top.
+    this.confetti.draw(g);
+    // Nothing gets in front of what there is to tap. The next one goes on top.
     for (const t of [...this.targets.live].reverse()) {
       const since = this.beat - t.beat;
       drawTarget(g, ...this.spotOf(t), this.field.r, clamp(1 + since / RULES.lead, 0, 1), since, isOn(t, this.beat));
     }
     for (const s of this.sparks) drawSpark(g, s);
-    this.confetti.draw(g);
   }
 
   /** The video wall: an eye that opens wide on every beat and takes the colours of the last laser. */

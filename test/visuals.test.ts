@@ -65,6 +65,17 @@ describe('Targets', () => {
     expect(targets.tap(FIRST, on)).toBe(true);
   });
 
+  it('does not hold a tap that came too late against the next target', () => {
+    const targets = new Targets(FIRST);
+    targets.hits = 5;
+    targets.update(FIRST - 1, ROOM);
+    targets.update(FIRST + 0.7, ROOM);
+    expect(targets.hits).toBe(4);
+    expect(targets.tap(FIRST + 0.7, off)).toBe(false);
+    expect(targets.hits).toBe(4);
+    expect(targets.live).toHaveLength(1);
+  });
+
   it('is won by 16 hits, and then stops', () => {
     const targets = new Targets(FIRST);
     play(targets, 0, () => targets.won);
@@ -84,7 +95,7 @@ describe('Targets', () => {
     expect(targets.hits).toBeLessThan(4);
   });
 
-  it('keeps each target apart from the last', () => {
+  it('keeps each target clear of the last, but within reach', () => {
     const targets = new Targets(FIRST);
     const seen = new Set<Targets['live'][number]>();
     play(targets, 0, () => {
@@ -95,7 +106,9 @@ describe('Targets', () => {
     for (const [i, b] of all.slice(1).entries()) {
       const a = all[i]!;
       expect(b.beat - a.beat).toBe(RULES.gap);
-      expect(Math.hypot((b.x - a.x) * ROOM.w, (b.y - a.y) * ROOM.h)).toBeGreaterThanOrEqual(RULES.apart);
+      const far = Math.hypot((b.x - a.x) * ROOM.w, (b.y - a.y) * ROOM.h);
+      expect(far).toBeGreaterThan(RULES.apart.least - 0.5);
+      expect(far).toBeLessThan(RULES.apart.most + 0.5);
     }
   });
 });
