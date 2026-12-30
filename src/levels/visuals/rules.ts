@@ -1,4 +1,5 @@
 import { clamp } from '../../core/math';
+import { type Bars, rateHigh } from '../ratings';
 
 /** Every number that decides how the level feels. Times are in beats. */
 export const RULES = {
@@ -6,6 +7,8 @@ export const RULES = {
   seconds: 30,
   /** Targets it takes to win. One that gets away takes a hit with it. */
   hits: 16,
+  /** How much of the show has to be on the beat to be mid, low key fire and dope af. */
+  bars: [0.25, 0.5, 0.75] as Bars,
   /** How far from its beat a hit is still on it. A target is gone after that. */
   early: 0.33,
   late: 0.3,
@@ -43,6 +46,9 @@ export type Tap = 'on beat' | 'hit' | 'miss' | 'echo';
 /** The targets and the count of hits, without any drawing or sound. */
 export class Targets {
   hits = 0;
+  /** Targets that are done with, hit or not, and how many of them were hit on the beat. */
+  done = 0;
+  onBeat = 0;
   /** What there is to tap now, the next one first. */
   live: Target[] = [];
   private last: Target | null = null;
@@ -76,7 +82,9 @@ export class Targets {
     this.retire(hit, at);
     this.hits++;
     if (this.won) this.live = [];
-    return isOn(hit, at) ? 'on beat' : 'hit';
+    if (!isOn(hit, at)) return 'hit';
+    this.onBeat++;
+    return 'on beat';
   }
 
   /** A target got away. */
@@ -86,6 +94,7 @@ export class Targets {
   }
 
   private retire(target: Target, at: number): void {
+    this.done++;
     this.live = this.live.filter((t) => t !== target);
     this.past = [...this.past.slice(-3), { target, at }];
   }
@@ -109,6 +118,10 @@ export class Targets {
 
   get won(): boolean {
     return this.hits >= RULES.hits;
+  }
+
+  get rating(): number {
+    return rateHigh(this.onBeat / this.done, RULES.bars);
   }
 
   /** From 0 to 1. */

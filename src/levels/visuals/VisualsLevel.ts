@@ -86,6 +86,14 @@ class VisualsLevel implements Level {
     return this.left > 0 || this.won ? null : { title: "TIME'S UP!", detail: `${this.targets.hits} OF ${RULES.hits} HITS` };
   }
 
+  get rating(): number {
+    return this.targets.rating;
+  }
+
+  get why(): string {
+    return `${this.targets.onBeat} OF ${this.targets.done} ON BEAT`;
+  }
+
   get progress(): number {
     return this.targets.progress;
   }

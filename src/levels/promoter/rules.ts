@@ -1,10 +1,16 @@
 import { clamp } from '../../core/math';
+import { type Bars, PASS, rateLow } from '../ratings';
 
 /** Every number that decides how the level feels. Distances are in game pixels, times in seconds. */
 export const RULES = {
   flyers: 20,
   seconds: 60,
   strikes: 3,
+  /**
+   * Seconds a win may take to be mid, low key fire and dope af. Every strike costs a step on top. Someone who never
+   * puts a foot wrong takes 32 to 40, depending on who walks by.
+   */
+  bars: [53, 47, 41] as Bars,
   lanes: 3,
   /** How long one step up or down a lane takes. */
   hop: 0.13,
@@ -76,6 +82,10 @@ export class Street {
 
   get won(): boolean {
     return this.given >= RULES.flyers;
+  }
+
+  get rating(): number {
+    return Math.max(PASS, rateLow(this.time, RULES.bars) - this.strikes);
   }
 
   get busted(): boolean {

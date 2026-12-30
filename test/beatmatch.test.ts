@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DeckTimeline, wrapBeat } from '../src/audio/DeckTimeline';
 import { changeBpm, RULES, slideBeats, snap, SyncJudge } from '../src/levels/beatmatch/rules';
+import { PASS, rateLow, RATINGS } from '../src/levels/ratings';
 
 describe('DeckTimeline', () => {
   it('keeps its place when the tempo changes', () => {
@@ -109,5 +110,17 @@ describe('a whole game', () => {
     }
     expect(j.won).toBe(true);
     expect(t).toBeLessThan(30);
+  });
+});
+
+describe('the rating', () => {
+  it('has a place for every kind of win, and the hold alone leaves time for the best', () => {
+    expect([80, 45, 30, 20].map((s) => RATINGS[rateLow(s, RULES.bars)])).toEqual(RATINGS.slice(PASS));
+    expect(RULES.bars.at(-1)).toBeGreaterThan(RULES.holdSeconds * 2);
+  });
+  it('is for the time to the win, and not after it', () => {
+    const j = new SyncJudge();
+    for (let i = 0; i < 40; i++) j.update(0.5, 0, 0, true);
+    expect(j.time).toBeCloseTo(RULES.holdSeconds);
   });
 });

@@ -1,4 +1,5 @@
 import { mod } from '../../core/math';
+import { PERFECT } from '../ratings';
 
 /** Every number that decides how the level feels. Lengths are in beats. */
 export const RULES = {
@@ -71,11 +72,6 @@ export function markerAt(beat: number, build: number): number {
 
 /** Whether there is something to aim at yet. */
 export const isOpen = (beat: number, build: number): boolean => beat >= build - RULES.opens;
-
-/** What the crowd makes of a drop, from a miss to the very heart of the target. */
-export const RATINGS = ['chopped', 'kinda alright', 'mid', 'low key fire', 'dope af'] as const;
-export const MISS = 0;
-export const PERFECT = RATINGS.length - 1;
 
 /** The target takes in every rating but a miss. Only the best one is in its heart. */
 export const TARGET = RULES.reach[0]!;

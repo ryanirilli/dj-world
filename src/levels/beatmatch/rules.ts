@@ -1,6 +1,7 @@
 import { wrapBeat } from '../../audio/DeckTimeline';
 import { clamp } from '../../core/math';
 import type { DeckId } from '../../ui/DeckControl';
+import type { Bars } from '../ratings';
 
 /** Every number that decides how the level feels. */
 export const RULES = {
@@ -19,6 +20,8 @@ export const RULES = {
   /** Once in sync, the beats may drift this far before it breaks. */
   phaseRelease: 0.1,
   holdSeconds: 10,
+  /** Seconds a win may take to be mid, low key fire and dope af. The hold alone is ten of them. */
+  bars: [50, 35, 25] as Bars,
   /** Crossfader travel where both records can be heard. */
   blend: [0.25, 0.75] as [number, number],
 };
@@ -41,6 +44,8 @@ export function snap(ahead: number, move: number): number {
 /** Watches the mix and keeps the clock on how long it has been in sync. */
 export class SyncJudge {
   held = 0;
+  /** Seconds it took so far, to the win. */
+  time = 0;
   synced = false;
   won = false;
   /** How good the mix sounds, 0 to 1. This is what the crowd reacts to. */
@@ -49,6 +54,7 @@ export class SyncJudge {
   /** `gap` is how many BPM apart the decks are, and `phase` how many beats apart. */
   update(dt: number, gap: number, phase: number, blended: boolean): void {
     if (this.won) return;
+    this.time += dt;
     const bpmOk = Math.abs(gap) <= RULES.bpmTolerance;
     const phaseOk = Math.abs(phase) <= (this.synced ? RULES.phaseRelease : RULES.phaseTolerance);
     this.synced = blended && bpmOk && phaseOk;

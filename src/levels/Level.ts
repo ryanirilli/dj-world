@@ -11,10 +11,10 @@ export interface Level {
   readonly won: boolean;
   /** Set once when the level is lost, with what to say about it. Leave it out if a level can't be. */
   readonly lost?: { title: string; detail: string } | null;
-  /** What the win screen says in place of the time, for a level that isn't a race. */
-  readonly result?: string;
-  /** How good the win was, as a place in the `ratings` of the definition. It takes the place of the time. */
+  /** How good the win was, as a place in `RATINGS`: the headline of the win screen. The finale has none. */
   readonly rating?: number;
+  /** What earned that rating, in a few words. */
+  readonly why?: string;
   /** Fills the goal meter, from 0 to 1. Leave it out in a level without one. */
   readonly progress?: number;
   /** True when the player has seen enough, so the win screen needn't wait. */
@@ -38,14 +38,10 @@ export interface LevelDefinition {
   name: string;
   /** What to do, one step per entry, shown before the music starts. The last one stands out. */
   intro?: string[];
-  /** The headline on the win screen. */
+  /** The headline on the win screen of a level without a rating. */
   winTitle?: string;
-  /** Not a race: no best time is shown. */
-  untimed?: boolean;
-  /** What the result was for, when the career is summed up at the end: the words after the number. */
+  /** What the rating was for, when the career is summed up at the end. */
   feat?: string;
-  /** What a win can be called, from worst to best, in a level that rates it. */
-  ratings?: readonly string[];
   /** Nothing to fill up on the way to the goal, so there is no meter and the picture fills the screen. */
   free?: boolean;
   /** How many lamps the goal meter has, for a level that counts to its goal. */

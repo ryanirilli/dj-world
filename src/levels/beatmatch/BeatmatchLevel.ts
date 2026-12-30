@@ -16,6 +16,7 @@ import { DeckControl, type DeckId, type Mode } from '../../ui/DeckControl';
 import { box, C, rect, text } from '../../ui/pixels';
 import { drawWave } from '../../ui/waveform';
 import type { Level } from '../Level';
+import { rateLow } from '../ratings';
 import { drawBeams, drawBulbs, drawFloor, drawRoom, drawSpeaker, SPEAKER_WIDTH } from './room';
 import { changeBpm, RULES, slideBeats, snap, SyncJudge } from './rules';
 
@@ -76,6 +77,14 @@ class BeatmatchLevel implements Level {
 
   get won(): boolean {
     return this.judge.won;
+  }
+
+  get rating(): number {
+    return rateLow(this.judge.time, RULES.bars);
+  }
+
+  get why(): string {
+    return `BLENDED IN ${Math.round(this.judge.time)} SEC`;
   }
 
   get progress(): number {

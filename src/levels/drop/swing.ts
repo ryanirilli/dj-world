@@ -3,9 +3,10 @@ import { blend } from '../../art/raster';
 import { noise, pulse } from '../../core/math';
 import type { Rect } from '../../core/View';
 import { box, C, clipped, dither, type G, rect, text, textWidth, wrap } from '../../ui/pixels';
+import { inWords, MISS, PERFECT } from '../ratings';
 import type { Vocal } from './line';
 import { drawWave, FRAME, GLASS } from './panel';
-import { HEART, MISS, PERFECT, RATINGS, TARGET } from './rules';
+import { HEART, TARGET } from './rules';
 
 /** The line the marker swings over, in the place of the timeline while there is something to tap for. */
 
@@ -78,7 +79,7 @@ function drawMarker(g: G, r: Rect, x: number, { landed, since }: Swing): void {
 export function drawRating(g: G, r: Rect, rating: number, at: number, calm: boolean): void {
   box(g, r.x - 3, r.y - 3, r.w + 6, r.h + 6, FRAME, C.black);
   box(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, GLASS, C.black);
-  const words = RATINGS[rating]!.toUpperCase();
+  const words = inWords(rating);
   const most = r.w * 0.8;
   const set = (size: number) => {
     const lines = wrap(words, most, { size });

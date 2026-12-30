@@ -13,16 +13,16 @@ import { openBrowser } from './support/browser';
 const { recap } = RULES;
 
 describe('the results of a career', () => {
-  const list = (save: Save) => resultsOf(LEVELS, save).map((r) => r.value ?? r.done);
+  const list = (save: Save) => resultsOf(LEVELS, save).map((r) => r.rating ?? r.done);
 
-  it('are the best times and the best rating', () => {
+  it('are the best ratings, and a plain pass for a win from before there were any', () => {
     const save = new Save(null);
     expect(list(save)).toEqual([false, false, false, false, true]);
     save.win('bedroom', 24.31);
-    save.win('promoter', 41.68);
-    save.win('visuals-2', 14);
+    save.rate('promoter', 4);
+    save.rate('visuals-2', 2);
     save.rate('drop', 3);
-    expect(list(save)).toEqual(['24.3', '41.7', '14.0', 'LOW KEY FIRE', true]);
+    expect(list(save)).toEqual(['KINDA ALRIGHT', 'DOPE AF', 'MID', 'LOW KEY FIRE', true]);
   });
 
   it('all come by before the drop', () => {

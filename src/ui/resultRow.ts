@@ -14,12 +14,12 @@ const CHECK = pixels`
 const small = { font: 'small' } as const;
 
 /** One line of the career, from `left` to `right`: the level, and its best or a checkmark. */
-export function drawResultRow(g: G, { name, value, unit, done }: Result, left: number, right: number, y: number): void {
-  const check = done && !value;
-  const said = value ? `${value}${unit && ' SEC'}` : 'NOT YET';
-  // On a very small screen a long name loses its last word.
+export function drawResultRow(g: G, { name, rating, done }: Result, left: number, right: number, y: number): void {
+  const check = done && !rating;
+  const said = rating ?? 'NOT YET';
+  // On a very small screen only the end of a long name fits, which says the most.
   const room = right - left - 6 - (check ? CHECK[0]!.length : textWidth(said, small));
-  text(g, wrap(name, room, small)[0]!, left, y, C.white, { ...small, align: 'left' });
+  text(g, wrap(name, room, small).at(-1)!, left, y, C.white, { ...small, align: 'left' });
   if (check) paint(g, CHECK, right - CHECK[0]!.length - 1, y - 4, { G: C.green });
   else text(g, said, right, y, done ? C.gold : C.grey, { ...small, align: 'right' });
 }

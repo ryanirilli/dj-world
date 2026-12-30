@@ -5,6 +5,7 @@ import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
 import type { Level, LevelDefinition } from '../levels/Level';
+import { inWords, MISS } from '../levels/ratings';
 import { type Result, resultsOf } from '../levels/results';
 import { Menu } from '../ui/Menu';
 import { box, C, dither, heading, paint, rect, text, wrap } from '../ui/pixels';
@@ -123,9 +124,12 @@ export class PlayScene implements Scene {
     this.drawHud(hud);
     if (this.waiting) this.drawCard(this.def.name.toUpperCase(), this.introLines());
     else if (this.paused) this.drawCard('PAUSED', []);
-    else if (this.overlay && this.level.lost) this.drawCard(this.level.lost.title, [{ text: this.level.lost.detail }]);
-    else if (this.overlay) {
-      this.drawCard(this.rated(this.level.rating) ?? this.def.winTitle ?? 'NICE!', this.outcome(this.level));
+    else if (this.overlay && this.level.lost) {
+      const { title, detail } = this.level.lost;
+      this.drawCard(inWords(MISS), [{ text: title, color: C.red }, { text: detail }]);
+    } else if (this.overlay) {
+      const { rating } = this.level;
+      this.drawCard(rating === undefined ? this.def.winTitle ?? 'NICE!' : inWords(rating), this.outcome(this.level));
     }
   }
 
@@ -152,12 +156,8 @@ export class PlayScene implements Scene {
   /** Keeps the win, and says whether it is the best one yet. */
   private record({ rating }: Level): boolean {
     const { save } = this.game;
-    const faster = save.win(this.def.id, this.elapsed);
-    return rating === undefined ? faster : save.rate(this.def.id, rating);
-  }
-
-  private rated(rating: number | undefined): string | undefined {
-    return rating === undefined ? undefined : this.def.ratings?.[rating]?.toUpperCase();
+    save.win(this.def.id, this.elapsed);
+    return rating !== undefined && save.rate(this.def.id, rating);
   }
 
   /** Every level and its best, one to a line. */
@@ -165,17 +165,14 @@ export class PlayScene implements Scene {
     return resultsOf(LEVELS, this.game.save).map((result, i) => ({ result, gap: i ? 0 : 2 }));
   }
 
-  /** What the win screen says: how it went, and the best it ever went. */
-  private outcome({ result, rating }: Level): Line[] {
-    if (result) return [{ text: result }];
-    const { save } = this.game;
+  /** What the win screen says under the rating: what earned it, and the best one yet if that was better. */
+  private outcome({ rating, why }: Level): Line[] {
     if (this.def.finale) return this.summary();
-    const { id } = this.def;
-    const news = { text: 'NEW BEST!', color: C.gold };
-    if (rating === undefined) return [{ text: `TIME ${this.elapsed.toFixed(1)}` }, this.newBest ? news : { text: `BEST ${save.best(id)?.toFixed(1)}` }];
-    // The rating itself is the headline.
-    const best = save.rating(id);
-    return this.newBest ? [news] : best === rating ? [] : [{ text: `BEST: ${this.rated(best)}` }];
+    const best = this.game.save.rating(this.def.id);
+    const lines: Line[] = why ? [{ text: why }] : [];
+    if (this.newBest) lines.push({ text: 'NEW BEST!', color: C.gold });
+    else if (best !== undefined && best !== rating) lines.push({ text: `BEST: ${inWords(best)}` });
+    return lines;
   }
 
   pointerDown(p: Pointer): void {

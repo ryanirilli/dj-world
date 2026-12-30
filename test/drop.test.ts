@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { peaks, tidy } from '../src/audio/vocal';
-import { fitBuild, fitVocal, HEART, isOpen, judge, markerAt, MISS, partAt, PERFECT, RATINGS, roll, RULES, TARGET } from '../src/levels/drop/rules';
+import { fitBuild, fitVocal, HEART, isOpen, judge, markerAt, partAt, roll, RULES, TARGET } from '../src/levels/drop/rules';
+import { MISS, PERFECT, RATINGS } from '../src/levels/ratings';
 
 const RATE = 8000;
 /** Silence, then a tone, then silence again. */

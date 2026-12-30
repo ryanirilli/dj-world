@@ -74,6 +74,15 @@ class PromoterLevel implements Level {
     return { title: busted ? 'BUSTED!' : "TIME'S UP!", detail: `${given} OF ${RULES.flyers} FLYERS` };
   }
 
+  get rating(): number {
+    return this.street.rating;
+  }
+
+  get why(): string {
+    const { time, strikes } = this.street;
+    return `${Math.round(time)} SEC, ${strikes || 'NO'} STRIKE${strikes === 1 ? '' : 'S'}`;
+  }
+
   get progress(): number {
     return this.street.given / RULES.flyers;
   }

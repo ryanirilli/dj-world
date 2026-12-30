@@ -3,7 +3,8 @@ import { Game } from '../src/core/Game';
 import type { Scene } from '../src/core/Scene';
 import { LEVELS } from '../src/levels';
 import type { Level } from '../src/levels/Level';
-import { RULES, type Target, type Targets } from '../src/levels/visuals/rules';
+import { PASS, PERFECT } from '../src/levels/ratings';
+import { isOn, RULES, type Target, type Targets } from '../src/levels/visuals/rules';
 import { PlayScene } from '../src/scenes/PlayScene';
 import { TitleScene } from '../src/scenes/TitleScene';
 import { type Browser, openBrowser } from './support/browser';
@@ -44,8 +45,20 @@ describe('visuals', () => {
       tapNext();
     }
     expect(level.won).toBe(true);
+    // Tapped as soon as they show up, so ahead of the beat.
+    expect(level.rating).toBe(PASS);
     browser.run(RULES.seconds);
     expect(level.lost).toBeNull();
+  });
+
+  it('is dope af when it is all on the beat', () => {
+    for (let s = 0; s < RULES.seconds && !level.won; s += 0.05) {
+      browser.run(0.05);
+      const [next] = level.targets.live;
+      if (next && isOn(next, (level as unknown as { beat: number }).beat)) tapNext();
+    }
+    expect(level.won).toBe(true);
+    expect(level.rating).toBe(PERFECT);
   });
 
   it('is lost when the clock runs out, and then taps do nothing', () => {

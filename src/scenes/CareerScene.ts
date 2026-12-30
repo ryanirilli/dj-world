@@ -88,8 +88,7 @@ export class CareerScene implements Scene {
     const r = this.cards[i]!;
     const open = !!def.load;
     const cover = coverOf(i);
-    const { value, unit } = resultOf(def, save);
-    const best = value && unit ? `BEST ${value}` : value;
+    const { rating: best } = resultOf(def, save);
 
     if (open && this.focus === i) box(g, r.x - 2, r.y - 2, r.w + 4, r.h + 4, Math.floor(this.time * 2.5) % 2 ? C.gold : C.white);
     box(g, r.x + 1, r.y + 2, r.w, r.h, '#0c0a20');
@@ -120,7 +119,7 @@ export class CareerScene implements Scene {
     const max = row ? r.w - art - peek - 8 : r.w - 6;
     const name = wrap(def.name.toUpperCase(), max);
     const lines = name.map((s) => ({ s, color: open ? C.white : C.grey, font: 'big' as const }));
-    // The best time or rating appears once there is one. Locked levels just show the lock.
+    // The best rating appears once there is one. Locked levels just show the lock.
     const extra = best ? [{ s: best, color: C.gold, font: 'small' as const }] : [];
     const all = [...lines, ...extra];
     const mid = row ? r.y + r.h / 2 : r.y + art + (r.h - art) * 0.62;

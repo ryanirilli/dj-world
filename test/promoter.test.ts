@@ -147,3 +147,14 @@ describe('Street', () => {
     expect(s.facing).toBe(1);
   });
 });
+
+describe('the rating', () => {
+  const rated = (time: number, strikes: number) => Object.assign(quiet(), { time, strikes }).rating;
+  it('is for speed, and every strike costs a step', () => {
+    expect([58, 50, 44, 36].map((s) => rated(s, 0))).toEqual([1, 2, 3, 4]);
+    expect([0, 1, 2].map((n) => rated(36, n))).toEqual([4, 3, 2]);
+  });
+  it('is never a miss for a win', () => {
+    expect(rated(58, 2)).toBe(1);
+  });
+});

@@ -10,8 +10,6 @@ import { RULES } from './rules';
 const { recap: AT } = RULES;
 /** Beats a card takes to slide in, and out again. */
 const SLIDE = 1;
-/** Beats a number takes to count up. */
-const COUNT = 3;
 
 /** The career, level by level, on top of the show: a card for each on the way up, and cheers on the drop. */
 export class Recap {
@@ -66,7 +64,7 @@ function drawSign(view: View, words: string, beat: number, cw?: number, ch?: num
 const SUNSET = ['#4a2a80', '#7c3f96', '#a8407c', '#c04a86'];
 
 /** A record sleeve and how the level went. It is there from 0 to `each` beats. */
-function drawResult(view: View, i: number, { name, value, unit, feat }: Result, at: number, calm: boolean): void {
+function drawResult(view: View, i: number, { name, rating, feat }: Result, at: number, calm: boolean): void {
   const { g } = view;
   const there = calm ? 1 : clamp(Math.min(at, AT.each - at) / SLIDE, 0, 1);
   const { x, y, w, h } = drawCard(view, (1 - there) ** 2);
@@ -77,23 +75,22 @@ function drawResult(view: View, i: number, { name, value, unit, feat }: Result, 
     () => record(g, x + 5 + size / 2 + out, y + 5 + size / 2, size * 0.46, coverOf(i), calm ? 0 : at * 0.25));
   g.drawImage(sleeve(i, size, size), x + 5, y + 5);
   rect(g, x + 5, y + 5, 1, size, '#fff4dc');
-  drawWords(g, { x: x + size + 14, y: y + 4, w: w - size - 17, h: h - 8 }, name, at, value, unit, feat);
+  drawWords(g, { x: x + size + 14, y: y + 4, w: w - size - 17, h: h - 8 }, name, rating, feat);
 }
 
-function drawWords(g: G, r: Rect, name: string, at: number, value: string | undefined, unit: string, feat: string): void {
+function drawWords(g: G, r: Rect, name: string, rating: string | undefined, feat: string): void {
   const small = { font: 'small', align: 'left' } as const;
   const big = { align: 'left', shadow: '#8c2a64' } as const;
-  // A number counts up. Words are there at once.
-  const shown = !value ? '???' : unit ? (Number(value) * clamp((at - SLIDE) / COUNT, 0, 1)).toFixed(1) : value;
-  const large = wrap(value ?? shown, r.w, { size: 16 });
+  const shown = rating ?? '???';
+  const large = wrap(shown, r.w, { size: 16 });
   const size = large.length <= 2 && large.every((l) => textWidth(l, { size: 16 }) <= r.w) ? 16 : 8;
   const lines = [
     ...wrap(name, r.w, small).map((s) => ({ s, tall: 10, color: C.white, o: small })),
-    ...wrap(shown, r.w, { size }).map((s) => ({ s, tall: size + 2, color: value ? C.gold : C.grey, o: { ...big, size } })),
-    ...wrap(value ? [unit, feat].filter(Boolean).join(' ') : 'STILL TO BEAT', r.w, small).map((s) => ({ s, tall: 9, color: C.pink, o: small })),
+    ...wrap(shown, r.w, { size }).map((s) => ({ s, tall: size + 2, color: rating ? C.gold : C.grey, o: { ...big, size } })),
+    ...wrap(rating ? feat : 'STILL TO BEAT', r.w, small).map((s) => ({ s, tall: 9, color: C.pink, o: small })),
   ];
   // What it was for goes first where there is no room for it.
-  while (lines.at(-1)!.color === C.pink && lines.reduce((sum, l) => sum + l.tall, 0) > r.h) lines.pop();
+  if (lines.reduce((sum, l) => sum + l.tall, 0) > r.h) { while (lines.at(-1)!.color === C.pink) lines.pop(); }
   let y = r.y + (r.h - lines.reduce((sum, l) => sum + l.tall, 0)) / 2;
   for (const { s, tall, color, o } of lines) {
     text(g, s, r.x, Math.round(y + tall / 2), color, o);

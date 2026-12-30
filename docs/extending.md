@@ -6,9 +6,9 @@
 2. Give its entry in `src/levels/index.ts` a `load` function. It is then playable from the career screen.
    An `intro` there gives it a pop-up that says what to do.
 
-The play screen handles loading, the intro, the goal meter, pausing, winning, losing (set `lost`) and saving best times, so a
-level holds only its own rules and picture. Set `free` for a level with nothing to fill up: the meter goes away. A level
-with `ratings` is judged by how good the win was instead of the time. Give it a `feat` for the recap in the finale, and a
+The play screen handles loading, the intro, the goal meter, pausing, winning, losing (set `lost`) and saving best ratings, so a
+level holds only its own rules and picture. Set `free` for a level with nothing to fill up: the meter goes away. Give
+a level a `rating` for how good the win was, with `why` to say what earned it (`src/levels/ratings.ts`). Give it a `feat` for the recap in the finale, and a
 turn there: `recap` in `src/levels/ibiza/rules.ts` has room for four levels. Shared parts to build from:
 
 | For | Look in |

@@ -2,11 +2,15 @@
 
 How each one plays, its controls, and where its numbers live.
 
+The first four are rated, from worst to best: chopped, kinda alright, mid, low key fire and dope af. Chopped is for not making
+it, so it is never kept. The best rating shows in the career and at the end of Ibiza. What each one takes is `bars` in the
+rules of a level (`reach` in the fourth), and the words are in `src/levels/ratings.ts`.
+
 ## 1. Bedroom: beatmatching
 
 Neon Spin Cycle starts on deck A at 130 BPM and Disco Loop on deck B at 120. Bring both decks to the
 same BPM, slide the waveforms until the beats line up, and hold it for ten seconds with both records
-audible. Either deck can be changed. Losing sync restarts the ten seconds.
+audible. Either deck can be changed. Losing sync restarts the ten seconds. The rating is for how fast it is done.
 
 A short intro says what to do before the music starts. After that the level explains itself: color shows which deck is in hand, gold means matched, and
 the crowd and the meter show how it is going.
@@ -25,7 +29,7 @@ All of these numbers are in `src/levels/beatmatch/rules.ts`.
 
 Hand out 20 flyers in a minute. People walk past on three lanes, and anyone who passes close by gets
 a flyer. That includes the cops: three of those and it's over. Crossing a lane without stopping is
-safe.
+safe. The rating is for how fast the flyers go, and every strike takes it down a step.
 
 | | Touch | Mouse or keyboard |
 |---|---|---|
@@ -40,7 +44,7 @@ Blue targets show up all over the stage. Tap one before it goes to fire a laser 
 one that gets away takes a hit with it. A ring runs out from the middle of each target and meets its rim on the beat, and a tap
 right then fires an extra laser. A tap on nothing gets a red X and costs nothing. As the crowd gets going, each hit sets
 off more lasers, targets go sooner, and
-some come in quick pairs. The great eye looks at the last tap.
+some come in quick pairs. The great eye looks at the last tap. The rating is for how much of the show was on the beat.
 
 | | Touch or mouse | Keyboard |
 |---|---|---|
@@ -55,8 +59,7 @@ song's beat coming back. Type any line for the vocal and pick one of eight voice
 it starts the crescendo, and a marker swings back and forth over a line, faster and faster. As the crescendo peaks, the
 vocal shows up in the middle of the line. Tap while the marker is on it, and the vocal plays and the beat drops. Any other tap,
 or none, and it falls flat: try again as often as you like. Every
-tap is rated by how close it was to the middle: chopped for a miss, then kinda alright, mid, low key fire and dope af. The
-best rating is kept.
+tap is rated by how close it was to the middle.
 
 | | Touch or mouse | Keyboard |
 |---|---|---|
