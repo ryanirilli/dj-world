@@ -36,15 +36,16 @@ Its numbers are in `src/levels/promoter/rules.ts`.
 
 ## 3. Visuals
 
-The great eye opens wide on every beat and looks at the last tap. A tap on the beat fires a laser and hypes the crowd, and 16 of them win, in a
-row or not. A tap off the beat gets a red X and costs nothing. Each beat takes one tap, so hammering away gets
-nowhere. As the crowd gets going, each hit sets off more lasers.
+Blue targets show up all over the stage. A ring runs out from the middle of each one and meets its rim on the beat: tap the
+target right then to fire a laser and hype the crowd. Being off the beat or off the target, or letting it go by, gets a red X
+and takes a hit away. The meter is full at 16. As the crowd gets going, each hit sets off more lasers, and near the end
+targets come in quick pairs. The great eye looks at the last tap.
 
 | | Touch or mouse | Keyboard |
 |---|---|---|
-| Fire a laser | Anywhere | Space or Enter |
+| Hit a target | Tap it | Space or Enter |
 
-How many hits it takes and how far off the beat still counts are in `src/levels/visuals/rules.ts`.
+How many hits it takes, how far off the beat still counts and how fast targets come are in `src/levels/visuals/rules.ts`.
 
 ## 4. Perfect the drop
 

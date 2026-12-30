@@ -26,7 +26,7 @@ export const LEVELS: LevelDefinition[] = [
   {
     id: 'visuals',
     name: 'Visuals',
-    intro: ['Tap on the\u00a0beat to\u00a0fire\u00a0lasers', 'Hit 16 beats and\u00a0make\u00a0the crowd go\u00a0wild'],
+    intro: ['Tap the blue\u00a0targets on\u00a0the\u00a0beat', 'A\u00a0miss sets you\u00a0back', 'Hit 16 and\u00a0make\u00a0the crowd go\u00a0wild'],
     segments: RULES.hits,
     winTitle: 'WHAT A SHOW!',
     untimed: true,

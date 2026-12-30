@@ -14,10 +14,11 @@ import { dj } from '../../core/dj';
 import type { Game } from '../../core/Game';
 import { approach, clamp, noise, offTheFloor } from '../../core/math';
 import type { Pointer } from '../../core/Scene';
-import { type Rect } from '../../core/View';
+import type { Rect } from '../../core/View';
 import { box, C, clipped, disc, dither, type G, rect } from '../../ui/pixels';
 import type { Level } from '../Level';
-import { Taps } from './rules';
+import { isOn, RULES, type Target, Targets } from './rules';
+import { drawTarget } from './target';
 
 export async function loadVisuals(game: Game): Promise<Level> {
   return new VisualsLevel(game, await game.audio.track(NEON_SPIN_CYCLE));
@@ -25,8 +26,10 @@ export async function loadVisuals(game: Game): Promise<Level> {
 
 /** The song starts here in the level, where the kick is easy to follow. */
 const START = 64;
+/** Beats to look around before the first target is due. */
+const READY = 4;
 
-/** A tap, shown for a moment where it landed: a spark on the beat, a red X off it. */
+/** How a target went, shown for a moment: a spark for a hit, a red X for a miss. */
 interface Spark {
   x: number;
   y: number;
@@ -36,17 +39,22 @@ interface Spark {
 }
 const SPARK = 0.3;
 const MISS = 0.45;
+/** A finger may land this far from the middle of a target, in radiuses. */
+const REACH = 1.35;
 
 /**
- * Level 3. A tap on the beat fires lasers and hypes the crowd, and enough of them win. The eye on the
- * wall opens wide on every beat to show when. A tap off the beat gets a red X and costs nothing.
+ * Level 3. Blue targets show up all over the stage, each with a ring that runs out to its rim on the beat. A tap
+ * on the target right then fires lasers and hypes the crowd, and enough of them win. Any other tap, or none,
+ * gets a red X and takes a hit away. The eye on the wall opens on every beat, and looks at the last tap.
  */
 class VisualsLevel implements Level {
   private music: Deck;
-  private taps = new Taps();
+  private targets = new Targets(START + READY);
+  /** Where targets can be, by their middles, and how big they are. */
+  private field = { x: 0, y: 0, w: 1, h: 1, r: 1 };
   /** Where the eye looks, from -1 to 1 each way, and where it is turning to: the last tap. */
   private gaze = { x: 0, y: 0 };
-  private target = { x: 0, y: 0 };
+  private aim = { x: 0, y: 0 };
   private eye = { x: 0, y: 0 };
   private shots: Shot[] = [];
   private sparks: Spark[] = [];
@@ -69,7 +77,7 @@ class VisualsLevel implements Level {
   }
 
   get won(): boolean {
-    return this.taps.won;
+    return this.targets.won;
   }
 
   get result(): string {
@@ -77,7 +85,7 @@ class VisualsLevel implements Level {
   }
 
   get progress(): number {
-    return this.taps.progress;
+    return this.targets.progress;
   }
 
   update(dt: number): void {
@@ -87,8 +95,10 @@ class VisualsLevel implements Level {
     this.shots = this.shots.filter((s) => s.age < SHOT);
     this.sparks = this.sparks.filter((s) => s.age < (s.color ? SPARK : MISS));
     this.confetti.update(dt, view.h);
-    this.gaze.x = approach(this.gaze.x, this.target.x, 18, dt);
-    this.gaze.y = approach(this.gaze.y, this.target.y, 18, dt);
+    const { w, h, r } = this.field;
+    for (const t of this.targets.update(this.beat, { w: w / r, h: h / r })) this.missed(...this.spotOf(t));
+    this.gaze.x = approach(this.gaze.x, this.aim.x, 18, dt);
+    this.gaze.y = approach(this.gaze.y, this.aim.y, 18, dt);
     this.energy = approach(this.energy, 0.08 + this.progress * 0.92, 5, dt);
     const beat = Math.floor(this.beat * 2);
     if (this.won && beat !== this.finale) {
@@ -106,12 +116,12 @@ class VisualsLevel implements Level {
     if (this.won) return;
     const { audio, view, reducedMotion } = this.game;
     this.lookAt(x, y);
-    if (!this.taps.tap(this.music.beatAt(audio.heardTime()))) {
-      audio.fx.miss();
-      this.sparks.push({ x, y, color: null, age: 0 });
-      return;
-    }
-    const { step, hits: n } = this.taps;
+    const touches = (t: Target) => {
+      const [tx, ty] = this.spotOf(t);
+      return Math.hypot(x - tx, y - ty) <= this.field.r * REACH;
+    };
+    if (!this.targets.tap(this.music.beatAt(audio.heardTime()), touches)) return this.missed(x, y);
+    const { step, hits: n } = this.targets;
     // The more hyped the crowd, the more lasers a tap sets off.
     for (let i = 0; i <= step; i++) this.shoot((n + i) % LASERS.length, n);
     const laser = n % LASERS.length;
@@ -128,12 +138,23 @@ class VisualsLevel implements Level {
     }
   }
 
+  private missed(x: number, y: number): void {
+    this.game.audio.fx.miss();
+    this.sparks.push({ x, y, color: null, age: 0 });
+  }
+
+  /** Where a target is on the screen. */
+  private spotOf({ x, y }: Target): [number, number] {
+    const { field } = this;
+    return [Math.round(field.x + x * field.w), Math.round(field.y + y * field.h)];
+  }
+
   /**
    * Turns the eye to a tap. A tap close to the pupil only turns it a little. Each way is worked out
    * alone, so a tap low on a tall screen still looks clearly left or right.
    */
   private lookAt(x: number, y: number): void {
-    this.target = { x: clamp((x - this.eye.x) / 60, -1, 1), y: clamp((y - this.eye.y) / 60, -1, 1) };
+    this.aim = { x: clamp((x - this.eye.x) / 60, -1, 1), y: clamp((y - this.eye.y) / 60, -1, 1) };
   }
 
   pointerDown(p: Pointer): void {
@@ -142,8 +163,9 @@ class VisualsLevel implements Level {
 
   keyDown(key: string, repeat: boolean): void {
     if (repeat || (key !== ' ' && key !== 'Enter')) return;
-    const { w, h } = this.game.view;
-    this.tap(w * (0.25 + 0.5 * Math.random()), h * (0.3 + 0.3 * Math.random()));
+    // Keys take care of the when, not the where.
+    const [next] = this.targets.live;
+    if (next) this.tap(...this.spotOf(next));
   }
 
   dispose(): void {
@@ -153,8 +175,13 @@ class VisualsLevel implements Level {
   // ---- Picture ----
 
   private layout(hud: Rect): { stage: Stage; floor: number; crowd: number } {
-    const { w, h } = this.game.view;
+    const { view } = this.game;
+    const { w, h, safe } = view;
     const top = hud.y + hud.h;
+    const r = Math.max(15, view.css(34));
+    // On a wide screen they stay near the stage, within reach of the mouse.
+    const width = Math.min(safe.w, 340) - r * 2 - 8;
+    this.field = { x: safe.x + (safe.w - width) / 2, y: top + r + 8, w: width, h: safe.y + safe.h - top - r * 2 - 16, r };
     const crowd = Math.round(clamp((h - top) * 0.34, 30, 170));
     return { stage: { area: { x: 0, y: top, w, h: h - top }, booth: h - crowd + 6, truss: top + 6 }, floor: h, crowd };
   }
@@ -176,7 +203,7 @@ class VisualsLevel implements Level {
     this.drawScreen(g, r, eyeY, room, sign);
     for (const s of this.shots) lasersBehind(g, stage, s);
     const pose = this.won ? 'win' : playing(this.beat);
-    drawHero(g, cx, heroY, pose, this.taps.step > 0 ? 'happy' : 'calm');
+    drawHero(g, cx, heroY, pose, this.targets.step > 0 ? 'happy' : 'calm');
     drawBooth(g, cx, stage.booth, { a: this.beat, b: this.beat, level: 0.5 + this.energy / 2 });
     drawHeroArms(g, cx, heroY, pose);
     const last = this.shots[this.shots.length - 1];
@@ -194,11 +221,16 @@ class VisualsLevel implements Level {
       calm: reducedMotion.matches,
       light: { shade: '#140f3c', dark: [0.3, 0.62], rim: color ?? '#b04a9c' },
     });
+    // The next one goes on top.
+    for (const t of [...this.targets.live].reverse()) {
+      const since = this.beat - t.beat;
+      drawTarget(g, ...this.spotOf(t), this.field.r, clamp(1 + since / RULES.lead, 0, 1), since, isOn(t, this.beat));
+    }
     for (const s of this.sparks) drawSpark(g, s);
     this.confetti.draw(g);
   }
 
-  /** The video wall: an eye that opens wide on every beat, the one to tap to, and takes the colours of the last laser. */
+  /** The video wall: an eye that opens wide on every beat and takes the colours of the last laser. */
   private drawScreen(g: G, r: Rect, eyeY: number, room: number, sign: number): void {
     const last = this.shots[this.shots.length - 1];
     const glow = last ? [GLOWS.acid, GLOWS.candy, GLOWS.ice, GLOWS.heat][last.laser]! : [GLOWS.fire, GLOWS.candy][Math.floor(this.beat / 16) & 1]!;
