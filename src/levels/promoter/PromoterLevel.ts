@@ -25,6 +25,8 @@ interface Bit {
 }
 
 const BIT_LIFE = 0.9;
+/** How far a finger goes, in the pixels of the page, before it counts as a swipe. */
+const SWIPE = 22;
 
 /**
  * Level 2. People and cops walk past on three lanes. The DJ stands in the middle and steps between
@@ -48,8 +50,8 @@ class PromoterLevel implements Level {
   private down = nowhere();
   /** Fingers get buttons. With a mouse or keys, the lanes themselves and the arrow keys do. */
   private touch = matchMedia('(any-pointer: coarse)').matches;
-  /** Which button is being held, so it can be drawn pushed in. */
-  private held: { id: number; dir: 1 | -1 } | null = null;
+  /** Where each finger came down, and on which button, until it turns out to be a tap or a swipe. */
+  private fingers = new Map<number, { x: number; y: number; button: 1 | -1 | undefined }>();
 
   constructor(
     private game: Game,
@@ -109,19 +111,31 @@ class PromoterLevel implements Level {
   }
 
   pointerDown(p: Pointer): void {
-    for (const [r, dir] of [[this.up, -1], [this.down, 1]] as const) {
-      if (!this.touch || !inside(r, p.x, p.y, 2)) continue;
-      this.held = { id: p.id, dir };
-      this.street.move(dir);
-      return;
-    }
-    // Touching a lane walks there.
-    const lane = Math.floor((p.y - laneTop(this.l, 0)) / this.l.pitch);
-    if (lane >= 0 && lane < RULES.lanes) this.street.goTo(lane);
+    const under = ([[this.up, -1], [this.down, 1]] as const).find(([r]) => this.touch && inside(r, p.x, p.y, 2));
+    this.fingers.set(p.id, { x: p.x, y: p.y, button: under?.[1] });
+  }
+
+  /** A swipe up or down steps one lane, wherever it is made and before the finger lifts. */
+  pointerMove(p: Pointer): void {
+    const from = this.fingers.get(p.id);
+    if (!from) return;
+    const dy = p.y - from.y;
+    if (Math.abs(dy) < this.game.view.css(SWIPE) || Math.abs(dy) < Math.abs(p.x - from.x)) return;
+    // One swipe is one lane, and no longer a tap.
+    this.fingers.delete(p.id);
+    this.street.move(dy < 0 ? -1 : 1);
   }
 
   pointerUp(p: Pointer): void {
-    if (this.held?.id === p.id) this.held = null;
+    // A quick flick may end before it was ever seen to move.
+    this.pointerMove(p);
+    const tap = this.fingers.get(p.id);
+    if (!tap) return;
+    this.fingers.delete(p.id);
+    if (tap.button) return this.street.move(tap.button);
+    // Touching a lane walks there.
+    const lane = Math.floor((tap.y - laneTop(this.l, 0)) / this.l.pitch);
+    if (lane >= 0 && lane < RULES.lanes) this.street.goTo(lane);
   }
 
   keyDown(key: string, repeat: boolean): void {
@@ -131,7 +145,7 @@ class PromoterLevel implements Level {
   }
 
   release(): void {
-    this.held = null;
+    this.fingers.clear();
   }
 
   dispose(): void {
@@ -268,7 +282,7 @@ class PromoterLevel implements Level {
   }
 
   private drawButton(g: G, r: Rect, dir: 1 | -1): void {
-    const on = this.held?.dir === dir;
+    const on = [...this.fingers.values()].some((f) => f.button === dir);
     const [x, y] = keycap(g, r, C.gold, on, C.white);
     for (let i = 0; i < 8; i++) rect(g, x - 1 - i, y + dir * (4 - i), 2 + i * 2, 1, C.black);
   }

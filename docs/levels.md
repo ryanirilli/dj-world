@@ -29,7 +29,7 @@ safe.
 
 | | Touch | Mouse or keyboard |
 |---|---|---|
-| Move a lane | The arrow buttons | Up / Down |
+| Move a lane | Swipe up or down, or the arrow buttons | Up / Down |
 | Go to a lane | Touch it | Click it |
 
 Its numbers are in `src/levels/promoter/rules.ts`.

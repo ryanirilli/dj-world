@@ -19,7 +19,7 @@ export const LEVELS: LevelDefinition[] = [
   {
     id: 'promoter',
     name: 'Promoter',
-    intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Hop between lanes', 'Avoid the cops', "3 strikes, you're\u00a0out!"],
+    intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Swipe or tap to\u00a0hop\u00a0lanes', 'Avoid the cops', "3 strikes, you're\u00a0out!"],
     winTitle: 'WORD IS OUT!',
     load: loadPromoter,
   },
