@@ -8,7 +8,8 @@
 
 The play screen handles loading, the intro, the goal meter, pausing, winning, losing (set `lost`) and saving best times, so a
 level holds only its own rules and picture. Set `free` for a level with nothing to fill up: the meter goes away. A level
-with `ratings` is judged by how good the win was instead of the time. Shared parts to build from:
+with `ratings` is judged by how good the win was instead of the time. Give it a `feat` for the recap in the finale, and a
+turn there: `recap` in `src/levels/ibiza/rules.ts` has room for four levels. Shared parts to build from:
 
 | For | Look in |
 |---|---|

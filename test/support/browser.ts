@@ -94,6 +94,9 @@ export class FakeCanvas extends FakeTarget {
   getContext(): object {
     return (this.context ??= new FakeContext());
   }
+  toBlob(done: (blob: Blob | null) => void): void {
+    done(null);
+  }
   getBoundingClientRect(): { left: number; top: number } {
     return { left: 0, top: 0 };
   }

@@ -3,11 +3,13 @@ import type { Track } from '../../audio/Track';
 import { LOVE_HURTS } from '../../audio/tracks';
 import type { Game } from '../../core/Game';
 import { approach, clamp } from '../../core/math';
-import { type View } from '../../core/View';
+import type { View } from '../../core/View';
 import { C, dither, type G, rect } from '../../ui/pixels';
-import type { Level } from '../Level';
+import type { Level, LevelDefinition } from '../Level';
+import { type Result, resultOf } from '../results';
 import { lightAt } from './evening';
 import { MARGIN } from './layers';
+import { Recap } from './recap';
 import { powerAt, RULES, Shuffle } from './rules';
 import { SCENES } from './scenes';
 
@@ -42,17 +44,19 @@ class Layer {
   }
 }
 
-export async function loadIbiza(game: Game): Promise<Level> {
-  return new IbizaLevel(game, await game.audio.track(LOVE_HURTS));
+export async function loadIbiza(game: Game, career: readonly LevelDefinition[]): Promise<Level> {
+  const results = career.filter((l) => !l.finale).map((l) => resultOf(l, game.save));
+  return new IbizaLevel(game, await game.audio.track(LOVE_HURTS), results);
 }
 
 /**
  * Level 5, the last one. There is nothing left to prove: the whole song plays, the show follows its
- * breakdowns and drops, and a tap or a drop cuts to another camera.
+ * breakdowns and drops, and a tap or a drop cuts to another camera. On the way up to the first drop, the
+ * whole career comes by once more, and halfway through that drop the set is complete.
  */
 class IbizaLevel implements Level {
-  readonly won = false;
   private music: Deck;
+  private recap: Recap;
   private shuffle = new Shuffle(SCENES.length, 0);
   private scene = 0;
   private layers = SCENES.map(({ far, middle }) => ({ far: new Layer(far), middle: middle && new Layer(middle.draw) }));
@@ -77,10 +81,16 @@ class IbizaLevel implements Level {
   constructor(
     private game: Game,
     private track: Track,
+    results: Result[],
   ) {
+    this.recap = new Recap(results);
     const { ctx, master } = game.audio;
     this.music = new Deck(ctx, master, track, track.bpm, ctx.currentTime + 0.1, 0);
     this.music.gain.gain.value = 0.95;
+  }
+
+  get won(): boolean {
+    return this.beat >= RULES.recap.end;
   }
 
   update(dt: number): void {
@@ -151,6 +161,12 @@ class IbizaLevel implements Level {
   }
 
   draw(): void {
+    const { view, reducedMotion } = this.game;
+    this.drawShow();
+    this.recap.draw(view, this.beat, reducedMotion.matches);
+  }
+
+  private drawShow(): void {
     const { view, reducedMotion } = this.game;
     const { g, w, h } = view;
     const calm = reducedMotion.matches;

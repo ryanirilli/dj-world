@@ -14,6 +14,7 @@ export const LEVELS: LevelDefinition[] = [
     name: 'Bedroom DJ',
     intro: ['Match the BPM', 'Align the beats', 'Crossfade for a buttery smooth transition'],
     winTitle: 'IN THE MIX!',
+    feat: 'to blend two tracks',
     load: loadBeatmatch,
   },
   {
@@ -21,10 +22,12 @@ export const LEVELS: LevelDefinition[] = [
     name: 'Promoter',
     intro: ['Hand out 20 flyers in\u00a01\u00a0minute', 'Swipe or tap to\u00a0hop\u00a0lanes', 'Avoid the cops', "3 strikes, you're\u00a0out!"],
     winTitle: 'WORD IS OUT!',
+    feat: 'to hand out 20 flyers',
     load: loadPromoter,
   },
   {
-    id: 'visuals',
+    // Its first version had other rules, so the times from then don't count.
+    id: 'visuals-2',
     name: 'Visuals',
     intro: [
       'Tap the blue\u00a0targets before they\u00a0go',
@@ -33,7 +36,7 @@ export const LEVELS: LevelDefinition[] = [
     ],
     segments: RULES.hits,
     winTitle: 'WHAT A SHOW!',
-    untimed: true,
+    feat: 'to make them go wild',
     encore: 5,
     load: loadVisuals,
   },
@@ -46,6 +49,7 @@ export const LEVELS: LevelDefinition[] = [
       'Tap when the line hits your\u00a0vocal to\u00a0drop the\u00a0beat',
     ],
     ratings: RATINGS,
+    feat: 'your best drop',
     untimed: true,
     free: true,
     encore: 7.5,
@@ -57,6 +61,9 @@ export const LEVELS: LevelDefinition[] = [
     intro: ['You made it!', 'Tap anywhere to change the scene', 'Soak it in'],
     untimed: true,
     free: true,
+    finale: true,
+    winTitle: 'CONGRATS HEADLINER',
+    encore: 0,
     load: loadIbiza,
   },
 ];

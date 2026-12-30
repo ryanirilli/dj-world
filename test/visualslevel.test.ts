@@ -21,7 +21,7 @@ beforeEach(async () => {
   browser = openBrowser(390, 760);
   const game = new Game(browser.canvas as unknown as HTMLCanvasElement, () => new TitleScene());
   game.start();
-  const scene: Scene = new PlayScene(LEVELS.find((l) => l.id === 'visuals')!, false);
+  const scene: Scene = new PlayScene(LEVELS.find((l) => l.id === 'visuals-2')!, false);
   game.go(scene);
   level = await vi.waitFor(() => {
     const { level } = scene as unknown as { level: Inside | null };

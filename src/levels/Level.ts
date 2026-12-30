@@ -42,6 +42,8 @@ export interface LevelDefinition {
   winTitle?: string;
   /** Not a race: no best time is shown. */
   untimed?: boolean;
+  /** What the result was for, when the career is summed up at the end: the words after the number. */
+  feat?: string;
   /** What a win can be called, from worst to best, in a level that rates it. */
   ratings?: readonly string[];
   /** Nothing to fill up on the way to the goal, so there is no meter and the picture fills the screen. */
@@ -50,6 +52,8 @@ export interface LevelDefinition {
   segments?: number;
   /** Seconds to enjoy a win before the win screen covers it. */
   encore?: number;
-  /** Prepares the level. A definition without this shows as coming soon. */
-  load?: (game: Game) => Promise<Level>;
+  /** The end of the career: the win screen sums it all up. */
+  finale?: boolean;
+  /** Prepares the level. `career` is every level there is. A definition without this shows as coming soon. */
+  load?: (game: Game, career: readonly LevelDefinition[]) => Promise<Level>;
 }

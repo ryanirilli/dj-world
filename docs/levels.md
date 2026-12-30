@@ -91,6 +91,10 @@ changes on every beat. The show starts at sunset and is dark a minute later. The
 friend's shoulders, tears of joy, hands in the air from behind, the DJ between two fire cannons, and
 confetti over the crowd.
 
+On the way up to the first drop the career comes by, a card for each level with its best result, and the drop lands on
+"Congrats headliner". Halfway through that drop the set is complete: a card sums it all up and offers to share it, as a
+poster made in `src/scenes/share.ts`, or to dance on. The beats for all of this are `recap` in `src/levels/ibiza/rules.ts`.
+
 | | Touch or mouse | Keyboard |
 |---|---|---|
 | Change the scene | Anywhere | Space, Enter or an arrow |

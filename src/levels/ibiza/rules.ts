@@ -1,6 +1,8 @@
 export const RULES = {
   /** Seconds from sunset to full night. */
   sunset: 60,
+  /** The beats of the career coming by: the first level, how long each one gets, the countdown, the drop and the end. */
+  recap: { from: 16, each: 16, ready: 80, count: 92, drop: 96, cheers: 112, end: 128 },
 };
 
 /** How hard "Love Hurts" is partying, for each run of 32 beats: breakdowns, build-ups and drops. */

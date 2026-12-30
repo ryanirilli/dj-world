@@ -5,8 +5,10 @@ import type { Pointer, Scene } from '../core/Scene';
 import { inside, nowhere, type Rect } from '../core/View';
 import { LEVELS } from '../levels';
 import type { Level, LevelDefinition } from '../levels/Level';
+import { inShort, resultOf } from '../levels/results';
 import { Menu } from '../ui/Menu';
-import { box, C, dither, heading, paint, rect, text, wrap } from '../ui/pixels';
+import { box, C, dither, heading, paint, rect, text, textWidth, wrap } from '../ui/pixels';
+import { shareSet } from './share';
 
 const SEGMENTS = 20;
 const HOUSE = pixels`
@@ -27,6 +29,8 @@ const LOSE_DELAY = 1.4;
 
 interface Line {
   text: string;
+  /** Something to go with it, at the other end of the line. The colour is for this, then. */
+  value?: string;
   color?: string;
   /** Extra space above. */
   gap?: number;
@@ -44,6 +48,8 @@ export class PlayScene implements Scene {
   private elapsed = 0;
   private sinceEnd = 0;
   private newBest = false;
+  /** The career is complete, and the player stayed for more. */
+  private afterParty = false;
   private overlay: Menu | null = null;
   private meter = 0;
   private homeButton = nowhere();
@@ -56,7 +62,7 @@ export class PlayScene implements Scene {
 
   enter(game: Game): void {
     this.game = game;
-    this.def.load!(game).then(
+    this.def.load!(game, LEVELS).then(
       (level) => {
         if (this.left) level.dispose();
         else {
@@ -89,12 +95,14 @@ export class PlayScene implements Scene {
       return;
     }
     if (won && this.sinceEnd === 0) this.newBest = this.record(this.level);
+    if (this.afterParty) return;
     this.sinceEnd += dt;
     if (this.overlay || (!this.level.over && this.sinceEnd < (won ? (this.def.encore ?? WIN_DELAY) : LOSE_DELAY))) return;
     const next = won ? LEVELS[LEVELS.indexOf(this.def) + 1] : undefined;
     const again = { label: 'AGAIN', action: () => this.restart() };
     const home = { label: 'MAIN MENU', action: () => this.exitToMenu() };
-    if (next?.load) this.overlay = new Menu([{ label: 'NEXT', action: () => this.game.go(new PlayScene(next)), primary: true }, again, home]);
+    if (won && this.def.finale) this.overlay = this.finale();
+    else if (next?.load) this.overlay = new Menu([{ label: 'NEXT', action: () => this.game.go(new PlayScene(next)), primary: true }, again, home]);
     else if (won) this.overlay = new Menu([{ ...home, primary: true }, again]);
     else this.overlay = new Menu([{ ...again, primary: true }, home]);
   }
@@ -120,6 +128,26 @@ export class PlayScene implements Scene {
     }
   }
 
+  /** The last buttons of the career: show it off, stay a little longer, or go home. */
+  private finale(): Menu {
+    const { save, audio } = this.game;
+    audio.fx.cheer();
+    const results = LEVELS.map((l) => resultOf(l, save));
+    const share = { label: 'SHARE MY SET', action: () => void send().then((copied) => copied && (share.label = 'LINK COPIED!')), primary: true };
+    const send = shareSet(results);
+    return new Menu([
+      share,
+      {
+        label: 'DANCE ON',
+        action: () => {
+          this.afterParty = true;
+          this.overlay = null;
+        },
+      },
+      { label: 'MAIN MENU', action: () => this.exitToMenu() },
+    ], true);
+  }
+
   /** Keeps the win, and says whether it is the best one yet. */
   private record({ rating }: Level): boolean {
     const { save } = this.game;
@@ -131,10 +159,20 @@ export class PlayScene implements Scene {
     return rating === undefined ? undefined : this.def.ratings?.[rating]?.toUpperCase();
   }
 
+  /** Every level and its best, one to a line. */
+  private summary(): Line[] {
+    return LEVELS.map((l, i) => {
+      const result = resultOf(l, this.game.save);
+      const done = !!l.finale || !!result.value;
+      return { text: result.name, value: inShort(result, !!l.finale), color: done ? C.gold : C.grey, gap: i ? 0 : 2 };
+    });
+  }
+
   /** What the win screen says: how it went, and the best it ever went. */
   private outcome({ result, rating }: Level): Line[] {
     if (result) return [{ text: result }];
     const { save } = this.game;
+    if (this.def.finale) return this.summary();
     const { id } = this.def;
     const news = { text: 'NEW BEST!', color: C.gold };
     if (rating === undefined) return [{ text: `TIME ${this.elapsed.toFixed(1)}` }, this.newBest ? news : { text: `BEST ${save.best(id)?.toFixed(1)}` }];
@@ -313,7 +351,12 @@ export class PlayScene implements Scene {
     let ly = y + 34;
     for (const l of lines) {
       ly += l.gap ?? 0;
-      text(g, l.text, x + cw / 2, ly, l.color ?? C.white);
+      if (l.value) {
+        // On a very small screen a long name loses its last word.
+        const room = cw - 23 - textWidth(l.value, { font: 'small' });
+        text(g, wrap(l.text, room, { font: 'small' })[0]!, x + 9, ly, C.white, { font: 'small', align: 'left' });
+        text(g, l.value, x + cw - 8, ly, l.color ?? C.white, { font: 'small', align: 'right' });
+      } else text(g, l.text, x + cw / 2, ly, l.color ?? C.white);
       ly += 12;
     }
     this.overlay!.draw(view, x + cw / 2, y + ch - 9 - buttons, cw - 16);
