@@ -55,7 +55,7 @@ export const LEVELS: LevelDefinition[] = [
     intro: ['You made it!', 'Tap anywhere to change the scene', 'Soak it in'],
     free: true,
     finale: true,
-    winTitle: 'HEADLINER',
+    winTitle: 'CAREER STATS',
     encore: 0,
     load: loadIbiza,
   },
