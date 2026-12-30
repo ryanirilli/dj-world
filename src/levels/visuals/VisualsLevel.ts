@@ -40,7 +40,7 @@ interface Spark {
 const SPARK = 0.3;
 const MISS = 0.45;
 /** A finger may land this far from the middle of a target, in radiuses. */
-const REACH = 1.35;
+const REACH = 1.7;
 
 /**
  * Level 3. Blue targets show up all over the stage, each with a ring that runs out to its rim on the beat. A tap

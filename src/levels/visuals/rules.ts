@@ -1,5 +1,3 @@
-import { clamp } from '../../core/math';
-
 /** Every number that decides how the level feels. Times are in beats. */
 export const RULES = {
   /** Targets hit on the beat it takes to win. A miss takes one away again. */
@@ -8,19 +6,17 @@ export const RULES = {
    * How far from its beat a target can still be hit. Being late is forgiven a bit more, as a touch
    * takes a moment to arrive.
    */
-  early: 0.25,
-  late: 0.3,
+  early: 0.33,
+  late: 0.4,
   /** A target shows up this long before its beat. */
   lead: 2,
-  /** From one target to the next, and in the quick pairs at the end. */
+  /** From one target to the next. */
   gap: 2,
-  quick: 1,
   /** A stray tap this long before the next beat is let go, like the second of a double tap. */
   stray: 1.2,
-  /** How far apart targets are, in radiuses: always, and at most in a quick pair. */
+  /** How far apart one target and the next are at least, in radiuses. */
   apart: 3,
-  near: 5,
-  /** Hits at which the crowd steps up. Every step adds a laser to each hit. The last one starts the quick pairs. */
+  /** Hits at which the crowd steps up. Every step adds a laser to each hit. */
   steps: [6, 11],
 };
 
@@ -43,7 +39,6 @@ export class Targets {
   /** What there is to tap now, the next one first. */
   live: Target[] = [];
   private last: Target | null = null;
-  private quick = false;
 
   /** The first target is for the beat `next`. */
   constructor(private next: number, private random: () => number = Math.random) {}
@@ -54,9 +49,7 @@ export class Targets {
     while (at >= this.next - RULES.lead) {
       this.last = { beat: this.next, ...this.place(room) };
       this.live.push(this.last);
-      // Once the crowd is going, every other target follows right on the one before.
-      this.quick = this.step === RULES.steps.length && !this.quick;
-      this.next += this.quick ? RULES.quick : RULES.gap;
+      this.next += RULES.gap;
     }
     const gone = this.live.filter((t) => at > t.beat + RULES.late);
     this.live = this.live.filter((t) => !gone.includes(t));
@@ -85,17 +78,16 @@ export class Targets {
     this.hits = Math.max(0, this.hits - 1);
   }
 
-  /** Somewhere new: clear of the last target, but within reach of it in a quick pair. */
+  /** Somewhere new: clear of the last target. */
   private place(room: Room): { x: number; y: number } {
     const { last } = this;
-    const most = this.quick ? RULES.near : Infinity;
     let best = { x: 0.5, y: 0.5 };
-    let off = Infinity;
-    for (let i = 0; i < 30 && off > 0; i++) {
+    let most = 0;
+    // The farthest of a few tries will do where nothing is far enough.
+    for (let i = 0; i < 30 && most < RULES.apart; i++) {
       const spot = { x: this.random(), y: this.random() };
       const far = last ? Math.hypot((spot.x - last.x) * room.w, (spot.y - last.y) * room.h) : RULES.apart;
-      const wrong = Math.abs(far - clamp(far, RULES.apart, most));
-      if (wrong < off) [best, off] = [spot, wrong];
+      if (far > most) [best, most] = [spot, far];
     }
     return best;
   }

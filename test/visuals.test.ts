@@ -84,7 +84,7 @@ describe('Targets', () => {
     expect(targets.hits).toBeLessThan(4);
   });
 
-  it('keeps targets apart, and a quick pair within reach', () => {
+  it('keeps each target apart from the last', () => {
     const targets = new Targets(FIRST);
     const seen = new Set<Targets['live'][number]>();
     play(targets, 0, () => {
@@ -92,11 +92,10 @@ describe('Targets', () => {
       return targets.won;
     });
     const all = [...seen];
-    const pairs = all.slice(1).map((b, i) => ({ gap: b.beat - all[i]!.beat, far: Math.hypot((b.x - all[i]!.x) * ROOM.w, (b.y - all[i]!.y) * ROOM.h) }));
-    for (const { gap, far } of pairs) {
-      expect(far).toBeGreaterThan(RULES.apart - 0.5);
-      if (gap === RULES.quick) expect(far).toBeLessThan(RULES.near + 0.5);
+    for (const [i, b] of all.slice(1).entries()) {
+      const a = all[i]!;
+      expect(b.beat - a.beat).toBe(RULES.gap);
+      expect(Math.hypot((b.x - a.x) * ROOM.w, (b.y - a.y) * ROOM.h)).toBeGreaterThanOrEqual(RULES.apart);
     }
-    expect(pairs.some((p) => p.gap === RULES.quick)).toBe(true);
   });
 });
